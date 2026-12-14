@@ -979,7 +979,7 @@ function renderBoard() {
   const list = (cache[tab] || []).slice(0, admin ? 80 : 10);
   $('#rank').innerHTML = list.length ? list.map((r, i) => `<li class="${me && r.id === me.id ? 'me' : ''}">
     <span class="n num">${i + 1}</span>
-    <span class="who">${r.c ? `<small>${r.c}반</small>` : ''}${esc(r.n)}</span>
+    <span class="who">${r.c ? `<small>${r.c}반</small>` : ''}${esc(admin ? r.n : (String(r.n).includes('*') ? r.n : mask(r.n)))}</span>
     <span class="s num">${r.s}</span>
     ${admin ? `<button class="del" data-id="${r.id}" data-d="${r.d}" data-w="${r.wk}" aria-label="${esc(r.n)} 기록 지우기">✕</button>` : `<span class="w">오답 ${r.w}</span>`}
   </li>`).join('') : `<li class="empty">${tab === 'd' ? '오늘' : tab === 'w' ? '이번 주' : '아직'} 기록이 없어요. 첫 기록의 주인공이 되어 보세요!</li>`;
@@ -994,12 +994,21 @@ document.querySelector('.tabs').addEventListener('click', e => {
 setInterval(() => { if (!G.on) loadBoard(); }, 20000);
 
 /* ---------- 선생님 기록 관리 (구글 계정) ---------- */
+// 이름 가리기 전에 저장된 기록: 선생님이 로그인하면 공개 기록의 이름을 가리고 전체 이름은 선생님 전용 칸으로 옮겨요
+async function migrateNames() {
+  try {
+    const db = firebase.database(), all = (await db.ref('mini/a').once('value')).val() || {}, up = {};
+    Object.entries(all).forEach(([id, r]) => { if (!r || String(r.n).includes('*') || [...String(r.n)].length < 2) return; const m = mask(r.n); up[`full/${id}`] = r.n; up[`a/${id}/n`] = m; if (r.d) up[`d/${r.d}/${id}/n`] = m; if (r.wk) up[`w/${r.wk}/${id}/n`] = m; });
+    if (Object.keys(up).length) { await db.ref('mini').update(up); alertNote('예전 기록의 이름도 가렸어요'); }
+  } catch (e) {}
+}
 $('#adminBtn').onclick = async () => {
   if (admin) { admin = false; await RT.toAnon(); await checkAccess(); $('#adminBtn').textContent = '선생님 기록 관리'; $('#bNote').hidden = false; loadBoard(); return; }
   try {
     const u = await RT.google();
     if (u.email !== OWNER) { await RT.toAnon(); await checkAccess(); alertNote('선생님 계정만 기록을 관리할 수 있어요'); return; }
-    admin = true; access = 'ok'; $('#adminBtn').textContent = '관리 끝내기'; $('#bNote').hidden = true; loadBoard();
+    admin = true; access = 'ok'; $('#adminBtn').textContent = '관리 끝내기'; $('#bNote').hidden = true;
+    await migrateNames(); loadBoard();
   } catch (e) { alertNote('로그인하지 못했어요'); }
 };
 function alertNote(t) { $('#bNote').hidden = false; $('#bNote').textContent = t; }
