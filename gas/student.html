@@ -90,6 +90,13 @@ h3{font-size:17px;margin:26px 0 10px}
 .who b{font-size:17px}.who span{font-size:13px;opacity:.75}
 .hd-r{display:flex;gap:8px;align-items:center}
 .rchip{border:1.5px solid var(--gold2);color:var(--gold2);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.jlinks{position:absolute;top:16px;right:20px;display:flex;gap:8px;z-index:3}
+.jl{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(62,240,138,.55);background:rgba(5,12,28,.55);color:var(--gold2);font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;font-family:inherit}
+.jl svg{width:18px;height:18px}.jl:hover{background:rgba(62,240,138,.12)}
+.join{position:relative}
+.qrbig{width:min(300px,70vw);aspect-ratio:1;margin:12px auto 6px;background:#fff;border-radius:14px;padding:10px;display:grid;place-items:center;color:var(--mute)}
+.qrbig img{width:100%;height:100%;image-rendering:pixelated}
+.qrurl{text-align:center;word-break:break-all;font-size:15px;color:var(--ink);margin:6px 0 0}
 .help{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--paper);font-weight:700}
 .hd-asset{margin-top:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .hd-asset span:first-child{font-size:14px;opacity:.75}
@@ -355,6 +362,11 @@ main h3{color:var(--gold2)}
 </head>
 <body>
 <section id="vJoin" class="join">
+  <nav class="jlinks" aria-label="수업 링크">
+    <a class="jl" id="lkRule" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M10 8l4 2-4 2z"/></svg>규칙</a>
+    <button class="jl" id="lkStu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 21v-3"/></svg>학생용</button>
+    <a class="jl" id="lkT" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>교사용</a>
+  </nav>
   <div class="join-in">
     <div class="j-title">
       <svg class="emblem" viewBox="0 0 96 96" aria-hidden="true">
@@ -377,6 +389,8 @@ main h3{color:var(--gold2)}
         <div class="gpick" id="gPick" role="radiogroup" aria-label="조 선택"></div>
         <label for="jName" style="margin-top:14px">조 이름 (대표 이름)</label>
         <input id="jName" class="field" maxlength="8" placeholder="예: 김정보">
+        <div id="roomWrap" hidden><label for="jRoom" style="margin-top:14px">방 PIN (선생님 화면의 4자리 숫자)</label>
+        <input id="jRoom" class="field num" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="0000"></div>
         <div id="codeWrap"><label for="jCode" style="margin-top:14px">게임 코드 (선생님 화면의 6글자)</label>
         <input id="jCode" class="field num codein" maxlength="7" autocapitalize="characters" spellcheck="false" placeholder="ABC234"></div>
         <p class="err" id="jErr"></p>
@@ -666,7 +680,7 @@ const NET = (() => {
     const call = (fn, ...a) => new Promise((res, rej) => google.script.run
       .withSuccessHandler(res)
       .withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...a.map(clean)));
-    return { call, gh: false };
+    return { call, gh: false, api: 'https://script.google.com/macros/s/AKfycbwx2ilEzMuGaM28leWHN33JAryVlkgPrPsvpjIdS4Lh_AVvafqSFNkyr9z8ghXAv-fw-g/exec' };
   }
   // 깃허브 페이지에서 열었을 때: 같은 구글 스크립트(기록 시트)에 직접 요청해요
   const API = 'https://script.google.com/macros/s/AKfycbwx2ilEzMuGaM28leWHN33JAryVlkgPrPsvpjIdS4Lh_AVvafqSFNkyr9z8ghXAv-fw-g/exec';
@@ -678,7 +692,7 @@ const NET = (() => {
     return j.ok === undefined ? null : j.ok;
   };
   const base = location.origin + location.pathname.replace('teacher.html', '').replace('index.html', '');
-  return { call, gh: true, base };
+  return { call, gh: true, base, api: API };
 })();
 
 /* ---------- 실시간 연결 (Firebase) ----------
@@ -783,6 +797,15 @@ const HERO = (() => {
 })();
 
 /* ---------- 소리: 배경음악(칩튠) + 효과음 · 파일 없이 브라우저에서 직접 만들어요 ---------- */
+// 수업 링크: 규칙 슬라이드 · 학생용 · 교사용 주소
+const LINKS = {
+  slides: 'https://docs.google.com/presentation/d/1XjwbtTO5diPdhe7iRn0H2SId48f_-Ho6q6t_vnPBnLc/present',
+  student: () => !NET ? location.href : NET.gh ? NET.base : NET.api,
+  teacher: () => !NET ? location.href : NET.gh ? NET.base + 'teacher.html' : NET.api + '?p=teacher'
+};
+// 방 PIN 확인용 열쇠: PIN 숫자 자체는 Firebase에 올리지 않아요
+const roomKey = (rpin, code) => 'R' + MX.hash('MXR|' + String(rpin) + '|' + code);
+
 const SND = (() => {
   let ac = null, master = null, mBus = null, sBus = null, noise = null;
   const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -928,6 +951,16 @@ function setOnline(v) { if (online !== v) { online = v; renderLive(); } }
 /* ---------- 공용 UI ---------- */
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+$('#lkRule').href = LINKS.slides;
+$('#lkT').href = LINKS.teacher();
+$('#lkStu').onclick = () => {
+  const url = LINKS.student();
+  sheet(`<div class="sh-h"><div><b>학생용 입장 주소</b><small>노트북으로 이 주소에 들어오거나 QR을 찍어요</small></div><button class="x" data-close>닫기</button></div>
+    <div class="qrbig" id="qrBig"><span>QR 불러오는 중…</span></div><p class="qrurl num">${esc(url)}</p>`);
+  const make = () => { try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); $('#qrBig').innerHTML = `<img alt="학생용 주소 QR 코드" src="${q.createDataURL(8, 2)}">`; } catch (e) { $('#qrBig').hidden = true; } };
+  if (window.qrcode) return make();
+  const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; sc.onload = make; sc.onerror = () => { $('#qrBig').hidden = true; }; document.head.appendChild(sc);
+};
 function sheet(html) { $('#sheet').innerHTML = html; $('#sheetWrap').hidden = false; }
 function closeSheet() { $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; }
 $('#sheetWrap').addEventListener('click', e => { if (e.target.id === 'sheetWrap' || e.target.closest('[data-close]')) closeSheet(); });
@@ -988,6 +1021,7 @@ $('#joinForm').addEventListener('submit', e => {
   if (!pickedGroup()) return jErr('우리 조 번호를 먼저 골라 주세요.');
   if (!$('#jName').value.trim()) return jErr('조 이름(대표 이름)을 적어 주세요. (예: 김정보)');
   const name = fullName();
+  if (LIVE && !/^[0-9]{4}$/.test($('#jRoom').value.trim())) return jErr('방 PIN 4자리를 적어 주세요. 선생님 화면에 크게 떠 있어요.');
   if (LIVE) return joinLive(name);
   const g = MX.build($('#jCode').value);
   if (!g) return jErr('게임 코드가 맞지 않아요. 선생님 화면의 6글자를 다시 확인해 주세요.');
@@ -1007,7 +1041,8 @@ async function joinLive(name, takeover) {
   const mine = old && MX.normName(old.name) === MX.normName(name) ? old : null;
   $('#jBtn').disabled = true; jErr('입장하는 중…');
   try {
-    const r = await NET.call('sJoin', g.code, name, mine ? mine.acct : MX.newAcct(), !!takeover);
+    const rpin = $('#jRoom').value.trim();
+    const r = await NET.call('sJoin', g.code, name, mine ? mine.acct : MX.newAcct(), !!takeover, rpin);
     if (r.conflict) {
       jErr('');
       sheet(`<div class="sh-h"><div><b>${esc(pickedGroup() || name)} 계좌가 이미 있어요</b><small>${r.holder ? `'${esc(r.holder)}' 이름으로 먼저 입장했어요. ` : ''}다른 노트북에서 우리 조가 하던 계좌라면 이어서 할 수 있어요. 우리 조가 아니라면 조 번호를 다시 확인해 주세요.</small></div></div>
@@ -1016,7 +1051,7 @@ async function joinLive(name, takeover) {
       return;
     }
     let s = mine && mine.acct === r.acct ? mine : r.restore || fresh(g, name, r.acct);
-    s.acct = r.acct; jErr('');
+    s.acct = r.acct; s.rpin = rpin; jErr('');
     if (r.restore && !mine) toast('다른 기기에서 하던 기록을 불러왔어요');
     start(g, s);
   } catch (err) {
@@ -1045,9 +1080,10 @@ function rtJoin() {
   const code = S.code, acct = S.acct;
   if (rtCode === code + acct) return;
   rtCode = code + acct;
-  RT.start().then(ok => {
+  RT.start().then(async ok => {
     if (!ok || !S || S.code !== code) return;
     RT.offAll();
+    if (S.rpin) await RT.set(`mx/${code}/m/${RT.uid}`, roomKey(S.rpin, code));
     RT.on(`mx/${code}/live`, g => { if (g) { setOnline(true); onGame(g, true); } });
     RT.onAdd(`mx/${code}/in/${acct}`, (m, k) => { if (m && S && S.acct === acct) { applyInbox(m); RT.remove(`mx/${code}/in/${acct}/${k}`); } });
     RT.on('current', c => { if (c && S && c.code !== S.code) onGame({ code: c.code, status: c.status }); });
@@ -1340,7 +1376,7 @@ function rosterOpts() {
   return list.length ? '<option value="">— 받을 조를 고르세요 —</option>' + list.map(r => `<option value="${esc(r.acct)}">${esc(r.name)} (${esc(r.acct)})</option>`).join('') : '<option value="">아직 다른 조가 없어요</option>';
 }
 async function loadRoster(manual) {
-  try { roster = await NET.call('sRoster', S.code); const sel = $('#sTo'); if (sel) { const v = sel.value; sel.innerHTML = rosterOpts(); sel.value = v; } if (manual) toast('조 목록을 새로 불러왔어요'); }
+  try { roster = await NET.call('sRoster', S.code, S.acct); const sel = $('#sTo'); if (sel) { const v = sel.value; sel.innerHTML = rosterOpts(); sel.value = v; } if (manual) toast('조 목록을 새로 불러왔어요'); }
   catch (e) { if (manual) toast('목록을 불러오지 못했어요'); }
 }
 const pretty = c => c.match(/.{1,4}/g).join('-');
@@ -1442,7 +1478,7 @@ function showFinal() {
   window.scrollTo(0, 0);
 }
 
-if (LIVE) { $('#codeWrap').hidden = true; $('#jBtn').disabled = true; $('#jBtn').textContent = '연결하는 중…'; hello(); watchCurrent(); }
+if (LIVE) { $('#codeWrap').hidden = true; $('#roomWrap').hidden = false; $('#jBtn').disabled = true; $('#jBtn').textContent = '연결하는 중…'; hello(); watchCurrent(); }
 else showResume();
 }
 </script>

@@ -137,6 +137,9 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .opt>span{display:block;font-weight:700;font-size:15px;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opt small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
 .opt-tip{font-style:normal;font-weight:500;font-size:12px;color:var(--brass,#0f8a4f);margin-left:6px}
+.lbl2{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.mbox .field{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;font-size:20px;letter-spacing:.3em;background:#fff;color:var(--ink)}
+.gcode.rpin b{color:var(--gold2)}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}.gbtn svg{width:20px;height:20px}
 .rlist{max-height:132px;overflow:auto;margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--ivory,#e6eef2);border:1px solid var(--line)}
 .rlist b{display:block;font-size:13px;color:var(--wine);margin-bottom:6px}
@@ -144,7 +147,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .rlist li{font-size:13px;color:var(--ink);line-height:1.4;padding-left:12px;position:relative}
 .rlist li::before{content:'';position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--gold,#0f8a4f)}
 .rlist li i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--wine);border-radius:6px;padding:0 5px;margin-left:4px}
-.sh2{display:flex;align-items:center;justify-content:space-between;gap:12px}.sh2 h2{margin:0}
+.sh2{display:flex;align-items:center;gap:8px}.sh2 h2{margin:0;margin-right:auto}
 .slidebtn{min-height:40px;padding:0 14px;font-size:14px;text-decoration:none}
 .meetbar{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 18px;background:#050c1a;color:#e6eef2;border:2px solid var(--gold2);border-radius:18px;padding:16px 22px;margin-bottom:14px;box-shadow:0 0 24px rgba(62,240,138,.25)}
 .meetbar b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:28px;color:var(--gold2)}
@@ -366,7 +369,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
       <div><b>미스터리 거래소</b><small id="subT"></small></div>
     </div>
     <div class="stat"><span>라운드</span><b class="num" id="tRound"></b></div>
-    <div class="stat"><span>게임 코드</span><b class="num" id="tCode"></b></div>
+    <div class="stat"><span id="tCodeL">게임 코드</span><b class="num" id="tCode"></b></div>
     <div class="stat" id="tLiveBox" hidden><span>참가</span><b class="num" id="tLive">0명</b></div>
     <div class="plate" id="plate"><span id="pLabel"></span><b class="num" id="pCode"></b></div>
     <div class="stat timer" id="timer"><span>타이머</span><b class="num" id="tTime">--:--</b></div>
@@ -412,7 +415,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
       </div>
       <form class="cert setup" id="setupForm">
         <div class="mode" id="modeChip"></div>
-        <div class="sh2"><h2>새 게임 만들기</h2><a class="btn ghost-d slidebtn" href="https://docs.google.com/presentation/d/1bwrJDAHl0KjAuEDf61pn3rZcYl9n2kbPIxF0iRzcxww/edit" target="_blank" rel="noopener" id="slideBtn">📑 규칙 슬라이드</a></div>
+        <div class="sh2"><h2>새 게임 만들기</h2><a class="btn ghost-d slidebtn" href="#" target="_blank" rel="noopener" id="slideBtn">📑 규칙 슬라이드</a><button class="btn ghost-d slidebtn" type="button" id="pinBtn">🔑 교사 PIN</button></div>
         <div class="opt"><span>✅ 규칙 난이도 <em class="opt-tip">고르면 아래 설정이 추천값으로 바뀌어요</em></span><div class="segs" data-n="d"></div><small id="dNote"></small><div class="rlist" id="rList"></div></div>
         <div class="opt2">
           <div class="opt"><span>라운드 수</span><div class="segs" data-n="r"></div></div>
@@ -440,6 +443,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
         <div class="qr" id="qr"></div>
         <div class="url" id="url"></div>
         <div class="gcode" id="gBox"><span>게임 코드</span><b class="num" id="lCode"></b></div>
+        <div class="gcode rpin" id="rpBox" hidden><span>방 PIN · 입장할 때 입력해요</span><b class="num" id="lRpin"></b></div>
         <div class="joined" id="joined" hidden><div class="jc"><b class="num" id="jCount">0</b><span>조 입장</span></div><div class="chips" id="jChips"></div></div>
       </div>
       <div class="lt" id="lTeaser"></div>
@@ -723,7 +727,7 @@ const NET = (() => {
     const call = (fn, ...a) => new Promise((res, rej) => google.script.run
       .withSuccessHandler(res)
       .withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...a.map(clean)));
-    return { call, gh: false };
+    return { call, gh: false, api: 'https://script.google.com/macros/s/AKfycbwx2ilEzMuGaM28leWHN33JAryVlkgPrPsvpjIdS4Lh_AVvafqSFNkyr9z8ghXAv-fw-g/exec' };
   }
   // 깃허브 페이지에서 열었을 때: 같은 구글 스크립트(기록 시트)에 직접 요청해요
   const API = 'https://script.google.com/macros/s/AKfycbwx2ilEzMuGaM28leWHN33JAryVlkgPrPsvpjIdS4Lh_AVvafqSFNkyr9z8ghXAv-fw-g/exec';
@@ -735,7 +739,7 @@ const NET = (() => {
     return j.ok === undefined ? null : j.ok;
   };
   const base = location.origin + location.pathname.replace('teacher.html', '').replace('index.html', '');
-  return { call, gh: true, base };
+  return { call, gh: true, base, api: API };
 })();
 
 /* ---------- 실시간 연결 (Firebase) ----------
@@ -840,6 +844,15 @@ const HERO = (() => {
 })();
 
 /* ---------- 소리: 배경음악(칩튠) + 효과음 · 파일 없이 브라우저에서 직접 만들어요 ---------- */
+// 수업 링크: 규칙 슬라이드 · 학생용 · 교사용 주소
+const LINKS = {
+  slides: 'https://docs.google.com/presentation/d/1XjwbtTO5diPdhe7iRn0H2SId48f_-Ho6q6t_vnPBnLc/present',
+  student: () => !NET ? location.href : NET.gh ? NET.base : NET.api,
+  teacher: () => !NET ? location.href : NET.gh ? NET.base + 'teacher.html' : NET.api + '?p=teacher'
+};
+// 방 PIN 확인용 열쇠: PIN 숫자 자체는 Firebase에 올리지 않아요
+const roomKey = (rpin, code) => 'R' + MX.hash('MXR|' + String(rpin) + '|' + code);
+
 const SND = (() => {
   let ac = null, master = null, mBus = null, sBus = null, noise = null;
   const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -955,8 +968,9 @@ if (!G) S = { view: 'setup', sound: S.sound !== false };
 let PIN = ls.get('mx-t-pin') || '', srv = { url: '', sheetUrl: '' }, LD = { players: [], feed: [] }, pollT = null, pBusy = false;
 const TSEC = [0, 60, 90, 120, 180];
 const MSEC = [0, 240, 300];
-const SLIDES = 'https://docs.google.com/presentation/d/1bwrJDAHl0KjAuEDf61pn3rZcYl9n2kbPIxF0iRzcxww/edit';
+const SLIDES = LINKS.slides;
 $('#slideBtn').href = SLIDES;
+$('#pinBtn').onclick = () => pinModal();
 const save = () => ls.set('mx-t', S);
 const cls = d => d > 0 ? 'up' : d < 0 ? 'dn' : 'fl';
 const arrow = d => d > 0 ? '▲' : d < 0 ? '▼' : '—';
@@ -991,7 +1005,7 @@ function push(extra, status) {
 
 /* ---------- 실시간(Firebase): 진행판이 방장 ---------- */
 let rtHost = false, rtP = {}, rtFeed = {}, rtFor = '';
-const hostKey = code => 'K' + MX.hash('MXK|' + PIN + '|' + code);
+const hostKey = (code, old) => 'K' + MX.hash('MXK|' + (!old && srv && srv.hk ? srv.hk : PIN) + '|' + code);
 function rtStart() {
   if (!LIVE || !G || rtFor === G.code) return;
   const code = G.code; rtFor = code; rtHost = false; rtP = {}; rtFeed = {};
@@ -1001,6 +1015,8 @@ function rtStart() {
     const key = hostKey(code);
     await RT.set(`mx/${code}/key`, key);               // 처음 한 번만 저장돼요 (이미 있으면 무시)
     rtHost = await RT.set(`mx/${code}/hosts/${RT.uid}`, key);
+    if (!rtHost && srv && srv.hk) rtHost = await RT.set(`mx/${code}/hosts/${RT.uid}`, hostKey(code, true)); // 예전 방식으로 연 게임
+    if (rtHost && S.rpin) await RT.set(`mx/${code}/rkey`, roomKey(S.rpin, code));
     RT.on(`mx/${code}/p`, v => { rtP = v || {}; liveSoon(); });
     RT.on(`mx/${code}/feed`, v => { rtFeed = v || {}; liveSoon(); });
     if (rtHost) push(null);
@@ -1069,7 +1085,7 @@ function afterAuth(r) {
     const same = S.code === g.code;
     G = gg; if (g.end) G.R = g.end;
     S = { code: g.code, round: g.round, end: g.end || 0, hints: g.hints || [], rev: g.rev || [], board: same ? S.board || [] : [], sound: S.sound !== false,
-      timerEnd: same ? S.timerEnd || 0 : 0, roundSec: same && S.roundSec != null ? S.roundSec : roundSec(), meetSec: same && S.meetSec != null ? S.meetSec : meetSec(), brk: !!g.brk, view: { lobby: 'lobby', reveal: 'reveal' }[g.status] || 'board' };
+      timerEnd: same ? S.timerEnd || 0 : 0, roundSec: same && S.roundSec != null ? S.roundSec : roundSec(), meetSec: same && S.meetSec != null ? S.meetSec : meetSec(), brk: !!g.brk, rpin: (same && S.rpin) || r.rpin || '', view: { lobby: 'lobby', reveal: 'reveal' }[g.status] || 'board' };
     save(); startPoll();
   } else { G = null; S = { view: 'setup', sound: S.sound !== false }; }
   go(S.view, null, true);
@@ -1079,6 +1095,38 @@ function afterAuth(r) {
 function bell(times = 2) { SND.sfx(times >= 3 ? 'alarm' : times === 2 ? 'reveal' : 'bell'); }
 let lastSec = -1, lastJoin = -1;
 function musicBtn() { const b = $('#musicBtn'); if (b) { b.classList.toggle('off', !SND.musicOn); b.title = SND.musicOn ? '배경음악 끄기' : '배경음악 켜기'; } }
+
+/* ---------- 교사 PIN 바꾸기: 깃허브 주소에서는 선생님 구글 계정 확인 뒤에 ---------- */
+async function pinModal() {
+  if (NET.gh && !ownerG) {
+    modal(`<h2>교사 PIN 바꾸기</h2><p>PIN은 선생님 구글 계정으로 확인한 뒤에 바꿀 수 있어요.</p><button class="btn dark wide" id="pmG">선생님 구글 계정으로 확인하기</button><p class="err" id="pmErr"></p>`);
+    $('#pmG').onclick = async () => {
+      $('#pmErr').textContent = '확인하는 중…';
+      try { await RT.google(); } catch (e) { $('#pmErr').textContent = '구글 로그인을 하지 못했어요.'; return; }
+      const p = await ownerPin();
+      if (p === null) { await RT.toAnon(); $('#pmErr').textContent = '선생님 계정이 아니에요.'; return; }
+      if (!p && PIN) RT.set('owner/pin', PIN);
+      pinModal();
+    };
+    return;
+  }
+  modal(`<h2>교사 PIN 바꾸기</h2><p>교사용 화면에 들어갈 때 쓰는 숫자예요. 학생이 입장할 때 쓰는 방 PIN과는 달라요.${NET.gh ? ' 선생님 구글 계정에도 함께 저장돼요.' : ''}</p>
+    <label class="lbl2" for="pmA">새 PIN (숫자 4~12자리)</label><input id="pmA" class="field num" type="password" inputmode="numeric" maxlength="12">
+    <label class="lbl2" for="pmB">한 번 더</label><input id="pmB" class="field num" type="password" inputmode="numeric" maxlength="12">
+    <button class="btn dark wide" id="pmGo" style="margin-top:14px">바꾸기</button><p class="err" id="pmErr"></p>`);
+  $('#pmGo').onclick = async () => {
+    const a = $('#pmA').value.trim(), b = $('#pmB').value.trim();
+    if (!/^[0-9]{4,12}$/.test(a)) return $('#pmErr').textContent = '숫자 4~12자리로 정해 주세요.';
+    if (a !== b) return $('#pmErr').textContent = '두 번 적은 PIN이 달라요.';
+    $('#pmErr').textContent = '바꾸는 중…';
+    try {
+      await NET.call('tSetPin', PIN, a);
+      PIN = a; ls.set('mx-t-pin', a);
+      if (ownerG) await RT.set('owner/pin', a);
+      closeModal(); toast('교사 PIN을 바꿨어요');
+    } catch (e) { $('#pmErr').textContent = e.message || '바꾸지 못했어요.'; }
+  };
+}
 
 /* ---------- 모달 ---------- */
 function modal(html, wide) { const b = $('#mbox'); b.className = 'cert mbox' + (wide ? ' wide' : ''); b.innerHTML = `<button class="mx" data-close>닫기</button>` + html; $('#modal').hidden = false; }
@@ -1126,10 +1174,10 @@ $('#resumeBtn').onclick = () => {
 };
 function begin(code) {
   G = MX.build(code);
-  S = { code: G.code, round: 0, view: 'lobby', hints: [], board: [], rev: [], sound: S.sound !== false, timerEnd: 0, roundSec: roundSec(), meetSec: meetSec(), brk: false };
+  S = { code: G.code, round: 0, view: 'lobby', hints: [], board: [], rev: [], sound: S.sound !== false, timerEnd: 0, roundSec: roundSec(), meetSec: meetSec(), brk: false, rpin: String(Math.floor(Math.random() * 10000)).padStart(4, '0') };
   LD = { players: [], feed: [] }; rtFor = ''; rtP = {}; rtFeed = {};
   save();
-  go('lobby', { meta: { rounds: G.R, n: G.N, diff: MX.DIFFS[G.D], bonus: G.BONUS, rules: G.stocks.map(s => `${s.name}: ${MX.MECH[s.mech].cat}`).join(' / ') } });
+  go('lobby', { rpin: S.rpin, meta: { rounds: G.R, n: G.N, diff: MX.DIFFS[G.D], bonus: G.BONUS, rules: G.stocks.map(s => `${s.name}: ${MX.MECH[s.mech].cat}`).join(' / ') } });
   if (LIVE) startPoll();
 }
 
@@ -1156,7 +1204,7 @@ function go(view, extra, quiet) {
 function renderTop() {
   $('#subT').textContent = `${MX.DIFFS[G.D]} · ${G.N}종목 · 시작 자금 ${fmt(MX.START_CASH)}원`;
   $('#tRound').textContent = S.round <= 0 ? '대기' : S.round > G.R ? '정산' : `${S.round} / ${G.R}`;
-  $('#tCode').textContent = G.code;
+  $('#tCodeL').textContent = LIVE ? '방 PIN' : '게임 코드'; $('#tCode').textContent = LIVE ? (S.rpin || '----') : G.code;
   $('#tLiveBox').hidden = !LIVE;
   $('#plate').hidden = LIVE || S.round <= 0;
   $('#pLabel').textContent = S.round > G.R ? '최종 정산 코드' : `${S.round}라운드 개장 코드`;
@@ -1207,6 +1255,7 @@ function renderLobby() {
   $('#lLast').innerHTML = LIVE ? '라운드는 선생님이 넘기면 여러분 화면도 <b>자동으로</b> 넘어가요. 마지막에 총자산이 가장 큰 사람이 우승!'
     : '라운드마다 화면 위쪽 금색 명판의 <b>개장 코드</b>를 입력해 따라오세요. 마지막에 총자산이 가장 큰 사람이 우승!';
   $('#gBox').hidden = LIVE; $('#joined').hidden = !LIVE;
+  $('#rpBox').hidden = !LIVE; $('#lRpin').textContent = S.rpin || '----';
   const url = studentUrl(), hasUrl = String(url).indexOf('https:') === 0;
   const short = ls.get('mx-t-short') || '';
   $('#short').hidden = !short;
@@ -1463,6 +1512,7 @@ function hostMenu() {
       <label style="color:var(--mute);font-size:14px">라운드 옮기기 (잘못 눌렀을 때)</label>
       <div style="display:flex;gap:8px"><select id="mRound" style="flex:1">${opts.join('')}</select><button class="btn dark" id="mGo">이동</button></div>
       ${S.round >= 1 && S.round < G.R ? `<button class="btn" id="mEnd">${S.round}라운드에서 게임 끝내기 → 최종 정산</button>` : ''}
+      <button class="btn" id="mPin">교사 PIN 바꾸기</button>
       <button class="btn" id="mSound">효과음 ${SND.on ? '끄기' : '켜기'}</button>
       <button class="btn" id="mMusic">배경음악 ${SND.musicOn ? '끄기' : '켜기'}</button>
       <details><summary>규칙 미리보기 (학생에게 보이지 않게!)</summary>${G.stocks.map((s, i) => `<div class="pv"><b>${esc(s.name)} — ${esc(MX.MECH[s.mech].cat)}</b>${MX.codeHTML(G, i)}</div>`).join('')}</details>
@@ -1472,6 +1522,7 @@ function hostMenu() {
   $('#mLobby').onclick = () => { closeModal(); go('lobby'); };
   $('#mGo').onclick = () => { S.round = +$('#mRound').value; S.brk = false; save(); closeModal(); go(S.round === 0 ? 'lobby' : 'board'); };
   if ($('#mEnd')) $('#mEnd').onclick = () => { closeModal(); endEarly(); };
+  $('#mPin').onclick = () => { closeModal(); pinModal(); };
   $('#mSound').onclick = () => { SND.setSfx(!SND.on); closeModal(); };
   $('#mMusic').onclick = () => { SND.setMusic(!SND.musicOn); musicBtn(); closeModal(); };
   $('#mNew').onclick = () => {

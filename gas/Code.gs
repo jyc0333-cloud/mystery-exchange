@@ -39,7 +39,7 @@ function doGet(e) {
 
 /* ---------- 깃허브 페이지에서 오는 요청 ---------- */
 function doPost(e) {
-  const API = { tHello, tSetGame, tPoll, sHello, sJoin, sPoll, sRoster, sSend, sReport };
+  const API = { tHello, tSetGame, tSetPin, tPoll, sHello, sJoin, sPoll, sRoster, sSend, sReport };
   let out;
   try {
     const b = JSON.parse(e.postData.contents);
@@ -125,13 +125,23 @@ function tHello(pin) {
   auth_(pin);
   let sheetUrl = '';
   try { sheetUrl = ss_().getUrl(); } catch (e) {}
-  return { url: ScriptApp.getService().getUrl(), sheetUrl, game: game_() };
+  const g = game_();
+  return { url: ScriptApp.getService().getUrl(), sheetUrl, game: g, rpin: g ? rpin_(g.code) : '', hk: hk_() };
 }
+function tSetPin(pin, newPin) {
+  auth_(pin);
+  newPin = String(newPin || '');
+  if (!/^[0-9]{4,12}$/.test(newPin)) throw new Error('숫자 4~12자리로 정해 주세요.');
+  props_().setProperty('PIN', newPin);
+  return true;
+}
+function hk_() { let k = props_().getProperty('HK'); if (!k) { k = Utilities.getUuid(); props_().setProperty('HK', k); } return k; }
 function tSetGame(pin, g, extra) {
   auth_(pin);
   g.ts = Date.now();
   cput_('GAME', g);
   props_().setProperty('GAME', JSON.stringify(g));
+  if (extra && extra.rpin) { cache_().put('RP_' + g.code, String(extra.rpin), TTL); props_().setProperty('RP_' + g.code, String(extra.rpin)); }
   if (extra) {
     lock_(() => {
       const now = Date.now();
@@ -158,9 +168,12 @@ function tPoll(pin, code) {
 
 /* ---------- 학생 ---------- */
 function sHello() { return { game: game_() }; }
-function sJoin(code, name, acct, takeover) {
+function rpin_(code) { return cache_().get('RP_' + code) || props_().getProperty('RP_' + code) || ''; }
+function sJoin(code, name, acct, takeover, rpin) {
   const g = game_();
   if (!g || g.code !== code) throw new Error('지금 열려 있는 게임이 아니에요. 화면을 새로 고쳐 주세요.');
+  const rp = rpin_(code);
+  if (rp && String(rpin || '') !== rp) throw new Error('방 PIN이 맞지 않아요. 선생님 화면의 4자리를 다시 확인해 주세요.');
   name = String(name).trim().slice(0, 12);
   if (!name) throw new Error('이름을 적어 주세요.');
   return lock_(() => {
@@ -182,8 +195,9 @@ function sPoll(code, acct) {
   if (cache_().get(k)) inbox = lock_(() => { const v = cget_(k) || []; cache_().remove(k); return v; });
   return { g, inbox };
 }
-function sRoster(code) {
+function sRoster(code, acct) {
   const R = roster_(code);
+  if (!R[acct]) throw new Error('이 게임에 입장한 조만 볼 수 있어요.');
   return Object.keys(R).map(a => ({ acct: a, name: R[a] }));
 }
 function sSend(code, from, to, item, amount) {
@@ -191,6 +205,7 @@ function sSend(code, from, to, item, amount) {
     const R = roster_(code);
     if (!R[to]) throw new Error('그런 계좌번호는 없어요.');
     if (to === from) throw new Error('내 계좌로는 보낼 수 없어요.');
+    if (!R[from]) throw new Error('이 게임에 입장한 조만 보낼 수 있어요.');
     const k = 'I_' + code + '_' + to, box = cget_(k) || [];
     const msg = { id: Utilities.getUuid().slice(0, 12), from, fromName: R[from] || '', item, amount, t: Date.now() };
     box.push(msg);
