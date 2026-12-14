@@ -285,7 +285,7 @@ main h3{color:var(--gold2)}
   .stk-p b{font-size:30px}
   .stk .spk{grid-area:spark;width:100%;height:42px}
   .stk::after{right:10px;bottom:-34px;font-size:120px}
-  #tNote{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-content:start}
+  #tNote{display:grid;grid-template-columns:repeat(var(--nc,4),minmax(0,1fr));gap:14px;align-content:start}
   #tNote>.notice,#tNote>.scroll,#tNote>.cap{grid-column:1/-1}
   #tNote .nc{margin-top:0}
   #tNote>.notice{margin-bottom:0}
@@ -308,7 +308,7 @@ main h3{color:var(--gold2)}
   main{order:5;width:100%;padding-top:20px;padding-bottom:40px}
   .toast{bottom:28px}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.stape-in{animation:stape 40s linear infinite!important}}
 /* 엔트리 블록 색: 시작(초록) · 흐름(하늘) · 자료(분홍) */
 .code{display:flex;flex-direction:column;gap:3px;font-size:15px;line-height:1.35}
 .blk{border-radius:10px;padding:8px 13px;color:#fff;font-weight:700;width:fit-content;max-width:100%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
@@ -733,7 +733,9 @@ const RT = (() => {
         try {
           if (!window.firebase) { await load(SDK + 'firebase-app-compat.js'); await Promise.all([load(SDK + 'firebase-auth-compat.js'), load(SDK + 'firebase-database-compat.js')]); }
           const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CFG);
-          const cred = app.auth().currentUser || (await app.auth().signInAnonymously()).user;
+          // 저장된 로그인(선생님 구글 계정 등)이 복원될 때까지 기다렸다가, 없을 때만 익명으로 들어가요
+          const restored = typeof app.auth().onAuthStateChanged !== 'function' ? app.auth().currentUser : await new Promise(r => { const off = app.auth().onAuthStateChanged(u => { off(); r(u); }); setTimeout(() => r(app.auth().currentUser), 4000); });
+          const cred = restored || (await app.auth().signInAnonymously()).user;
           RT.uid = cred.uid;
           db = app.database();
           db.ref('.info/connected').on('value', s => { up = !!s.val(); watchers.forEach(f => f(up)); });
@@ -814,7 +816,6 @@ const HERO = (() => {
     const clock = root.querySelector('.tb-clock');
     const tickClock = () => { if (clock) { const d = new Date(); clock.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, '0')).join(':'); } };
     tickClock(); setInterval(tickClock, 1000);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const setPrice = (o, v, big) => {
       const old = pad5(o.p), nw = pad5(v), cells = o.r.querySelectorAll('.flaps i');
       const pct = (v / o.p - 1) * 100, u = pct >= 0;
@@ -929,7 +930,7 @@ const SND = (() => {
   };
   function sfx(name) { if (!st.sfx || !init() || !FX[name]) return; try { FX[name](ac.currentTime + 0.01); } catch (e) {} }
 
-  /* 배경음악: 파일 없이 직접 연주하는 8비트 곡들 — level 0 보통 · 2 마지막 10초(빨라져요) */
+  /* 배경음악: 파일 없이 직접 연주하는 8비트 곡들 — level 0 보통 · 1 30초 남음(빨라짐) · 2 10초 남음(더 빨라짐) */
   const SONGS = [
     { name: '비밀 객장', desc: '귀엽지만 긴박한 기본 곡', bpm: 138, mw: 'square', aw: 'square',
       ch: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]], bass: [45, 41, 38, 40],
@@ -971,11 +972,12 @@ const SND = (() => {
       kick: [0, 4, 8, 12], snare: [], hat: 'off', walk: false },
   ];
   const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
+  const SPEED = [1, 1.12, 1.25]; // 보통 · 30초 남음 · 10초 남음
   let song = Math.min(SONGS.length - 1, Math.max(0, +(ls('mx-song') || 0) || 0));
   let level = -1, timer = null, step = 0, nextT = 0, cur = SONGS[song], prevT = null;
   function sched(t, s) {
     const S2 = cur, nb = S2.mel.length, bar = Math.floor(s / 16) % nb, k = s % 16, ch = S2.ch[bar], hi = level >= 2 ? 12 : 0;
-    const dt = 60 / (S2.bpm * (level >= 2 ? 1.25 : 1)) / 4;
+    const dt = 60 / (S2.bpm * SPEED[Math.max(0, level)]) / 4;
     if (k % 2 === 0) note(mBus, S2.bass[bar] + (S2.walk ? [0, 7, 12, 7][(k / 2) % 4] : (k % 4 === 2 ? 12 : 0)), t, 0.16, 'triangle', 0.32);
     note(mBus, ch[ARP[k % 8]] + 12 + hi, t, 0.07, S2.aw, S2.aw === 'square' ? 0.035 : 0.06);
     const m = S2.mel[bar][k];
@@ -986,19 +988,19 @@ const SND = (() => {
     }
     if (S2.kick.includes(k)) kick(t, 0.5);
     if (S2.snare.includes(k)) hiss(mBus, t, 0.1, 0.14, 1500);
-    if (S2.hat === 'all' || k % 2 === 1 || level >= 2) hiss(mBus, t, 0.04, 0.04, 7000);
+    if (S2.hat === 'all' || k % 2 === 1 || level >= 1) hiss(mBus, t, 0.04, 0.04, 7000);
     if (level >= 2 && k % 2 === 0) note(mBus, 93, t, 0.03, 'square', 0.03);
   }
   function loop() {
-    const dt = 60 / (cur.bpm * (level >= 2 ? 1.25 : 1)) / 4;
+    const dt = 60 / (cur.bpm * SPEED[Math.max(0, level)]) / 4;
     while (nextT < ac.currentTime + 0.15) { sched(nextT, step); step++; nextT += dt; }
   }
   function music(lv) {
-    if (lv == null || lv < 0 || !st.music) { if (timer) { clearInterval(timer); timer = null; } level = -1; return; }
+    if (lv == null || lv < 0 || !st.music) { if (prevT) return; if (timer) { clearInterval(timer); timer = null; } level = -1; return; }
     if (!init()) return;
-    if (prevT) { clearTimeout(prevT); prevT = null; }
+    if (prevT) { clearTimeout(prevT); prevT = null; cur = SONGS[song]; step = 0; nextT = ac.currentTime + 0.05; }
     if (level < 0) { step = 0; nextT = ac.currentTime + 0.05; cur = SONGS[song]; }
-    level = lv >= 2 ? 2 : 0;
+    level = lv >= 2 ? 2 : lv >= 1 ? 1 : 0;
     if (!timer) timer = setInterval(loop, 25);
   }
   // 미리듣기: 8초 동안 들려주고 멈춰요
@@ -1198,6 +1200,14 @@ function start(g, s) {
   if (S.final) return showFinal();
   $('#vFinal').hidden = true; $('#vGame').hidden = false;
   renderAll(); window.scrollTo(0, 0);
+  if (!S.seenHelp) { S.seenHelp = 1; save(); setTimeout(() => { if (S && $('#sheetWrap').hidden) $('#helpBtn').click(); }, 400); }
+}
+// 선생님이 대기실에서 내보낸 경우: 이 게임 기록을 지우고 입장 화면으로
+function kickedOut() {
+  if (!S) return;
+  try { localStorage.removeItem(KEY(S.code)); } catch (e) {}
+  const nm = S.name; closeSheet(); leave(); refill(nm);
+  toast('선생님이 입장을 취소했어요. 조 번호와 이름을 확인하고 다시 들어와 주세요');
 }
 
 /* ---------- 실시간(Firebase): 선생님 화면을 즉시 따라가기 ---------- */
@@ -1214,6 +1224,7 @@ function rtJoin() {
     RT.on(`mx/${code}/live`, g => { if (g) { setOnline(true); onGame(g, true); } });
     RT.onAdd(`mx/${code}/in/${acct}`, (m, k) => { if (m && S && S.acct === acct) { applyInbox(m); RT.remove(`mx/${code}/in/${acct}/${k}`); } });
     RT.on('current', c => { if (c && S && c.code !== S.code) onGame({ code: c.code, status: c.status }); });
+    RT.on(`mx/${code}/kick/${acct}`, v => { if (v && S && S.acct === acct && S.round < 1) kickedOut(); });
     flush();
   });
 }
@@ -1226,12 +1237,13 @@ $('#sndBtn').onclick = () => { SND.setSfx(!SND.on); sndIcon(); SND.sfx('pop'); }
 sndIcon();
 function tickTimer() {
   const el = $('#hTimer'); if (!el) return;
-  const live = LIVE && S && !S.final && S.round >= 1 && S.round <= G.R && liveTimer.end;
+  const fin = S && G && S.round > G.R;
+  const live = LIVE && S && !S.final && S.round >= 1 && liveTimer.end;
   if (!live) { el.hidden = true; return; }
   const now = liveTimer.rt ? RT.now() : Date.now();
   const left = Math.max(0, Math.ceil((liveTimer.end - now) / 1000));
   el.hidden = false;
-  el.textContent = (liveBrk ? '회의 ' : '⏱ ') + (left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '곧 마감');
+  el.textContent = (fin ? '추리 마감 ' : liveBrk ? '회의 ' : '⏱ ') + (left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : fin ? '곧 자동 정산' : '곧 마감');
   el.className = 'tchip' + (left === 0 ? ' over' : left <= 10 ? ' low' : left <= 30 ? ' hurry' : '');
   if (left !== sLast && left > 0 && left <= 10) SND.sfx(left <= 3 ? 'tock' : 'tick');
   if (left === 0 && sLast > 0) SND.sfx('alarm');
@@ -1251,7 +1263,7 @@ function startPoll() {
 document.addEventListener('visibilitychange', () => { if (LIVE && S && !document.hidden) poll(); });
 async function poll() {
   if (busy || !S || document.hidden) return; busy = true;
-  try { const r = await NET.call('sPoll', S.code, S.acct); setOnline(true); onGame(r.g); (r.inbox || []).forEach(applyInbox); }
+  try { const r = await NET.call('sPoll', S.code, S.acct); setOnline(true); if (r.kicked && S.round < 1) return kickedOut(); onGame(r.g); (r.inbox || []).forEach(applyInbox); }
   catch (e) { setOnline(false); }
   finally { busy = false; }
 }
@@ -1273,6 +1285,7 @@ function onGame(g, fromRT) {
   if (g.end && G.R !== g.end) { G.R = g.end; renderAll(); if (g.round <= g.end) toast(`선생님이 ${g.end}라운드에서 게임을 끝내기로 했어요`); }
   if (S.final) return;
   if (g.round > S.round) advance(g.round);
+  if (g.status === 'settle') { closeSheet(); settle(); toast('추리 시간이 끝나서 자동으로 정산했어요'); }
   if (g.status === 'reveal') { closeSheet(); settle(); toast('선생님이 규칙을 공개해서 자동으로 정산했어요'); }
 }
 function renderLive() {
@@ -1281,7 +1294,7 @@ function renderLive() {
   $('#lTxt').innerHTML = !online ? '연결이 잠시 끊겼어요 · 다시 연결하는 중…'
     : S.final ? '정산 완료 · 선생님 화면의 규칙 공개를 지켜보세요'
     : S.round === 0 ? '연결됨 · <b>1라운드</b>가 열리면 자동으로 시작돼요'
-    : S.round > G.R ? '<b>게임 끝!</b> 추리를 확인하고 정산하기를 눌러 주세요'
+    : S.round > G.R ? '<b>게임 끝! 추리 시간</b> · 추리 노트를 마무리하세요. 시간이 끝나면 자동으로 정산돼요 (먼저 정산해도 돼요)'
     : liveBrk ? `<b>${S.round}라운드 · 작전 회의 라운드</b> · 시간이 길어요! 조끼리 규칙을 의논하고 사고팔기·비밀 거래도 할 수 있어요`
     : `<b>${S.round}라운드</b> 거래 중 · 마감되면 자동으로 넘어가요`;
   if (online) $('#lTxt').innerHTML += RT.live() ? ' <span class="rtok">⚡ 실시간</span>' : '';
@@ -1443,6 +1456,7 @@ function renderNote() {
     ${hasHint(i) ? `<div class="hintbox"><b>힌트</b> · ${esc(MX.MECH[s.mech].hint)}</div>` : playing() ? `<button class="btn ghost sm wide" data-hint="${i}" style="margin-top:12px">힌트 사기 · ${fmt(MX.HINT_COST)}원</button>` : ''}
   </article>`).join('');
   $('#tNote').innerHTML = h;
+  $('#tNote').style.setProperty('--nc', G.N <= 4 ? G.N : G.N <= 6 ? 3 : 4);
 }
 $('#tNote').addEventListener('change', e => {
   const g = e.target.dataset.g; if (g === undefined) return;

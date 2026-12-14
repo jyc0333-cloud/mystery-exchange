@@ -39,7 +39,7 @@ function doGet(e) {
 
 /* ---------- 깃허브 페이지에서 오는 요청 ---------- */
 function doPost(e) {
-  const API = { tHello, tSetGame, tSetPin, tPoll, sHello, sJoin, sPoll, sRoster, sSend, sReport };
+  const API = { tHello, tSetGame, tSetPin, tPoll, tKick, sHello, sJoin, sPoll, sRoster, sSend, sReport };
   let out;
   try {
     const b = JSON.parse(e.postData.contents);
@@ -166,6 +166,21 @@ function tPoll(pin, code) {
   return { players, feed: cget_('F_' + code) || [], now: Date.now() };
 }
 
+// 대기실에서 잘못 들어온 조 내보내기
+function tKick(pin, code, acct) {
+  auth_(pin);
+  return lock_(() => {
+    const R = roster_(code);
+    if (!R[acct]) return true;
+    const name = R[acct];
+    delete R[acct]; cput_('R_' + code, R);
+    cache_().put('KK_' + code + '_' + acct, '1', TTL);
+    cache_().remove('S_' + code + '_' + acct);
+    queue_(code, '참가자', [[Date.now(), code, name + ' (선생님이 내보냄)', acct]]);
+    return true;
+  });
+}
+
 /* ---------- 학생 ---------- */
 function sHello() { return { game: game_() }; }
 function rpin_(code) { return cache_().get('RP_' + code) || props_().getProperty('RP_' + code) || ''; }
@@ -194,6 +209,7 @@ function sJoin(code, name, acct, takeover, rpin) {
 function sPoll(code, acct) {
   const g = game_(), k = 'I_' + code + '_' + acct;
   const R0 = roster_(code); // 캐시가 비었을 때(서버 정리)는 막지 않아요
+  if (cache_().get('KK_' + code + '_' + acct)) return { g, inbox: [], kicked: true };
   if (Object.keys(R0).length && !R0[acct]) return { g, inbox: [] };
   let inbox = [];
   if (cache_().get(k)) inbox = lock_(() => { const v = cget_(k) || []; cache_().remove(k); return v; });
