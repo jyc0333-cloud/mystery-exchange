@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>미스터리 거래소 · 진행판</title>
+<title>미스터리 거래소 교사용</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500;600&family=Share+Tech+Mono&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -52,7 +52,19 @@ a.btn{text-decoration:none}
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 .timer{min-width:110px;text-align:center}
 .timer b{font-size:34px;font-weight:600}
-.timer.low b{color:var(--upL);animation:blink 1s steps(2) infinite}
+.timer.hurry b{color:#ffb547;animation:pulseT .5s ease-in-out infinite alternate}
+@keyframes pulseT{to{transform:scale(1.08)}}
+.timer.low b{color:var(--upL);animation:blink .5s steps(2) infinite,shakeT .25s linear infinite}
+@keyframes shakeT{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px) rotate(-1deg)}75%{transform:translateX(2px) rotate(1deg)}}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;opacity:0;transition:opacity .3s}
+body.hurry::after{opacity:1;box-shadow:inset 0 0 60px rgba(255,181,71,.35)}
+body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);animation:crunch 1s ease-in-out infinite}
+@keyframes crunch{50%{box-shadow:inset 0 0 40px rgba(255,70,70,.25)}}
+.musicbtn{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--gold2);background:transparent;color:var(--gold2);display:grid;place-items:center;cursor:pointer;flex:none}
+.musicbtn svg{width:22px;height:22px}
+.musicbtn.off{opacity:.45;border-style:dashed}
+.musicbtn.off::after{content:'';position:absolute;width:30px;height:2px;background:currentColor;transform:rotate(-45deg)}
+.musicbtn{position:relative}
 .timer.over b{color:var(--upL)}
 @keyframes blink{50%{opacity:.35}}
 .btn.pulse{animation:pulseB 1s ease-in-out infinite}
@@ -119,11 +131,14 @@ a.btn{text-decoration:none}
 .mode{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--ivory);color:var(--wine)}
 .mode.live{background:#e6f1e4;color:#2d6a2f}
 .fine{color:var(--mute);font-size:13px;margin:8px 0 0;text-align:center}
-.opt{margin-top:18px}
-.opt>span{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+.opt{margin-top:14px}
+.opt2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt2 .opt{min-width:0}
+.opt>span{display:block;font-weight:700;font-size:15px;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opt small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
 .opt-tip{font-style:normal;font-weight:500;font-size:12px;color:var(--brass,#0f8a4f);margin-left:6px}
-.rlist{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--ivory,#e6eef2);border:1px solid var(--line)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}.gbtn svg{width:20px;height:20px}
+.rlist{max-height:132px;overflow:auto;margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--ivory,#e6eef2);border:1px solid var(--line)}
 .rlist b{display:block;font-size:13px;color:var(--wine);margin-bottom:6px}
 .rlist ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
 .rlist li{font-size:13px;color:var(--ink);line-height:1.4;padding-left:12px;position:relative}
@@ -135,10 +150,10 @@ a.btn{text-decoration:none}
 .meetbar b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:28px;color:var(--gold2)}
 .meetbar span{font-family:'Share Tech Mono','IBM Plex Mono',monospace;font-size:44px;color:var(--gold2);text-shadow:0 0 12px rgba(62,240,138,.6);justify-self:end}
 .meetbar p{grid-column:1/-1;margin:0;font-size:15px;color:rgba(222,236,244,.88)}
-.segs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.segs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .segs label{position:relative}
 .segs input{position:absolute;opacity:0;inset:0}
-.segs label span{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:46px;padding:0 8px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;cursor:pointer;color:var(--ink)}
+.segs label span{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:40px;padding:0 6px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-weight:600;cursor:pointer;color:var(--ink)}
 .segs input:checked+span{background:var(--wine);border-color:var(--wine);color:var(--paper)}
 .segs input:focus-visible+span{outline:3px solid var(--gold2);outline-offset:2px}
 .btn.wide{width:100%;justify-content:center}
@@ -290,15 +305,17 @@ a.btn{text-decoration:none}
 .front .c-px b{font-size:32px}
 @media (max-height:800px){.rv-head h2{font-size:32px}.rv-head p{margin-bottom:12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.code{display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.35}
-.blk{border-radius:8px;padding:8px 12px;color:#fff;font-weight:600;width:fit-content;max-width:100%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
-.blk.hat{background:#0c6e40;border-radius:18px 18px 8px 8px;padding-top:10px}
-.blk.calc{background:#2f7d7a}
-.blk.flow{background:#19a463;padding:0;min-width:min(100%,260px)}
-.blk-h{padding:8px 12px}
-.blk-f{height:12px}
-.slot{margin-left:16px;padding:6px;background:rgba(245,250,252,.92);border-radius:6px 0 0 6px;display:flex;flex-direction:column;gap:4px}
-.cond{background:rgba(255,255,255,.25);border-radius:999px;padding:1px 10px;display:inline-block;word-break:keep-all;text-wrap:balance}
+/* 엔트리 블록 색: 시작(초록) · 흐름(하늘) · 자료(분홍) */
+.code{display:flex;flex-direction:column;gap:3px;font-size:15px;line-height:1.35}
+.blk{border-radius:10px;padding:8px 13px;color:#fff;font-weight:700;width:fit-content;max-width:100%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+.blk.hat{background:#00b400;border:1.5px solid #008f00;border-radius:22px 22px 10px 10px;padding-top:11px}
+.blk.calc{background:#dd47d8;border:1.5px solid #b4339f}
+.blk.flow{background:#19baea;border:1.5px solid #0e9bc6;padding:0;min-width:min(100%,260px)}
+.blk-h{padding:8px 13px}
+.blk-f{height:14px}
+.slot{margin-left:16px;padding:6px;background:#fff;border-radius:8px 0 0 8px;display:flex;flex-direction:column;gap:4px}
+.cond{background:#fff;color:#1a3a4a;border-radius:999px;padding:1px 11px;display:inline-block;word-break:keep-all;text-wrap:balance;font-weight:700}
+.code .q,.teaser .code .q{background:#fff;color:#1a3a4a;border-radius:999px;padding:0 10px;letter-spacing:.15em;display:inline-block;min-width:4em;text-align:center}
 
 /* ---- 시작 화면 공용: 시세판 그림 · 게임 방법 · 숨은 규칙 예시 ---- */
 .tboard{background:#050c1a;border-radius:18px;padding:12px 14px 10px;color:#e6eef2;text-align:left;box-shadow:inset 0 0 0 2px #3ef08a,inset 0 0 0 6px #050c1a,inset 0 0 0 7px rgba(62,240,138,.35),0 18px 40px rgba(0,0,0,.4)}
@@ -353,6 +370,7 @@ a.btn{text-decoration:none}
     <div class="stat" id="tLiveBox" hidden><span>참가</span><b class="num" id="tLive">0명</b></div>
     <div class="plate" id="plate"><span id="pLabel"></span><b class="num" id="pCode"></b></div>
     <div class="stat timer" id="timer"><span>타이머</span><b class="num" id="tTime">--:--</b></div>
+    <button class="musicbtn" id="musicBtn" type="button" aria-label="배경음악 켜기·끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
   </header>
   <div class="tape" id="tape" hidden><div class="tape-in" id="tapeIn"></div></div>
 
@@ -363,6 +381,7 @@ a.btn{text-decoration:none}
       <p>진행판을 열려면 PIN을 입력하세요. <b>처음이라면 지금 입력한 숫자가 PIN으로 정해져요.</b> 학생이 진행판 주소를 알아도 조작하지 못하게 막아 줘요.</p>
       <input id="pin" class="num" type="password" inputmode="numeric" maxlength="12" placeholder="PIN 4자리 이상" aria-label="PIN">
       <button class="btn dark wide">진행판 열기</button>
+      <button class="btn ghost-d wide gbtn" type="button" id="gBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.7 9.4 5.9 12 5.9z"/></svg>선생님 구글 계정으로 들어가기</button>
       <p class="err" id="pinErr"></p>
     </form>
   </section>
@@ -395,11 +414,15 @@ a.btn{text-decoration:none}
         <div class="mode" id="modeChip"></div>
         <div class="sh2"><h2>새 게임 만들기</h2><a class="btn ghost-d slidebtn" href="https://docs.google.com/presentation/d/1bwrJDAHl0KjAuEDf61pn3rZcYl9n2kbPIxF0iRzcxww/edit" target="_blank" rel="noopener" id="slideBtn">📑 규칙 슬라이드</a></div>
         <div class="opt"><span>✅ 규칙 난이도 <em class="opt-tip">고르면 아래 설정이 추천값으로 바뀌어요</em></span><div class="segs" data-n="d"></div><small id="dNote"></small><div class="rlist" id="rList"></div></div>
-        <div class="opt"><span>라운드 수</span><div class="segs" data-n="r"></div></div>
-        <div class="opt"><span>종목 수</span><div class="segs" data-n="c"></div></div>
-        <div class="opt"><span>규칙 맞히기 보너스 (종목 하나당)</span><div class="segs" data-n="b"></div></div>
-        <div class="opt"><span>라운드 시간 (라운드가 열리면 타이머가 자동으로 시작돼요)</span><div class="segs" data-n="t"></div></div>
-        <div class="opt"><span>중간 작전 회의 라운드 (절반이 끝난 다음 라운드 하나만 이 시간으로 길게)</span><div class="segs" data-n="m"></div></div>
+        <div class="opt2">
+          <div class="opt"><span>라운드 수</span><div class="segs" data-n="r"></div></div>
+          <div class="opt"><span>종목 수</span><div class="segs" data-n="c"></div></div>
+        </div>
+        <div class="opt"><span>라운드 시간 <em class="opt-tip">라운드가 열리면 타이머가 자동으로 시작돼요</em></span><div class="segs" data-n="t"></div></div>
+        <div class="opt2">
+          <div class="opt"><span>규칙 맞히기 보너스 <em class="opt-tip">종목당</em></span><div class="segs" data-n="b"></div></div>
+          <div class="opt"><span>작전 회의 라운드 <em class="opt-tip">절반 뒤 한 라운드</em></span><div class="segs" data-n="m"></div></div>
+        </div>
         <button class="btn dark wide" style="margin-top:24px">게임 만들기</button>
         <p class="fine">시작 자금 10만 원 · 모든 종목 1만 원에서 출발 · 힌트 1만 원</p>
         <div class="or" id="orBox"><label for="resumeCode">다른 컴퓨터에서 하던 게임이라면</label><input id="resumeCode" class="num" maxlength="7" placeholder="게임 코드"><button type="button" class="btn ghost-d" id="resumeBtn">코드로 이어하기</button></div>
@@ -764,6 +787,18 @@ const RT = (() => {
     push: (path, v) => db ? db.ref(path).push(clean(v)).then(() => true, () => false) : Promise.resolve(false),
     remove: path => db ? db.ref(path).remove().then(() => true, () => false) : Promise.resolve(false),
     offAll() { subs.splice(0).forEach(([r, h, ev]) => r.off(ev || 'value', h)); },
+    // 한 번 읽기: 권한이 없으면 실패(reject)해요
+    get: path => db ? db.ref(path).once('value').then(x => x.val()) : Promise.reject(new Error('연결 안 됨')),
+    // 구글 계정 (교사용 진행판 바로 들어가기)
+    isGoogle: () => { try { const u = firebase.auth().currentUser; return !!(u && !u.isAnonymous); } catch (e) { return false; } },
+    async google() {
+      await start();
+      const u = (await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;
+      RT.uid = u.uid; return u;
+    },
+    async toAnon() {
+      try { await firebase.auth().signOut(); RT.uid = (await firebase.auth().signInAnonymously()).user.uid; } catch (e) {}
+    },
   };
 })();
 
@@ -802,6 +837,104 @@ const HERO = (() => {
     }, 240);
   }
   return { board, steps, teaser, animate };
+})();
+
+/* ---------- 소리: 배경음악(칩튠) + 효과음 · 파일 없이 브라우저에서 직접 만들어요 ---------- */
+const SND = (() => {
+  let ac = null, master = null, mBus = null, sBus = null, noise = null;
+  const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const st = { sfx: ls('mx-sfx') !== '0', music: ls('mx-music') !== '0' };
+  const init = () => {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return true; }
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+      mBus = ac.createGain(); mBus.gain.value = 0.55; mBus.connect(master);
+      sBus = ac.createGain(); sBus.gain.value = 0.8; sBus.connect(master);
+      noise = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return true;
+    } catch (e) { return false; }
+  };
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => init(), { capture: true }));
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function note(bus, m, t, dur, type, vol, slide) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(hz(m), t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(hz(m + slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(bus, t, dur, vol, hp) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; f.type = 'highpass'; f.frequency.value = hp;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(bus); s.start(t); s.stop(t + dur + 0.02);
+  }
+  function kick(t, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(mBus); o.start(t); o.stop(t + 0.2);
+  }
+
+  /* 효과음 */
+  const FX = {
+    click: t => note(sBus, 84, t, 0.05, 'square', 0.08),
+    coin: t => { note(sBus, 83, t, 0.07, 'square', 0.12); note(sBus, 88, t + 0.07, 0.22, 'square', 0.12); },
+    cash: t => { [76, 79, 84].forEach((m, k) => note(sBus, m, t + k * 0.06, 0.14, 'triangle', 0.2)); },
+    chime: t => { [79, 83, 86, 91].forEach((m, k) => note(sBus, m, t + k * 0.08, 0.4, 'sine', 0.18)); },
+    pop: t => note(sBus, 72, t, 0.12, 'sine', 0.2, 12),
+    join: t => { note(sBus, 81, t, 0.1, 'square', 0.08); note(sBus, 88, t + 0.09, 0.18, 'square', 0.08); },
+    whoosh: t => { hiss(sBus, t, 0.35, 0.18, 1800); note(sBus, 60, t, 0.35, 'sawtooth', 0.05, 24); },
+    reveal: t => { hiss(sBus, t, 0.3, 0.12, 2500); [72, 76, 79, 84].forEach((m, k) => note(sBus, m, t + 0.1 + k * 0.07, 0.3, 'square', 0.09)); },
+    bell: t => { [0, 0.32].forEach(d => { note(sBus, 81, t + d, 0.9, 'sine', 0.22); note(sBus, 88, t + d + 0.02, 0.9, 'sine', 0.11); }); },
+    tick: t => { note(sBus, 96, t, 0.03, 'square', 0.12); hiss(sBus, t, 0.03, 0.08, 5000); },
+    tock: t => { note(sBus, 89, t, 0.04, 'square', 0.14); },
+    alarm: t => { for (let k = 0; k < 6; k++) note(sBus, k % 2 ? 79 : 86, t + k * 0.16, 0.15, 'square', 0.16); hiss(sBus, t, 0.2, 0.1, 3000); },
+    fanfare: t => { [[72, 0], [76, .12], [79, .24], [84, .36], [79, .6], [84, .72]].forEach(([m, d]) => note(sBus, m, t + d, d > .5 ? .5 : .14, 'square', 0.12)); note(sBus, 48, t + .36, .8, 'triangle', .3); },
+    no: t => { note(sBus, 55, t, 0.12, 'square', 0.1); note(sBus, 50, t + 0.12, 0.2, 'square', 0.1); }
+  };
+  function sfx(name) { if (!st.sfx || !init() || !FX[name]) return; try { FX[name](ac.currentTime + 0.01); } catch (e) {} }
+
+  /* 배경음악: 귀엽고 긴박한 8비트 (라 단조 · Am-F-Dm-E) — level 0 보통 · 1 30초 남음 · 2 10초 남음 */
+  const CH = [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]];
+  const BASS = [45, 41, 38, 40];
+  const MEL = [[76, 0, 74, 72, 74, 0, 72, 69, 72, 0, 0, 69, 71, 0, 72, 0], [72, 0, 69, 72, 77, 0, 76, 72, 74, 0, 72, 0, 69, 0, 0, 0],
+               [74, 0, 72, 71, 72, 0, 71, 69, 65, 0, 0, 69, 72, 0, 74, 0], [71, 0, 68, 71, 76, 0, 74, 71, 68, 0, 71, 0, 76, 0, 80, 0]];
+  const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
+  let level = -1, timer = null, step = 0, nextT = 0;
+  function sched(t, s) {
+    const bar = Math.floor(s / 16) % 4, k = s % 16, ch = CH[bar];
+    if (k % 2 === 0) note(mBus, BASS[bar] + (k % 4 === 2 ? 12 : 0), t, 0.16, 'triangle', 0.32);
+    const am = ch[ARP[k % 8]] + 12 + (level >= 2 ? 12 : 0);
+    note(mBus, am, t, 0.07, 'square', level >= 1 ? 0.05 : 0.035);
+    const m = MEL[bar][k]; if (m) note(mBus, m + (level >= 2 ? 12 : 0), t, 0.14, 'square', 0.06);
+    if (k % 4 === 0) kick(t, 0.5);
+    if (k % 2 === 1 || level >= 1) hiss(mBus, t, 0.04, level >= 1 ? 0.06 : 0.04, 7000);
+    if (level >= 1 && (k === 4 || k === 12)) hiss(mBus, t, 0.12, 0.16, 1500);
+    if (level >= 2 && k % 2 === 0) note(mBus, 93, t, 0.03, 'square', 0.03);
+  }
+  function loop() {
+    const bpm = [138, 158, 176][Math.max(0, level)];
+    const dt = 60 / bpm / 4;
+    while (nextT < ac.currentTime + 0.15) { sched(nextT, step); step++; nextT += dt; }
+  }
+  function music(lv) {
+    if (lv == null || lv < 0 || !st.music) { if (timer) { clearInterval(timer); timer = null; } level = -1; return; }
+    if (!init()) return;
+    if (level < 0) { step = 0; nextT = ac.currentTime + 0.05; }
+    level = lv;
+    if (!timer) timer = setInterval(loop, 25);
+  }
+  return {
+    sfx, music,
+    get on() { return st.sfx; }, get musicOn() { return st.music; }, get playing() { return level >= 0; },
+    setSfx(v) { st.sfx = !!v; lsSet('mx-sfx', v ? '1' : '0'); },
+    setMusic(v) { st.music = !!v; lsSet('mx-music', v ? '1' : '0'); if (!v) music(-1); }
+  };
 })();
 
 </script>
@@ -900,13 +1033,34 @@ $('#pinForm').addEventListener('submit', async e => {
   const pin = $('#pin').value.trim();
   if (pin.length < 4) { $('#pinErr').textContent = 'PIN은 4자리 이상이에요.'; return; }
   $('#pinErr').textContent = '확인하는 중…';
-  try { const r = await NET.call('tHello', pin); PIN = pin; ls.set('mx-t-pin', pin); $('#pinErr').textContent = ''; afterAuth(r); }
+  try { const r = await NET.call('tHello', pin); PIN = pin; ls.set('mx-t-pin', pin); $('#pinErr').textContent = ''; if (ownerG) RT.set('owner/pin', pin); afterAuth(r); }
   catch (err) { $('#pinErr').textContent = err.message || '연결하지 못했어요.'; }
 });
+// 선생님 구글 계정: Firebase 규칙이 선생님 계정에만 'owner/pin'을 읽게 해 줘요 (주소에 이메일을 적지 않아요)
+let ownerG = false;
+async function ownerPin() {
+  if (!RT.isGoogle()) return null;
+  try { const p = await RT.get('owner/pin'); ownerG = true; return p || ''; } catch (e) { ownerG = false; return null; }
+}
+async function pinLogin(p) { try { const r = await NET.call('tHello', p); PIN = p; ls.set('mx-t-pin', p); afterAuth(r); return true; } catch (e) { return false; } }
 async function auth() {
   if (PIN) { try { return afterAuth(await NET.call('tHello', PIN)); } catch (e) { PIN = ''; } }
+  if (NET.gh && await RT.start()) {
+    $('#gBtn').hidden = false;
+    const p = await ownerPin();
+    if (p && await pinLogin(p)) return;
+    if (ownerG) $('#pinErr').textContent = '처음 한 번만 PIN을 입력해 주세요. 다음부터는 구글 계정만으로 들어가요.';
+  }
   show('pin'); $('#pin').focus();
 }
+$('#gBtn').onclick = async () => {
+  $('#pinErr').textContent = '구글 계정을 확인하는 중…';
+  try { await RT.google(); } catch (e) { $('#pinErr').textContent = '구글 로그인을 하지 못했어요. PIN으로 들어가 주세요.'; return; }
+  const p = await ownerPin();
+  if (p === null) { await RT.toAnon(); $('#pinErr').textContent = '선생님 계정이 아니에요. PIN을 입력해 주세요.'; return; }
+  if (p && await pinLogin(p)) return;
+  $('#pinErr').textContent = '처음 한 번만 PIN을 입력해 주세요. 다음부터는 구글 계정만으로 들어가요.'; $('#pin').focus();
+};
 function afterAuth(r) {
   srv = r;
   if (NET.gh) srv.url = NET.base;
@@ -922,18 +1076,9 @@ function afterAuth(r) {
 }
 
 /* ---------- 소리 ---------- */
-let ac;
-function bell(times = 2) {
-  if (!S.sound) return;
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    for (let k = 0; k < times; k++) [880, 1320].forEach((f, j) => {
-      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + k * 0.32 + j * 0.02;
-      o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22 / (j + 1), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1);
-    });
-  } catch (e) {}
-}
+function bell(times = 2) { SND.sfx(times >= 3 ? 'alarm' : times === 2 ? 'reveal' : 'bell'); }
+let lastSec = -1, lastJoin = -1;
+function musicBtn() { const b = $('#musicBtn'); if (b) { b.classList.toggle('off', !SND.musicOn); b.title = SND.musicOn ? '배경음악 끄기' : '배경음악 켜기'; } }
 
 /* ---------- 모달 ---------- */
 function modal(html, wide) { const b = $('#mbox'); b.className = 'cert mbox' + (wide ? ' wide' : ''); b.innerHTML = `<button class="mx" data-close>닫기</button>` + html; $('#modal').hidden = false; }
@@ -943,10 +1088,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
 
 /* ---------- 1. 게임 만들기 ---------- */
 const OPTS = {
-  r: { list: MX.ROUNDS.map(v => v + '라운드'), def: 1 },
-  c: { list: MX.COUNTS.map(v => v + '종목'), def: 0 },
+  r: { list: MX.ROUNDS.map(v => v + ''), def: 1 },
+  c: { list: MX.COUNTS.map(v => v + ''), def: 0 },
   d: { list: MX.DIFFS, def: 3, order: MX.DIFF_ORDER },
-  b: { list: MX.BONUSES.map(v => v ? (v / 10000) + '만 원' : '없음'), def: 2 },
+  b: { list: MX.BONUSES.map(v => v ? (v / 10000) + '만' : '없음'), def: 2 },
   t: { list: TSEC.map(v => v ? (v >= 60 ? Math.floor(v / 60) + '분' : '') + (v % 60 ? ' ' + v % 60 + '초' : '') : '자동 없음'), def: 2 },
   m: { list: MSEC.map(v => v ? v / 60 + '분' : '없음'), def: 2 },
 };
@@ -956,7 +1101,7 @@ document.querySelectorAll('.segs').forEach(el => {
   el.innerHTML = order.map(i => `<label><input type="radio" name="${n}" value="${i}" ${i === OPTS[n].def ? 'checked' : ''}><span>${OPTS[n].list[i]}</span></label>`).join('');
 });
 // 난이도별 추천 설정: [라운드, 종목, 보너스, 라운드 시간, 회의 시간] 버튼 번호 (엔진 순서: 0 쉬움 · 1 보통 · 2 어려움 · 3 입문)
-const PRESET = { 3: [1, 0, 1, 3, 2], 0: [1, 1, 2, 3, 2], 1: [2, 2, 2, 3, 2], 2: [3, 3, 3, 3, 2] };
+const PRESET = { 3: [0, 0, 1, 3, 1], 0: [1, 1, 2, 3, 1], 1: [2, 2, 2, 3, 2], 2: [3, 3, 3, 3, 2] };
 const pick = (n, i) => { const r = document.querySelector(`input[name=${n}][value="${i}"]`); if (r) r.checked = true; };
 function dNote() {
   const d = +document.querySelector('input[name=d]:checked').value;
@@ -1088,6 +1233,7 @@ function renderLive() {
   if (!LIVE || !G) return;
   const L = liveData(), ps = L.players;
   $('#tLive').textContent = ps.length + '조';
+  if (lastJoin >= 0 && ps.length > lastJoin) SND.sfx('join'); lastJoin = ps.length;
   if (S.view === 'lobby') {
     $('#jCount').textContent = ps.length;
     $('#jChips').innerHTML = ps.map(p => `<span>${esc(p.name)}</span>`).join('') || '<span style="opacity:.7;animation:none">아직 아무도 없어요</span>';
@@ -1215,15 +1361,23 @@ function autoTimer() { const sec = S.roundSec != null ? S.roundSec : roundSec();
 function tick() {
   const el = $('#timer'), t = $('#tTime');
   el.querySelector('span').textContent = S.brk ? '작전 회의' : '타이머';
-  if (!S.timerEnd) { t.textContent = '--:--'; el.className = 'stat timer'; return; }
+  const running = !!S.timerEnd && !!G && S.round >= 1 && S.round <= G.R && S.view === 'board';
+  if (!S.timerEnd) { t.textContent = '--:--'; el.className = 'stat timer'; document.body.classList.remove('hurry', 'crunch'); SND.music(-1); lastSec = -1; return; }
   const left = Math.max(0, Math.ceil((S.timerEnd - Date.now()) / 1000));
   t.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '마감';
-  el.className = 'stat timer' + (left === 0 ? ' over' : left <= 10 ? ' low' : '');
+  el.className = 'stat timer' + (left === 0 ? ' over' : left <= 10 ? ' low' : left <= 30 ? ' hurry' : '');
+  document.body.classList.toggle('hurry', running && left > 10 && left <= 30);
+  document.body.classList.toggle('crunch', running && left > 0 && left <= 10);
+  SND.music(running && left > 0 ? (left <= 10 ? 2 : left <= 30 ? 1 : 0) : -1);
+  if (running && left !== lastSec && left > 0 && left <= 10) SND.sfx(left <= 3 ? 'tock' : 'tick');
+  lastSec = left;
   if (left === 0 && !rang) { rang = true; bell(3); }
   const cb = document.querySelector('[data-a=close]'); if (cb) cb.classList.toggle('pulse', left === 0 && !!G && S.round >= 1 && S.round <= G.R);
   const mt = $('#meetLeft'); if (mt) mt.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '끝!';
 }
 setInterval(tick, 250);
+$('#musicBtn').onclick = () => { SND.setMusic(!SND.musicOn); musicBtn(); if (SND.musicOn) SND.sfx('pop'); };
+musicBtn();
 
 /* ---------- 힌트 ---------- */
 function hintModal() {
@@ -1238,6 +1392,7 @@ function hintModal() {
 
 /* ---------- 순위표 ---------- */
 function rankModal() {
+  SND.sfx('fanfare');
   if (LIVE) {
     modal(`<h2>순위표</h2><p>학생 화면에서 자동으로 올라와요. 모든 기록은 구글 시트 '최종 결과'·'라운드별 자산'에 저장돼요.</p><ol class="lbl" id="lbList"></ol>`, true);
     return renderRank();
@@ -1288,7 +1443,7 @@ function renderReveal() {
   }).join('');
 }
 function flip(i) {
-  if (!S.rev.includes(i)) { S.rev.push(i); save(); bell(1); }
+  if (!S.rev.includes(i)) { S.rev.push(i); save(); SND.sfx('whoosh'); setTimeout(() => SND.sfx('pop'), 350); }
   const el = document.querySelector(`.flip[data-i="${i}"]`); if (el) { el.classList.add('on'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 $('#rvGrid').addEventListener('click', e => { const f = e.target.closest('.flip'); if (f) flip(+f.dataset.i); });
@@ -1308,7 +1463,8 @@ function hostMenu() {
       <label style="color:var(--mute);font-size:14px">라운드 옮기기 (잘못 눌렀을 때)</label>
       <div style="display:flex;gap:8px"><select id="mRound" style="flex:1">${opts.join('')}</select><button class="btn dark" id="mGo">이동</button></div>
       ${S.round >= 1 && S.round < G.R ? `<button class="btn" id="mEnd">${S.round}라운드에서 게임 끝내기 → 최종 정산</button>` : ''}
-      <button class="btn" id="mSound">소리 ${S.sound ? '끄기' : '켜기'}</button>
+      <button class="btn" id="mSound">효과음 ${SND.on ? '끄기' : '켜기'}</button>
+      <button class="btn" id="mMusic">배경음악 ${SND.musicOn ? '끄기' : '켜기'}</button>
       <details><summary>규칙 미리보기 (학생에게 보이지 않게!)</summary>${G.stocks.map((s, i) => `<div class="pv"><b>${esc(s.name)} — ${esc(MX.MECH[s.mech].cat)}</b>${MX.codeHTML(G, i)}</div>`).join('')}</details>
       <button class="btn" id="mNew" style="color:var(--up)">게임 끝내고 새 게임 만들기</button>
     </div>`);
@@ -1316,7 +1472,8 @@ function hostMenu() {
   $('#mLobby').onclick = () => { closeModal(); go('lobby'); };
   $('#mGo').onclick = () => { S.round = +$('#mRound').value; S.brk = false; save(); closeModal(); go(S.round === 0 ? 'lobby' : 'board'); };
   if ($('#mEnd')) $('#mEnd').onclick = () => { closeModal(); endEarly(); };
-  $('#mSound').onclick = () => { S.sound = !S.sound; save(); closeModal(); };
+  $('#mSound').onclick = () => { SND.setSfx(!SND.on); closeModal(); };
+  $('#mMusic').onclick = () => { SND.setMusic(!SND.musicOn); musicBtn(); closeModal(); };
   $('#mNew').onclick = () => {
     modal(`<h2>새 게임을 만들까요?</h2><p>지금 게임의 진행 상황이 닫혀요. ${LIVE ? '지금까지의 기록은 구글 시트에 그대로 남아 있어요.' : '학생들의 기록은 학생 기기에 남아 있어요.'}</p><div style="display:flex;gap:10px"><button class="btn ghost-d" data-close>취소</button><button class="btn dark" id="mYes">새 게임</button></div>`);
     $('#mYes').onclick = () => { closeModal(); push(null, 'closed'); clearInterval(pollT); S = { view: 'setup', sound: S.sound }; G = null; save(); go('setup'); };
