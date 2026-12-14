@@ -32,7 +32,7 @@ function setup() {
 function doGet(e) {
   const teacher = e && e.parameter && e.parameter.p === 'teacher';
   return HtmlService.createHtmlOutputFromFile(teacher ? 'teacher' : 'student')
-    .setTitle(teacher ? '미스터리 거래소 · 진행판' : '미스터리 거래소')
+    .setTitle(teacher ? '미스터리 거래소 교사용' : '미스터리 거래소 학생용')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
