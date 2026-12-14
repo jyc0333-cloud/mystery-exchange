@@ -799,6 +799,8 @@ const HERO = (() => {
 /* ---------- 소리: 배경음악(칩튠) + 효과음 · 파일 없이 브라우저에서 직접 만들어요 ---------- */
 // 수업 링크: 규칙 슬라이드 · 학생용 · 교사용 주소
 const LINKS = {
+  short: 'url.kr/qt4yjv',
+  shortUrl: 'https://url.kr/qt4yjv',
   slides: 'https://docs.google.com/presentation/d/1XjwbtTO5diPdhe7iRn0H2SId48f_-Ho6q6t_vnPBnLc/present',
   student: () => !NET ? location.href : NET.gh ? NET.base : NET.api,
   teacher: () => !NET ? location.href : NET.gh ? NET.base + 'teacher.html' : NET.api + '?p=teacher'
@@ -954,9 +956,9 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 $('#lkRule').href = LINKS.slides;
 $('#lkT').href = LINKS.teacher();
 $('#lkStu').onclick = () => {
-  const url = LINKS.student();
+  const url = LINKS.shortUrl;
   sheet(`<div class="sh-h"><div><b>학생용 입장 주소</b><small>노트북으로 이 주소에 들어오거나 QR을 찍어요</small></div><button class="x" data-close>닫기</button></div>
-    <div class="qrbig" id="qrBig"><span>QR 불러오는 중…</span></div><p class="qrurl num">${esc(url)}</p>`);
+    <div class="qrbig" id="qrBig"><span>QR 불러오는 중…</span></div><p class="qrurl num" style="font-size:26px;font-weight:700">${esc(LINKS.short)}</p><p class="qrurl" style="color:var(--mute);font-size:13px">${esc(LINKS.student())}</p>`);
   const make = () => { try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); $('#qrBig').innerHTML = `<img alt="학생용 주소 QR 코드" src="${q.createDataURL(8, 2)}">`; } catch (e) { $('#qrBig').hidden = true; } };
   if (window.qrcode) return make();
   const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; sc.onload = make; sc.onerror = () => { $('#qrBig').hidden = true; }; document.head.appendChild(sc);
