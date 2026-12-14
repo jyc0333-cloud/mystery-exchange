@@ -4,6 +4,7 @@
 
 - 학생용(단축 주소): url.kr/qt4yjv
 - 학생용: https://jyc0333-cloud.github.io/mystery-exchange/
+- 1분 규칙 탐정(미니게임): https://jyc0333-cloud.github.io/mystery-exchange/mini.html
 - 교사용(진행판): https://jyc0333-cloud.github.io/mystery-exchange/teacher.html
 
 실시간 동기화는 Firebase, 게임 기록은 구글 시트(Apps Script)에 저장돼요.

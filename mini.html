@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1분 규칙 탐정 · 미스터리 거래소</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Share+Tech+Mono&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#0b1a3a;--wine2:#142a56;--wine3:#1d3768;--paper:#f5f9fb;--ivory:#e6eef2;--gold:#0f8a4f;--gold2:#3ef08a;--ink:#0b1a3a;--mute:#9fb2c8;--line:rgba(62,240,138,.28);--up:#ff5c5c;--down:#4f9bff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;background:var(--wine);background-image:radial-gradient(circle at 50% -10%,#1f3d72 0,transparent 60%);color:var(--paper);font:16px/1.5 'IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+.disp{font-family:'Black Han Sans','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:400}
+.num{font-family:'Share Tech Mono','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.btn{height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--gold2);color:var(--wine);font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;border:1.5px solid rgba(62,240,138,.55);color:var(--gold2)}
+.btn:disabled{opacity:.4;cursor:default}
+
+.top{display:flex;align-items:center;gap:14px;padding:10px 22px}
+.top h1{margin:0;font-size:28px;letter-spacing:.02em}
+.top h1 small{display:block;font:500 13px 'IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--mute);letter-spacing:0}
+.top .sp{flex:1}
+.ico{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold2);display:grid;place-items:center;color:var(--gold2)}
+.ico svg{width:24px;height:24px}
+.top .btn{height:40px;font-size:14px;padding:0 14px}
+
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:0 22px 22px;max-width:1280px;margin:0 auto}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:rgba(5,12,28,.55);border:1.5px solid var(--line);border-radius:18px;padding:16px 20px}
+
+/* 시작 */
+.intro h2{margin:0 0 6px;font-size:30px}
+.intro p{margin:0 0 4px;color:#cfe0ee}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.rules div{background:rgba(62,240,138,.08);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rules b{display:block;color:var(--gold2);font-size:22px}
+.rules span{font-size:14px;color:#cfe0ee}
+.form{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:end}
+.form label{font-size:13px;color:var(--mute);display:block}
+.field{width:100%;height:48px;margin-top:4px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--wine2);font-size:16px}
+.form .btn{height:48px}
+.ruleList{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px;color:#cfe0ee}
+.ruleList li::before{content:'▸ ';color:var(--gold2)}
+.pinrow{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:end;margin-top:12px}.pinrow p{margin:0;font-size:13px;color:var(--mute)}.pinrow label{font-size:13px;color:var(--mute);display:block}
+.err{color:#ffb547;font-size:14px;margin-top:8px;min-height:20px}
+
+/* 게임 */
+.hud{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.hud .score{font-size:20px}.hud .score b{font-size:34px;color:var(--gold2);margin-left:4px}
+.hud .sp{flex:1}
+.timer{font-size:40px;line-height:1;color:var(--gold2);min-width:96px;text-align:right}
+.timer.hurry{color:#ffb547}.timer.low{color:#ff6b6b;animation:blink .5s infinite}
+@keyframes blink{50%{opacity:.5}}
+.bar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:var(--gold2);transition:width .2s linear}
+.q{position:relative}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.seal{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.qhead b{font-size:19px}.qhead span{color:var(--mute);font-size:14px}
+.chart{width:100%;height:auto;display:block;background:rgba(0,0,0,.18);border-radius:12px}
+.chg{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:6px 0 10px}
+.chg div{text-align:center;border-radius:8px;padding:4px 0;background:rgba(255,255,255,.05);font-size:14px}
+.chg small{display:block;color:var(--mute);font-size:11px}
+.up{color:var(--up)}.dn{color:var(--down)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{height:56px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--wine2);text-align:left;font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px;line-height:1.25}
+.opt kbd{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:rgba(62,240,138,.15);color:var(--gold2);font:600 14px 'Share Tech Mono','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+.opt:hover:not(:disabled){border-color:var(--gold2);background:var(--wine3)}
+.opt.right{background:#0f8a4f;border-color:var(--gold2)}
+.opt.wrong{background:#8a1f2b;border-color:#ff6b6b}
+.opt:disabled{cursor:default}
+.flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:64px;opacity:0}
+.flash.go{animation:pop .6s ease-out}
+@keyframes pop{0%{opacity:1;transform:scale(.6)}60%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1)}}
+.pen{color:#ff6b6b;font-size:20px;font-weight:700;opacity:0}
+.pen.go{animation:fade 1s}
+@keyframes fade{0%{opacity:1}100%{opacity:0}}
+.count{display:grid;place-items:center;min-height:420px;font-size:140px;color:var(--gold2)}
+
+/* 결과 */
+.res{text-align:center;padding:10px 0}
+.res .big{font-size:92px;color:var(--gold2);line-height:1}
+.res p{margin:6px 0;color:#cfe0ee}
+.res .rk{font-size:22px;margin:14px 0}
+.res .row{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.review{margin:18px auto 0;max-width:560px;text-align:left;font-size:14px;color:#cfe0ee;max-height:180px;overflow:auto}
+.review div{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+
+/* 순위 */
+.board h2{margin:0 0 10px;font-size:22px;display:flex;align-items:center;gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tabs button{height:40px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--gold2);color:var(--wine);border-color:var(--gold2)}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;height:40px;padding:0 8px;border-radius:10px}
+.rank li:nth-child(odd){background:rgba(255,255,255,.04)}
+.rank li.me{background:rgba(62,240,138,.18);outline:1.5px solid var(--gold2)}
+.rank .n{font-size:18px;color:var(--mute);text-align:center}
+.rank li:nth-child(1) .n{color:#ffd54a}.rank li:nth-child(2) .n{color:#d6e2ee}.rank li:nth-child(3) .n{color:#e7a36b}
+.rank .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank .who small{color:var(--mute);margin-right:4px}
+.rank .s{font-size:20px;color:var(--gold2)}
+.rank .w{font-size:12px;color:var(--mute);width:42px;text-align:right}
+.rank .del{width:30px;height:30px;border-radius:8px;border:1px solid #ff6b6b;background:transparent;color:#ff6b6b;font-size:13px;padding:0}
+.rank .del.sure{background:#ff6b6b;color:#fff;width:auto;padding:0 6px}
+.rank li.empty{display:block;height:auto;background:none;color:var(--mute);font-size:14px;padding:16px 4px;text-align:center}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+.admin{margin-top:10px;background:none;border:0;color:var(--mute);font-size:12px;text-decoration:underline;padding:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M8 12l2-2 2 2 2-3"/></svg></span>
+  <h1 class="disp">1분 규칙 탐정<small>미스터리 거래소 미니게임 · 그래프를 보고 숨은 규칙을 맞혀요</small></h1>
+  <span class="sp"></span>
+  <button class="btn ghost" id="sndBtn" type="button" aria-pressed="true">🔊 소리</button>
+  <a class="btn ghost" id="backBtn" href="./">← 거래소로</a>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="stage">
+    <!-- 시작 -->
+    <div class="intro" id="vIntro">
+      <h2 class="disp">1분 안에 규칙을 몇 개나 맞힐까?</h2>
+      <p>종목 하나가 8라운드 동안 움직인 그래프를 보고, 숨은 규칙을 4개 중에서 골라요.</p>
+      <div class="rules">
+        <div><b class="num">60초</b><span>시간 안에 최대한 많이</span></div>
+        <div><b class="num">+1점</b><span>맞히면 바로 다음 문제</span></div>
+        <div><b class="num">-3초</b><span>틀리면 시간이 줄어요</span></div>
+      </div>
+      <div class="form">
+        <div><label for="fC">반</label><select class="field" id="fC"></select></div>
+        <div><label for="fN">이름 또는 별명 (순위표에 보여요)</label><input class="field" id="fN" maxlength="8" autocomplete="off" placeholder="예: 김정보"></div>
+        <button class="btn" id="goBtn" type="button">▶ 시작하기</button>
+      </div>
+      <div class="pinrow" id="pinRow" hidden>
+        <div><label for="fP">방 PIN (선생님 화면의 4자리)</label><input class="field num" id="fP" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="0000"></div>
+        <p>기록은 우리 수업 방에 들어온 사람만 볼 수 있어요. 오늘 게임에 이미 입장한 노트북이면 PIN을 안 넣어도 돼요.</p>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+      <ul class="ruleList" id="ruleList"></ul>
+    </div>
+
+    <div class="count disp num" id="vCount" hidden>3</div>
+
+    <!-- 게임 -->
+    <div id="vGame" hidden>
+      <div class="hud">
+        <div class="score disp">점수<b class="num" id="score">0</b></div>
+        <span class="pen" id="pen">-3초</span>
+        <span class="sp"></span>
+        <div class="timer num" id="timer">60</div>
+      </div>
+      <div class="bar"><i id="bar" style="width:100%"></i></div>
+      <div class="q">
+        <div class="qhead"><span class="seal" id="qSeal"></span><b id="qName"></b><span id="qNo"></span></div>
+        <svg class="chart" id="chart" viewBox="0 0 720 200" role="img" aria-label="가격 그래프"></svg>
+        <div class="chg num" id="chg"></div>
+        <div class="opts" id="opts"></div>
+        <div class="flash" id="flash" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- 결과 -->
+    <div class="res" id="vRes" hidden>
+      <p class="disp" style="font-size:22px">시간 끝!</p>
+      <div class="big disp num" id="rScore">0</div>
+      <p id="rSub"></p>
+      <div class="rk disp" id="rRank"></div>
+      <div class="row"><button class="btn" id="againBtn" type="button">↻ 다시 하기</button><button class="btn ghost" id="nameBtn" type="button">이름 바꾸기</button></div>
+      <div class="review" id="review"></div>
+    </div>
+  </section>
+
+  <aside class="panel board">
+    <h2 class="disp">🏆 명예의 전당</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="d" aria-selected="true">오늘</button>
+      <button role="tab" data-t="w" aria-selected="false">이번 주</button>
+      <button role="tab" data-t="a" aria-selected="false">지금까지</button>
+    </div>
+    <ol class="rank" id="rank"><li class="empty">순위를 불러오는 중…</li></ol>
+    <p class="note" id="bNote">같은 사람은 가장 높은 기록 하나만 보여요 · 점수가 같으면 오답이 적은 순서</p>
+    <button class="admin" id="adminBtn" type="button">선생님 기록 관리</button>
+  </aside>
+</main>
+
+<script>
+/* ===== 미스터리 거래소 공통 엔진 (교사용·학생용이 같은 코드를 씁니다) ===== */
+const MX = (() => {
+  const ALPH = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const ROUNDS = [8, 10, 12, 15];
+  const COUNTS = [4, 5, 6, 8];
+  const DIFFS = ['쉬움', '보통', '어려움', '입문'];
+  const DIFF_ORDER = [3, 0, 1, 2]; // 화면에 보이는 순서 (입문은 코드 호환을 위해 3번)
+  const BONUSES = [0, 10000, 20000, 30000];
+  const START_CASH = 100000, START_PRICE = 10000, HINT_COST = 10000;
+
+  const STOCKS = [
+    { name: '바이트전자', tk: 'BYTE', mono: '바', color: '#b4532a' },
+    { name: '픽셀게임즈', tk: 'PIXL', mono: '픽', color: '#7a3fb0' },
+    { name: '방화벽보안', tk: 'WALL', mono: '방', color: '#2f6f5e' },
+    { name: '구름클라우드', tk: 'CLOU', mono: '구', color: '#1f8a8a' },
+    { name: '라면코딩식품', tk: 'RAMN', mono: '라', color: '#c0841a' },
+    { name: '로봇물산', tk: 'ROBO', mono: '로', color: '#5b6b2e' },
+    { name: '와이파이통신', tk: 'WIFI', mono: '와', color: '#b03a6a' },
+    { name: '버그제로소프트', tk: 'BUGZ', mono: '버', color: '#5a4636' },
+  ];
+
+  function hash(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+  function rng(a) {
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function enc(n, len) { let b = BigInt(n), s = ''; for (let i = 0; i < len; i++) { s = ALPH[Number(b & 31n)] + s; b >>= 5n; } return s; }
+  function dec(s) { let b = 0n; for (const c of s) { const i = ALPH.indexOf(c); if (i < 0) return null; b = (b << 5n) | BigInt(i); } return b; }
+  const clean = s => String(s || '').toUpperCase().replace(/[\s\-]/g, '');
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const normName = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+
+  /* ---------- 게임 코드: 시드16 + 설정8 + 검사6 = 6글자 ---------- */
+  function makeCode(o) {
+    const p = (o.seed & 0xffff) | (o.r << 16) | (o.c << 18) | (o.d << 20) | (o.b << 22);
+    return enc(BigInt(p) * 64n + BigInt(hash('G' + p) % 64), 6);
+  }
+  function parseCode(s) {
+    s = clean(s); if (s.length !== 6) return null;
+    const v = dec(s); if (v === null) return null;
+    const chk = Number(v % 64n), p = Number(v / 64n);
+    if (hash('G' + p) % 64 !== chk) return null;
+    const o = { seed: p & 0xffff, r: (p >> 16) & 3, c: (p >> 18) & 3, d: (p >> 20) & 3, b: (p >> 22) & 3 };
+    return o;
+  }
+
+  /* ---------- 숨은 규칙(메커니즘) ---------- */
+  const pct = (p, x) => p * (1 + x / 100);
+  const mul = x => (1 + x / 100).toFixed(2);
+  const other = (rand, i, N) => { let j = Math.floor(rand() * (N - 1)); if (j >= i) j++; return j; };
+  const up = x => ({ set: `가격 ← 가격 × ${mul(x)}` });
+  const dn = x => ({ set: `가격 ← 가격 × ${mul(-x)}` });
+  const nm = (g, j) => g.stocks[j].name;
+
+  const MECH = {
+    steady: {
+      cat: '매 라운드 같은 금액만큼 오른다', hint: '이 종목은 변덕이 없어요. 언제나 같은 보폭으로 걸어요.',
+      make: pick => ({ a: pick([500, 600, 700, 800]) }),
+      step: c => c.p + c.s.p.a,
+      code: s => [{ set: `가격 ← 가격 + ${fmt(s.p.a)}` }],
+    },
+    parity: {
+      cat: '라운드가 홀수인지 짝수인지에 따라 달라진다', hint: '이 종목은 숫자 2와 사이가 각별해요.',
+      make: pick => ({ odd: pick([1, 0]), u: pick([15, 18, 20]), d: pick([10, 12]) }),
+      step: c => pct(c.p, c.t % 2 === c.s.p.odd ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: `라운드 % 2 == ${s.p.odd}`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    cycle: {
+      cat: '몇 라운드마다 한 번씩 크게 오른다', hint: '참고 기다리면 큰 날이 와요. 라운드 번호를 잘 세어 보세요.',
+      make: pick => ({ k: pick([3, 4]), u: pick([30, 35, 40]), d: pick([5, 6]) }),
+      step: c => pct(c.p, c.t % c.s.p.k === 0 ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: `라운드 % ${s.p.k} == 0`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    ceiling: {
+      cat: '가격이 기준보다 높으면 떨어지고, 낮으면 오른다', hint: '이 종목 머리 위에는 보이지 않는 천장이 있어요.',
+      make: pick => ({ th: pick([11000, 12000, 13000]), u: pick([8, 10]), d: pick([18, 20, 25]) }),
+      step: c => pct(c.p, c.p >= c.s.p.th ? -c.s.p.d : c.s.p.u),
+      code: s => [{ if: `가격 ≥ ${fmt(s.p.th)}`, then: [dn(s.p.d)], else: [up(s.p.u)] }],
+    },
+    follow: {
+      cat: '다른 종목 하나를 한 박자 늦게 따라간다', hint: '이 종목은 다른 종목 하나를 몰래 지켜봐요. 그 종목이 웃으면 다음 라운드에 따라 웃어요.',
+      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([12, 15]), d: pick([8, 10]) }),
+      step: c => pct(c.p, c.ch[c.s.p.j] > 0 ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: `지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    rival: {
+      cat: '다른 종목 하나와 반대로 움직인다', hint: '이 종목에게는 라이벌이 있어요. 라이벌이 웃으면 다음 라운드에 울어요.',
+      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([12, 15]), d: pick([8, 10]) }),
+      step: c => pct(c.p, c.ch[c.s.p.j] > 0 ? -c.s.p.d : c.s.p.u),
+      code: (s, g) => [{ if: `지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다`, then: [dn(s.p.d)], else: [up(s.p.u)] }],
+    },
+    mood: {
+      cat: '시장 분위기(오른 종목 수)를 따라간다', hint: '이 종목은 눈치가 빨라요. 다들 오르면 슬쩍 따라 올라요.',
+      make: pick => ({ u: pick([10, 12]), d: pick([8, 10]) }),
+      step: c => pct(c.p, c.ch.filter(x => x > 0).length >= Math.ceil(c.N / 2) ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: `지난 라운드에 오른 종목 수 ≥ ${Math.ceil(g.N / 2)}`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    tired: {
+      cat: '연속으로 오르면 그다음엔 떨어진다', hint: '이 종목은 금방 지쳐요. 너무 오래 달리면 꼭 쉬어 가요.',
+      make: pick => ({ n: pick([2, 3]), u: pick([7, 8]), d: pick([15, 20]) }),
+      step: c => {
+        let all = c.t - 1 >= c.s.p.n;
+        for (let q = 1; q <= c.s.p.n && all; q++) if (!(c.CH[c.t - q][c.i] > 0)) all = false;
+        return pct(c.p, all ? -c.s.p.d : c.s.p.u);
+      },
+      code: s => [{ if: `최근 ${s.p.n}라운드 연속으로 올랐다`, then: [dn(s.p.d)], else: [up(s.p.u)] }],
+    },
+    dice: {
+      cat: '정해진 규칙 없이 무작위로 움직인다', hint: '이 종목은 매 라운드 주사위를 던져서 가격을 정해요.',
+      make: () => ({}),
+      step: c => pct(c.p, (hash('D' + c.code + '|' + c.i + '|' + c.t) % 31) - 15),
+      code: () => [{ set: '가격 ← 가격 × (1 + 무작위 수(-0.15 ~ 0.15))' }],
+    },
+    underdog: {
+      cat: '모든 종목 중 가장 쌀 때 크게 반등한다', hint: '이 종목은 꼴찌가 되면 이를 악물어요.',
+      make: pick => ({ u: pick([25, 30]), d: pick([4, 5]) }),
+      step: c => pct(c.p, c.p <= Math.min(...c.P) ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: '가격이 모든 종목 중 가장 낮다', then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    and: {
+      cat: '두 조건이 모두 맞을 때만 오른다 (그리고)', hint: '이 종목은 까다로워요. 조건 하나로는 절대 만족하지 않아요.',
+      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([25, 30]), d: pick([5, 6]) }),
+      step: c => pct(c.p, (c.t % 2 === 0 && c.ch[c.s.p.j] > 0) ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: `(라운드 % 2 == 0) 그리고 (지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    or: {
+      cat: '두 조건 중 하나만 맞아도 오른다 (또는)', hint: '이 종목은 너그러워요. 두 조건 중 하나만 맞으면 돼요.',
+      make: pick => ({ th: pick([9000, 9500]), k: pick([3, 4]), u: pick([12, 15]), d: pick([10, 12]) }),
+      step: c => pct(c.p, (c.p < c.s.p.th || c.t % c.s.p.k === 0) ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: `(가격 < ${fmt(s.p.th)}) 또는 (라운드 % ${s.p.k} == 0)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+  };
+  const POOLS = [
+    ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival'],
+    ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival', 'mood', 'tired', 'dice'],
+    ['parity', 'cycle', 'ceiling', 'follow', 'rival', 'mood', 'tired', 'dice', 'underdog', 'and', 'or'],
+    ['steady', 'parity', 'cycle', 'ceiling'],
+  ];
+  const DIFF_NOTE = [
+    '입문 규칙에 다른 종목과 비교하는 규칙 2가지가 더해져요 · 두 번째 게임에 추천',
+    '시장 분위기·연속 상승·무작위 규칙이 섞여요',
+    '"그리고/또는" 복합 조건, 꼴찌 반등까지 등장해요',
+    '종목마다 자기 가격만 보면 풀리는 규칙 4가지 · 첫 게임·규칙 설명하는 날에 추천',
+  ];
+
+  const clampP = x => Math.max(100, Math.round(x / 100) * 100);
+
+  function build(code) {
+    const o = parseCode(code); if (!o) return null;
+    const R = ROUNDS[o.r], N = COUNTS[o.c], D = o.d, BONUS = BONUSES[o.b];
+    const rand = rng(hash('S' + o.seed));
+    const pick = a => a[Math.floor(rand() * a.length)];
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const stocks = shuffle(STOCKS).slice(0, N).map(s => ({ ...s }));
+    let order = shuffle(POOLS[D]);
+    while (order.length < N) order = order.concat(shuffle(POOLS[D]));
+    stocks.forEach((s, i) => { s.mech = order[i]; s.p = MECH[s.mech].make(pick, rand, i, N); });
+    const g = { code: clean(code), o, R, N, D, BONUS, stocks };
+    const P = [stocks.map(() => START_PRICE)], CH = [stocks.map(() => 0)];
+    for (let t = 1; t <= R; t++) {
+      const prev = P[t - 1], ch = CH[t - 1];
+      const next = stocks.map((s, i) => clampP(MECH[s.mech].step({ t, i, p: prev[i], P: prev, ch, CH, N, s, code: g.code })));
+      P.push(next); CH.push(next.map((v, i) => v - prev[i]));
+    }
+    g.P = P; g.CH = CH;
+    return g;
+  }
+
+  /* ---------- 라운드 개장 코드 (3글자) ---------- */
+  function roundCode(g, r) {
+    if (!g.codes) {
+      g.codes = [null]; const used = new Set();
+      for (let q = 1; q <= g.R + 1; q++) {
+        let k = 0, c;
+        do { c = enc(hash('R' + g.code + '|' + q + '|' + k++) % 32768, 3); } while (used.has(c));
+        used.add(c); g.codes.push(c);
+      }
+    }
+    return g.codes[r];
+  }
+  function findRound(g, s, from) {
+    s = clean(s); if (s.length !== 3) return 0;
+    for (let r = from; r <= g.R + 1; r++) if (roundCode(g, r) === s) return r;
+    return 0;
+  }
+
+  /* ---------- 비밀 거래 코드 (12글자, 받는 계좌에서만 열림) ---------- */
+  function makeTransfer(g, from, to, item, amount, nonce) {
+    const chk = hash(['T', g.code, item, amount, nonce, from, to].join('|')) % 8192;
+    let v = BigInt(item);
+    v = (v << 14n) | BigInt(amount); v = (v << 9n) | BigInt(nonce % 512);
+    v = (v << 20n) | dec(from); v = (v << 13n) | BigInt(chk);
+    return enc(v, 12);
+  }
+  function readTransfer(g, code, me) {
+    code = clean(code); if (code.length !== 12) return null;
+    let v = dec(code); if (v === null) return null;
+    const chk = Number(v & 8191n); v >>= 13n;
+    const from = enc(v & 0xFFFFFn, 4); v >>= 20n;
+    const nonce = Number(v & 511n); v >>= 9n;
+    const amount = Number(v & 16383n); v >>= 14n;
+    const item = Number(v & 15n);
+    if (hash(['T', g.code, item, amount, nonce, from, me].join('|')) % 8192 !== chk) return null;
+    if (item > g.N || amount <= 0) return null;
+    if (item === 0 ? amount > 100 : amount > 1) return null; // 한 번에 현금 1만 원 · 주식 1주까지
+    return { item, amount, nonce, from, key: code };
+  }
+
+  /* ---------- 정산 인증 코드 (4글자) ---------- */
+  const proof = (g, name, asset) => enc(hash(['F', g.code, normName(name), Math.round(asset)].join('|')) % 1048576, 4);
+  const newAcct = () => enc(Math.floor(Math.random() * 1048576), 4);
+
+  /* ---------- 규칙을 블록 코드로 그리기 ---------- */
+  function blocks(list) {
+    return list.map(b => b.set
+      ? `<div class="blk calc">${esc(b.set)}</div>`
+      : `<div class="blk flow"><div class="blk-h">만약 <span class="cond">${esc(b.if)}</span> 이라면</div><div class="slot">${blocks(b.then)}</div><div class="blk-h">아니면</div><div class="slot">${blocks(b.else)}</div><div class="blk-f"></div></div>`).join('');
+  }
+  const codeHTML = (g, i) => `<div class="code"><div class="blk hat">라운드가 끝날 때마다</div>${blocks(MECH[g.stocks[i].mech].code(g.stocks[i], g))}</div>`;
+  const cats = g => POOLS[g.D].map(k => ({ k, label: MECH[k].cat }));
+
+  return { STOCKS, ALPH, ROUNDS, COUNTS, DIFFS, DIFF_ORDER, BONUSES, DIFF_NOTE, START_CASH, START_PRICE, HINT_COST, MECH, POOLS,
+    hash, enc, dec, clean, fmt, esc, normName, makeCode, parseCode, build, roundCode, findRound,
+    makeTransfer, readTransfer, proof, newAcct, codeHTML, cats };
+})();
+if (typeof module !== 'undefined') module.exports = MX;
+
+/* ===== 공용: 실시간 연결 + 시작 화면 그림 ===== */
+const NET = (() => {
+  // 구글 서버로 보낼 값은 JSON으로 한 번 걸러서(undefined 등 제거) 보냅니다
+  const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  const gs = typeof google !== 'undefined' && google.script && google.script.run;
+  if (gs) {
+    const call = (fn, ...a) => new Promise((res, rej) => google.script.run
+      .withSuccessHandler(res)
+      .withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...a.map(clean)));
+    return { call, gh: false, api: 'https://script.google.com/macros/s/AKfycbwx2ilEzMuGaM28leWHN33JAryVlkgPrPsvpjIdS4Lh_AVvafqSFNkyr9z8ghXAv-fw-g/exec' };
+  }
+  // 깃허브 페이지에서 열었을 때: 같은 구글 스크립트(기록 시트)에 직접 요청해요
+  const API = 'https://script.google.com/macros/s/AKfycbwx2ilEzMuGaM28leWHN33JAryVlkgPrPsvpjIdS4Lh_AVvafqSFNkyr9z8ghXAv-fw-g/exec';
+  if (API.indexOf('http') !== 0) return null;
+  const call = async (fn, ...a) => {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args: a.map(clean) }) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    return j.ok === undefined ? null : j.ok;
+  };
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  return { call, gh: true, base, api: API };
+})();
+
+/* ---------- 실시간 연결 (Firebase) ----------
+   게임 상태·비밀 거래·조 현황을 Firebase로 즉시 주고받습니다.
+   Firebase에 연결하지 못하면 구글 스크립트 확인(예비 연결)만으로도 게임은 그대로 돌아가요. */
+const RT = (() => {
+  const CFG = {
+    apiKey: 'AIzaSyCsc7aysG5iSPLAm5jw54ALbZcx2VKdzTQ',
+    authDomain: 'mystery-exchange-6e87e.firebaseapp.com',
+    databaseURL: 'https://mystery-exchange-6e87e-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'mystery-exchange-6e87e',
+    appId: '1:294515031005:web:ab169c93ff334a70225434',
+  };
+  const SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
+  let db = null, ready = null, up = false, offset = 0;
+  const subs = [];
+  const watchers = [];
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  function start() {
+    if (ready) return ready;
+    ready = new Promise(res => {
+      const t = setTimeout(() => res(false), 12000);
+      (async () => {
+        try {
+          if (!window.firebase) { await load(SDK + 'firebase-app-compat.js'); await Promise.all([load(SDK + 'firebase-auth-compat.js'), load(SDK + 'firebase-database-compat.js')]); }
+          const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CFG);
+          const cred = app.auth().currentUser || (await app.auth().signInAnonymously()).user;
+          RT.uid = cred.uid;
+          db = app.database();
+          db.ref('.info/connected').on('value', s => { up = !!s.val(); watchers.forEach(f => f(up)); });
+          db.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+          clearTimeout(t); res(true);
+        } catch (e) { clearTimeout(t); res(false); }
+      })();
+    });
+    return ready;
+  }
+  const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  const ok = () => !!db;
+  return {
+    uid: '', start, ok,
+    live: () => !!db && up,
+    now: () => Date.now() + offset,
+    onStatus: f => watchers.push(f),
+    on(path, cb) { if (!db) return () => {}; const r = db.ref(path), h = s => cb(s.val()); r.on('value', h, () => {}); subs.push([r, h]); return () => r.off('value', h); },
+    onAdd(path, cb) { if (!db) return () => {}; const r = db.ref(path), h = s => cb(s.val(), s.key); r.on('child_added', h, () => {}); subs.push([r, h, 'child_added']); return () => r.off('child_added', h); },
+    set: (path, v) => db ? db.ref(path).set(clean(v)).then(() => true, () => false) : Promise.resolve(false),
+    update: (path, v) => db ? db.ref(path).update(clean(v)).then(() => true, () => false) : Promise.resolve(false),
+    push: (path, v) => db ? db.ref(path).push(clean(v)).then(() => true, () => false) : Promise.resolve(false),
+    remove: path => db ? db.ref(path).remove().then(() => true, () => false) : Promise.resolve(false),
+    offAll() { subs.splice(0).forEach(([r, h, ev]) => r.off(ev || 'value', h)); },
+    // 한 번 읽기: 권한이 없으면 실패(reject)해요
+    get: path => db ? db.ref(path).once('value').then(x => x.val()) : Promise.reject(new Error('연결 안 됨')),
+    // 구글 계정 (교사용 진행판 바로 들어가기)
+    isGoogle: () => { try { const u = firebase.auth().currentUser; return !!(u && !u.isAnonymous); } catch (e) { return false; } },
+    async google() {
+      await start();
+      const u = (await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())).user;
+      RT.uid = u.uid; return u;
+    },
+    async toAnon() {
+      try { await firebase.auth().signOut(); RT.uid = (await firebase.auth().signInAnonymously()).user.uid; } catch (e) {}
+    },
+  };
+})();
+
+const HERO = (() => {
+  const ic = {
+    trade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>',
+    find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8.5 9a2 2 0 1 1 2.5 1.9c-.6.2-1 .7-1 1.3v.3"/></svg>',
+    deal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  };
+  const ROWS = 6;
+  const pad5 = v => { const t = String(Math.round(v)).padStart(5, ' '); return [t[0], t[1], t[2], t[3], t[4]]; };
+  const flapHTML = v => { const d = pad5(v); return `<span class="flaps"><i>${d[0].trim()}</i><i>${d[1]}</i><span class="c">${v >= 1000 ? ',' : ''}</span><i>${d[2]}</i><i>${d[3]}</i><i>${d[4]}</i></span>`; };
+  const startPrice = () => Math.round((7000 + Math.random() * 9000) / 100) * 100;
+  const board = () => {
+    const pick = MX.STOCKS.slice().sort(() => Math.random() - .5).slice(0, ROWS);
+    const rows = pick.map((s, k) => { const p = startPrice(), u = Math.random() < .5, pc = (Math.random() * 6).toFixed(1);
+      return `<div class="tb-row" data-k="${MX.STOCKS.indexOf(s)}" data-p="${p}"><span class="seal" style="--c:${s.color}">${s.mono}</span><b>${s.name}</b>
+      <svg class="tb-sp" viewBox="0 0 60 22" preserveAspectRatio="none"><polyline points="" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      ${flapHTML(p)}<em class="${u ? 'up' : 'dn'}">${u ? '▲' : '▼'}${pc}%</em></div>`; }).join('');
+    const tape = MX.STOCKS.map(s => `${s.tk} ?,??? `).join('· ') + '· 가격은 우연히 움직이지 않는다 · 규칙을 찾는 사람이 이긴다 ·';
+    return `<div class="tboard" aria-hidden="true"><div class="tb-h"><b>오늘의 시세</b><span class="tb-live"><span class="tb-clock num"></span>거래 중</span></div>${rows}<div class="tb-tape"><span>${tape}</span></div></div>`;
+  };
+  const steps = (light, bonus) => `<ol class="hsteps${light ? ' light' : ''}">
+    <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 종목을 사고팔아 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
+    <li><span class="ic">${ic.find}</span><div><b>2. 숨은 규칙 추리</b><p>종목마다 가격을 움직이는 비밀 규칙이 있어요. 가격 기록에서 패턴을 찾아 맞히면 ${bonus ? '보너스!' : '승리에 가까워져요.'}</p></div></li>
+    <li><span class="ic">${ic.deal}</span><div><b>3. 비밀 거래</b><p>다른 조와 몰래 주고받을 수 있어요. 주는 건 한 판에 현금 1만 원 또는 주식 1주까지. 믿을지 말지는 여러분의 선택.</p></div></li></ol>`;
+  const teaser = () => `<div class="teaser"><div class="tz-h"><span class="wax">기밀</span><b>예를 들면, 이런 규칙이 숨어 있어요</b></div>
+    <div class="code"><div class="blk hat">라운드가 끝날 때마다</div><div class="blk flow"><div class="blk-h">만약 <span class="cond q">???</span> 이라면</div><div class="slot"><div class="blk calc">가격 ← 가격 × <span class="q">?.??</span></div></div><div class="blk-h">아니면</div><div class="slot"><div class="blk calc">가격 ← 가격 × <span class="q">?.??</span></div></div><div class="blk-f"></div></div></div>
+    <p>조건과 숫자는 비밀이에요. 라운드마다 바뀌는 가격을 보고 알아내야 해요.</p></div>`;
+  function animate(root) {
+    if (!root) return;
+    const rows = [...root.querySelectorAll('.tb-row')];
+    if (!rows.length) return;
+    const st = rows.map(r => { const p = +r.dataset.p; return { r, s: +r.dataset.k, p, h: [p * .97, p * 1.02, p * .99, p] }; });
+    const spark = o => {
+      const h = o.h.slice(-12), mn = Math.min(...h), mx = Math.max(...h), rg = mx - mn || 1;
+      const pl = o.r.querySelector('polyline');
+      pl.setAttribute('points', h.map((v, i) => `${(i * 60 / (h.length - 1)).toFixed(1)},${(20 - (v - mn) / rg * 18).toFixed(1)}`).join(' '));
+      pl.setAttribute('stroke', h[h.length - 1] >= h[h.length - 2] ? '#ff8b8b' : '#8fb6ff');
+    };
+    st.forEach(spark);
+    const clock = root.querySelector('.tb-clock');
+    const tickClock = () => { if (clock) { const d = new Date(); clock.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, '0')).join(':'); } };
+    tickClock(); setInterval(tickClock, 1000);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const setPrice = (o, v, big) => {
+      const old = pad5(o.p), nw = pad5(v), cells = o.r.querySelectorAll('.flaps i');
+      const pct = (v / o.p - 1) * 100, u = pct >= 0;
+      o.p = v; o.h.push(v); if (o.h.length > 20) o.h.shift();
+      const idx = [0, 1, 2, 3, 4];
+      idx.forEach((k, n) => { if (old[k] === nw[k]) return; const c = cells[k];
+        setTimeout(() => { c.classList.remove('f'); void c.offsetWidth; c.classList.add('f'); setTimeout(() => { c.textContent = nw[k].trim(); }, 170); }, n * 60); });
+      o.r.querySelector('.c').textContent = v >= 1000 ? ',' : '';
+      const em = o.r.querySelector('em'); em.className = (u ? 'up' : 'dn') + (big ? ' big' : ''); em.textContent = (u ? '▲' : '▼') + Math.abs(pct).toFixed(1) + '%';
+      o.r.classList.remove('fu', 'fd', 'jump'); void o.r.offsetWidth; o.r.classList.add(u ? 'fu' : 'fd'); if (big) o.r.classList.add('jump');
+      spark(o);
+    };
+    setInterval(() => {
+      if (!root.offsetParent) return;
+      const n = Math.random() < .35 ? 2 : 1;
+      for (let q = 0; q < n; q++) {
+        const o = st[Math.floor(Math.random() * st.length)];
+        const big = Math.random() < .12;
+        let pc = big ? (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 25) : (Math.random() * 18 - 8);
+        if (o.p < 4000) pc = Math.abs(pc); if (o.p > 60000) pc = -Math.abs(pc);
+        setPrice(o, Math.max(1000, Math.min(99900, Math.round(o.p * (1 + pc / 100) / 100) * 100)), big);
+      }
+    }, 750);
+    // 가끔 종목이 바뀌어요
+    setInterval(() => {
+      if (!root.offsetParent) return;
+      const used = st.map(o => o.s), free = MX.STOCKS.map((_, i) => i).filter(i => !used.includes(i));
+      if (!free.length) return;
+      const o = st[Math.floor(Math.random() * st.length)], ni = free[Math.floor(Math.random() * free.length)], s = MX.STOCKS[ni];
+      o.r.classList.add('swap');
+      setTimeout(() => {
+        o.s = ni; const p = startPrice(); o.h = [p, p]; o.p = p;
+        const seal = o.r.querySelector('.seal'); seal.textContent = s.mono; seal.style.setProperty('--c', s.color);
+        o.r.querySelector('b').textContent = s.name;
+        const d = pad5(p); o.r.querySelectorAll('.flaps i').forEach((c, k) => c.textContent = d[k].trim());
+        spark(o); o.r.classList.remove('swap');
+      }, 350);
+    }, 6000);
+  }
+  return { board, steps, teaser, animate };
+})();
+
+/* ---------- 소리: 배경음악(칩튠) + 효과음 · 파일 없이 브라우저에서 직접 만들어요 ---------- */
+// 수업 링크: 규칙 슬라이드 · 학생용 · 교사용 주소
+const LINKS = {
+  short: 'url.kr/qt4yjv',
+  mini: 'https://jyc0333-cloud.github.io/mystery-exchange/mini.html',
+  shortUrl: 'https://url.kr/qt4yjv',
+  slides: 'https://docs.google.com/presentation/d/1XjwbtTO5diPdhe7iRn0H2SId48f_-Ho6q6t_vnPBnLc/present',
+  student: () => !NET ? location.href : NET.gh ? NET.base : NET.api,
+  teacher: () => !NET ? location.href : NET.gh ? NET.base + 'teacher.html' : NET.api + '?p=teacher'
+};
+// 방 PIN 확인용 열쇠: PIN 숫자 자체는 Firebase에 올리지 않아요
+const roomKey = (rpin, code) => 'R' + MX.hash('MXR|' + String(rpin) + '|' + code);
+
+const SND = (() => {
+  let ac = null, master = null, mBus = null, sBus = null, noise = null;
+  const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const st = { sfx: ls('mx-sfx') !== '0', music: ls('mx-music') !== '0' };
+  const init = () => {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return true; }
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
+      mBus = ac.createGain(); mBus.gain.value = 0.55; mBus.connect(master);
+      sBus = ac.createGain(); sBus.gain.value = 0.8; sBus.connect(master);
+      noise = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return true;
+    } catch (e) { return false; }
+  };
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => init(), { capture: true }));
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function note(bus, m, t, dur, type, vol, slide) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(hz(m), t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(hz(m + slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(bus); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(bus, t, dur, vol, hp) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; f.type = 'highpass'; f.frequency.value = hp;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(bus); s.start(t); s.stop(t + dur + 0.02);
+  }
+  function kick(t, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(mBus); o.start(t); o.stop(t + 0.2);
+  }
+
+  /* 효과음 */
+  const FX = {
+    click: t => note(sBus, 84, t, 0.05, 'square', 0.08),
+    coin: t => { note(sBus, 83, t, 0.07, 'square', 0.12); note(sBus, 88, t + 0.07, 0.22, 'square', 0.12); },
+    cash: t => { [76, 79, 84].forEach((m, k) => note(sBus, m, t + k * 0.06, 0.14, 'triangle', 0.2)); },
+    chime: t => { [79, 83, 86, 91].forEach((m, k) => note(sBus, m, t + k * 0.08, 0.4, 'sine', 0.18)); },
+    pop: t => note(sBus, 72, t, 0.12, 'sine', 0.2, 12),
+    join: t => { note(sBus, 81, t, 0.1, 'square', 0.08); note(sBus, 88, t + 0.09, 0.18, 'square', 0.08); },
+    whoosh: t => { hiss(sBus, t, 0.35, 0.18, 1800); note(sBus, 60, t, 0.35, 'sawtooth', 0.05, 24); },
+    reveal: t => { hiss(sBus, t, 0.3, 0.12, 2500); [72, 76, 79, 84].forEach((m, k) => note(sBus, m, t + 0.1 + k * 0.07, 0.3, 'square', 0.09)); },
+    bell: t => { [0, 0.32].forEach(d => { note(sBus, 81, t + d, 0.9, 'sine', 0.22); note(sBus, 88, t + d + 0.02, 0.9, 'sine', 0.11); }); },
+    tick: t => { note(sBus, 96, t, 0.03, 'square', 0.12); hiss(sBus, t, 0.03, 0.08, 5000); },
+    tock: t => { note(sBus, 89, t, 0.04, 'square', 0.14); },
+    alarm: t => { for (let k = 0; k < 6; k++) note(sBus, k % 2 ? 79 : 86, t + k * 0.16, 0.15, 'square', 0.16); hiss(sBus, t, 0.2, 0.1, 3000); },
+    fanfare: t => { [[72, 0], [76, .12], [79, .24], [84, .36], [79, .6], [84, .72]].forEach(([m, d]) => note(sBus, m, t + d, d > .5 ? .5 : .14, 'square', 0.12)); note(sBus, 48, t + .36, .8, 'triangle', .3); },
+    no: t => { note(sBus, 55, t, 0.12, 'square', 0.1); note(sBus, 50, t + 0.12, 0.2, 'square', 0.1); }
+  };
+  function sfx(name) { if (!st.sfx || !init() || !FX[name]) return; try { FX[name](ac.currentTime + 0.01); } catch (e) {} }
+
+  /* 배경음악: 파일 없이 직접 연주하는 8비트 곡들 — level 0 보통 · 2 마지막 10초(빨라져요) */
+  const SONGS = [
+    { name: '비밀 객장', desc: '귀엽지만 긴박한 기본 곡', bpm: 138, mw: 'square', aw: 'square',
+      ch: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]], bass: [45, 41, 38, 40],
+      mel: [[76, 0, 74, 72, 74, 0, 72, 69, 72, 0, 0, 69, 71, 0, 72, 0], [72, 0, 69, 72, 77, 0, 76, 72, 74, 0, 72, 0, 69, 0, 0, 0],
+            [74, 0, 72, 71, 72, 0, 71, 69, 65, 0, 0, 69, 72, 0, 74, 0], [71, 0, 68, 71, 76, 0, 74, 71, 68, 0, 71, 0, 76, 0, 80, 0]],
+      kick: [0, 4, 8, 12], snare: [], hat: 'off' },
+    { name: '꼬마 탐정', desc: '살금살금 통통 튀는 탐정 곡', bpm: 120, mw: 'triangle', aw: 'sine',
+      ch: [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], bass: [48, 45, 41, 43],
+      mel: [[72, 0, 0, 76, 0, 79, 0, 0, 76, 0, 74, 0, 72, 0, 0, 0], [69, 0, 72, 0, 76, 0, 0, 74, 72, 0, 69, 0, 0, 0, 0, 0],
+            [77, 0, 76, 0, 74, 0, 72, 0, 69, 0, 72, 0, 77, 0, 0, 0], [79, 0, 77, 76, 74, 0, 71, 0, 74, 0, 77, 0, 79, 0, 0, 0]],
+      kick: [0, 6, 8], snare: [4, 12], hat: 'off' },
+    { name: '두근두근 시장', desc: '밝고 신나는 빠른 곡', bpm: 150, mw: 'square', aw: 'square',
+      ch: [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]], bass: [50, 47, 43, 45],
+      mel: [[74, 76, 78, 0, 81, 0, 78, 0, 76, 0, 74, 0, 76, 78, 0, 0], [74, 0, 71, 74, 78, 0, 76, 74, 71, 0, 0, 0, 66, 0, 71, 0],
+            [79, 0, 78, 76, 74, 0, 76, 78, 79, 0, 83, 0, 81, 0, 79, 0], [78, 0, 76, 0, 73, 0, 76, 0, 81, 0, 0, 0, 69, 0, 73, 76]],
+      kick: [0, 4, 8, 12], snare: [4, 12], hat: 'all' },
+    { name: '한밤의 금고', desc: '조용하고 수상한 스파이 곡', bpm: 126, mw: 'square', aw: 'triangle',
+      ch: [[52, 55, 59], [48, 52, 55], [45, 48, 52], [47, 51, 54]], bass: [40, 36, 45, 47],
+      mel: [[0, 0, 71, 0, 0, 0, 74, 0, 72, 0, 71, 0, 0, 0, 67, 0], [0, 0, 72, 0, 0, 0, 76, 0, 74, 0, 72, 0, 0, 0, 0, 0],
+            [69, 0, 0, 72, 0, 0, 76, 0, 75, 0, 76, 0, 0, 0, 72, 0], [71, 0, 0, 0, 75, 0, 0, 0, 78, 0, 0, 0, 83, 0, 0, 0]],
+      kick: [0, 10], snare: [8], hat: 'off', walk: true },
+    { name: '햄찌 행진', desc: '아장아장 귀여운 행진곡', bpm: 132, mw: 'square', aw: 'triangle',
+      ch: [[55, 59, 62], [52, 55, 60], [54, 57, 62], [55, 59, 62]], bass: [43, 48, 50, 43],
+      mel: [[79, 0, 79, 0, 74, 0, 74, 0, 71, 0, 74, 0, 79, 0, 0, 0], [76, 0, 76, 0, 72, 0, 72, 0, 76, 0, 79, 0, 84, 0, 0, 0],
+            [81, 0, 79, 0, 78, 0, 76, 0, 74, 0, 76, 0, 78, 0, 81, 0], [79, 0, 74, 0, 71, 0, 74, 0, 67, 0, 0, 0, 0, 0, 0, 0]],
+      kick: [0, 8], snare: [4, 12], hat: 'off' },
+  ];
+  const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
+  let song = Math.min(SONGS.length - 1, Math.max(0, +(ls('mx-song') || 0) || 0));
+  let level = -1, timer = null, step = 0, nextT = 0, cur = SONGS[song], prevT = null;
+  function sched(t, s) {
+    const S2 = cur, bar = Math.floor(s / 16) % 4, k = s % 16, ch = S2.ch[bar], hi = level >= 2 ? 12 : 0;
+    if (k % 2 === 0) note(mBus, S2.bass[bar] + (S2.walk ? [0, 7, 12, 7][(k / 2) % 4] : (k % 4 === 2 ? 12 : 0)), t, 0.16, 'triangle', 0.32);
+    note(mBus, ch[ARP[k % 8]] + 12 + hi, t, 0.07, S2.aw, S2.aw === 'square' ? 0.035 : 0.06);
+    const m = S2.mel[bar][k]; if (m) note(mBus, m + hi, t, 0.14, S2.mw, S2.mw === 'square' ? 0.06 : 0.11);
+    if (S2.kick.includes(k)) kick(t, 0.5);
+    if (S2.snare.includes(k)) hiss(mBus, t, 0.1, 0.14, 1500);
+    if (S2.hat === 'all' || k % 2 === 1 || level >= 2) hiss(mBus, t, 0.04, 0.04, 7000);
+    if (level >= 2 && k % 2 === 0) note(mBus, 93, t, 0.03, 'square', 0.03);
+  }
+  function loop() {
+    const dt = 60 / (cur.bpm * (level >= 2 ? 1.25 : 1)) / 4;
+    while (nextT < ac.currentTime + 0.15) { sched(nextT, step); step++; nextT += dt; }
+  }
+  function music(lv) {
+    if (lv == null || lv < 0 || !st.music) { if (timer) { clearInterval(timer); timer = null; } level = -1; return; }
+    if (!init()) return;
+    if (prevT) { clearTimeout(prevT); prevT = null; }
+    if (level < 0) { step = 0; nextT = ac.currentTime + 0.05; cur = SONGS[song]; }
+    level = lv >= 2 ? 2 : 0;
+    if (!timer) timer = setInterval(loop, 25);
+  }
+  // 미리듣기: 8초 동안 들려주고 멈춰요
+  function preview(i) {
+    if (!init()) return;
+    const was = level;
+    if (timer && was >= 0 && !prevT) return setSong(i);
+    if (prevT) clearTimeout(prevT);
+    cur = SONGS[i]; step = 0; nextT = ac.currentTime + 0.05; level = 0;
+    if (!timer) timer = setInterval(loop, 25);
+    prevT = setTimeout(() => { prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; }, 8000);
+  }
+  function stopPreview() { if (prevT) { clearTimeout(prevT); prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; } }
+  function setSong(i) { song = i; lsSet('mx-song', String(i)); if (!prevT) { cur = SONGS[i]; } }
+  return {
+    sfx, music, preview, stopPreview, setSong, songs: SONGS.map(x => ({ name: x.name, desc: x.desc })), get song() { return song; },
+    get on() { return st.sfx; }, get musicOn() { return st.music; }, get playing() { return level >= 0; },
+    setSfx(v) { st.sfx = !!v; lsSet('mx-sfx', v ? '1' : '0'); },
+    setMusic(v) { st.music = !!v; lsSet('mx-music', v ? '1' : '0'); if (!v) music(-1); }
+  };
+})();
+
+</script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const { MECH, STOCKS, hash, fmt, esc } = MX;
+const OWNER = 'jyc0333@gmail.com';
+const KEYS = ['steady', 'parity', 'cycle', 'ceiling', 'tired', 'dice'];
+const CLASH = { ceiling: ['tired'], tired: ['ceiling'] }; // 그래프 모양이 비슷해서 같은 문제에 같이 내지 않아요
+const TIME = 60, PEN = 3, R = 8;
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+/* ---------- 날짜 열쇠 (한국 시간) ---------- */
+function keys(ms) {
+  const d = new Date(ms + 9 * 3600e3);
+  const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, day = d.getUTCDate();
+  const t = new Date(Date.UTC(y, m - 1, day)), wd = (t.getUTCDay() + 6) % 7;
+  t.setUTCDate(t.getUTCDate() - wd + 3);
+  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+  const wk = 1 + Math.round(((t - y0) / 864e5 - 3 + ((y0.getUTCDay() + 6) % 7)) / 7);
+  return { d: `${y}${String(m).padStart(2, '0')}${String(day).padStart(2, '0')}`, w: `${t.getUTCFullYear()}W${String(wk).padStart(2, '0')}` };
+}
+
+/* ---------- 문제 만들기 (본게임과 같은 규칙 엔진) ---------- */
+const clampP = x => Math.max(100, Math.round(x / 100) * 100);
+function sim(k, p, code) {
+  const P = [10000], CH = [[0]], s = { p };
+  for (let t = 1; t <= R; t++) {
+    const prev = P[t - 1];
+    const nx = clampP(MECH[k].step({ t, i: 0, p: prev, P: [prev], ch: CH[t - 1], CH, N: 1, s, code }));
+    P.push(nx); CH.push([nx - prev]);
+  }
+  return P;
+}
+const dirs = P => P.slice(1).map((v, i) => Math.sign(v - P[i]));
+const same = (a, f) => a.every((d, i) => d === f(i + 1));
+// 이 그래프가 그 규칙으로도 설명되는지 (오답 보기에서 빼려고)
+const FITS = {
+  steady: (P, D) => { const c = P[1] - P[0]; return c > 0 && P.every((v, i) => !i || v - P[i - 1] === c); },
+  parity: (P, D) => [0, 1].some(o => same(D, t => t % 2 === o ? 1 : -1)),
+  cycle: (P, D) => [3, 4].some(k => same(D, t => t % k === 0 ? 1 : -1)),
+  ceiling: (P, D) => [11000, 12000, 13000].some(th => same(D, t => P[t - 1] >= th ? -1 : 1)),
+  tired: (P, D) => [2, 3].some(n => same(D, t => { if (t - 1 < n) return 1; for (let q = 1; q <= n; q++) if (D[t - 1 - q] !== 1) return 1; return -1; })),
+  dice: () => false,
+};
+let qn = 0;
+function makeQ() {
+  for (let tries = 0; tries < 60; tries++) {
+    const k = KEYS[Math.floor(Math.random() * KEYS.length)];
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const p = MECH[k].make(pick, Math.random, 0, 1);
+    const P = sim(k, p, 'MINI' + Math.random().toString(36).slice(2, 8));
+    const D = dirs(P);
+    if (D.includes(0)) continue;
+    const fits = KEYS.filter(x => x !== k && FITS[x](P, D));
+    if (k === 'dice' && fits.length) continue; // 무작위인데 우연히 규칙처럼 보이면 다시
+    let pool = KEYS.filter(x => x !== k && !fits.includes(x) && !(CLASH[k] || []).includes(x));
+    pool.sort(() => Math.random() - .5);
+    const opts = [k, ...pool.slice(0, 3)].sort(() => Math.random() - .5);
+    if (opts.length < 4) continue;
+    const st = STOCKS[Math.floor(Math.random() * STOCKS.length)];
+    return { k, P, opts, st };
+  }
+  return null;
+}
+
+/* ---------- 화면 ---------- */
+function drawChart(P) {
+  const W = 720, H = 200, L = 64, Rm = 20, T = 30, B = 34;
+  const mn = Math.min(...P), mx = Math.max(...P), rg = (mx - mn) || 1;
+  const X = i => L + i * (W - L - Rm) / R, Y = v => T + (1 - (v - mn) / rg) * (H - T - B);
+  let s = '';
+  [mn, (mn + mx) / 2, mx].forEach(v => { s += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#9fb2c8" font-size="12" font-family="Share Tech Mono,IBM Plex Sans KR,Malgun Gothic,sans-serif">${fmt(clampP(v))}</text>`; });
+  P.forEach((v, i) => { s += `<text x="${X(i)}" y="${H - 10}" text-anchor="middle" fill="#9fb2c8" font-size="13" font-family="Share Tech Mono,IBM Plex Sans KR,Malgun Gothic,sans-serif">${i ? i + 'R' : '시작'}</text>`; });
+  for (let i = 1; i < P.length; i++) s += `<line x1="${X(i - 1)}" y1="${Y(P[i - 1])}" x2="${X(i)}" y2="${Y(P[i])}" stroke="${P[i] > P[i - 1] ? '#ff5c5c' : '#4f9bff'}" stroke-width="3.5" stroke-linecap="round"/>`;
+  P.forEach((v, i) => { s += `<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="#f5f9fb" stroke="#0b1a3a" stroke-width="2"/><text x="${X(i)}" y="${Y(v) - 11}" text-anchor="middle" fill="#f5f9fb" font-size="12" font-family="Share Tech Mono,IBM Plex Sans KR,Malgun Gothic,sans-serif">${fmt(v)}</text>`; });
+  $('#chart').innerHTML = s;
+  $('#chg').innerHTML = P.slice(1).map((v, i) => { const c = v - P[i]; return `<div class="${c > 0 ? 'up' : 'dn'}"><small>${i + 1}R</small>${c > 0 ? '▲' : '▼'}${fmt(Math.abs(c))}</div>`; }).join('');
+}
+
+const G = { on: false, score: 0, wrong: 0, end: 0, q: null, lock: false, log: [], timer: 0, lastSec: 99 };
+const show = v => ['#vIntro', '#vCount', '#vGame', '#vRes'].forEach(id => $(id).hidden = id !== v);
+
+function nextQ() {
+  G.q = makeQ(); qn++;
+  const q = G.q;
+  $('#qSeal').textContent = q.st.mono; $('#qSeal').style.background = q.st.color;
+  $('#qName').textContent = q.st.name; $('#qNo').textContent = `${qn}번째 문제`;
+  drawChart(q.P);
+  $('#opts').innerHTML = q.opts.map((k, i) => `<button class="opt" type="button" data-k="${k}"><kbd>${i + 1}</kbd>${esc(MECH[k].cat)}</button>`).join('');
+  G.lock = false;
+}
+function answer(btn) {
+  if (!G.on || G.lock || !btn) return;
+  G.lock = true;
+  const ok = btn.dataset.k === G.q.k;
+  G.log.push({ name: G.q.st.name, k: G.q.k, ok });
+  const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth;
+  if (ok) {
+    G.score++; $('#score').textContent = G.score; btn.classList.add('right');
+    fl.textContent = '⭕'; fl.classList.add('go'); SND.sfx('coin');
+    setTimeout(() => G.on && nextQ(), 350);
+  } else {
+    G.wrong++; G.end -= PEN * 1000; btn.classList.add('wrong');
+    $(`.opt[data-k="${G.q.k}"]`).classList.add('right');
+    document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+    fl.textContent = '❌'; fl.classList.add('go'); SND.sfx('no');
+    const pn = $('#pen'); pn.classList.remove('go'); void pn.offsetWidth; pn.classList.add('go');
+    setTimeout(() => G.on && nextQ(), 1100);
+  }
+}
+$('#opts').addEventListener('click', e => answer(e.target.closest('.opt')));
+document.addEventListener('keydown', e => {
+  if (G.on && /^[1-4]$/.test(e.key)) answer(document.querySelectorAll('.opt')[+e.key - 1]);
+  if (!G.on && e.key === 'Enter' && !$('#vIntro').hidden && document.activeElement !== $('#goBtn') && !$('#goBtn').disabled) start();
+});
+
+function tick() {
+  const left = Math.max(0, G.end - Date.now()), sec = Math.ceil(left / 1000);
+  const tm = $('#timer'); tm.textContent = sec;
+  tm.className = 'timer num' + (sec <= 5 ? ' low' : sec <= 15 ? ' hurry' : '');
+  $('#bar').style.width = (left / TIME / 10) + '%';
+  if (sec !== G.lastSec && sec <= 10 && sec > 0) SND.sfx('tick');
+  G.lastSec = sec;
+  if (left <= 0) finish();
+}
+
+async function start() {
+  const n = $('#fN').value.trim().replace(/\s+/g, ' ');
+  if (!n) { $('#err').textContent = '이름이나 별명을 써 주세요'; $('#fN').focus(); return; }
+  $('#err').textContent = '';
+  if (access === 'need') {
+    const pin = $('#fP').value.trim();
+    if (!/^\d{4}$/.test(pin)) { $('#err').textContent = '방 PIN 4자리를 넣어 주세요'; $('#fP').focus(); return; }
+    $('#goBtn').disabled = true;
+    const ok = await enterRoom(pin);
+    $('#goBtn').disabled = false;
+    if (!ok) { $('#err').textContent = '방 PIN이 맞지 않아요. 선생님 화면의 4자리를 확인해 주세요'; return; }
+  }
+  ls.set('mx-mini-n', n); ls.set('mx-mini-c', $('#fC').value);
+  Object.assign(G, { score: 0, wrong: 0, log: [], lastSec: 99 }); qn = 0;
+  $('#score').textContent = 0;
+  show('#vCount'); SND.sfx('click');
+  let c = 3; $('#vCount').textContent = c;
+  const iv = setInterval(() => {
+    c--;
+    if (c > 0) { $('#vCount').textContent = c; SND.sfx('tock'); return; }
+    clearInterval(iv); SND.sfx('join');
+    G.on = true; G.end = Date.now() + TIME * 1000;
+    show('#vGame'); nextQ();
+    G.timer = setInterval(tick, 100); tick();
+  }, 800);
+}
+$('#goBtn').onclick = start;
+
+async function finish() {
+  if (!G.on) return;
+  G.on = false; clearInterval(G.timer); SND.sfx('alarm');
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  setTimeout(() => SND.sfx('fanfare'), 900);
+  show('#vRes');
+  $('#rScore').textContent = G.score;
+  const tot = G.score + G.wrong;
+  $('#rSub').textContent = `맞힌 문제 ${G.score}개 · 틀린 문제 ${G.wrong}개` + (tot ? ` · 정답률 ${Math.round(G.score / tot * 100)}%` : '');
+  $('#review').innerHTML = G.log.map((l, i) => `<div>${l.ok ? '⭕' : '❌'} ${i + 1}. ${esc(l.name)} — ${esc(MECH[l.k].cat)}</div>`).join('');
+  $('#rRank').textContent = '기록을 저장하는 중…';
+  const rec = await save();
+  if (!rec) { $('#rRank').textContent = access === 'closed' ? '선생님이 게임 방을 열었을 때만 기록이 저장돼요' : '기록을 저장하지 못했어요 (인터넷·방 PIN 확인)'; return; }
+  await loadBoard();
+  const list = cache.d || [];
+  const i = list.findIndex(r => r.id === rec.id);
+  const best = list.find(r => r.c === rec.c && r.n === rec.n);
+  $('#rRank').innerHTML = i >= 0 ? `🏅 오늘 <b class="num">${i + 1}</b>위!` : best ? `오늘 최고 기록은 ${best.s}점이에요` : '기록을 저장했어요';
+}
+$('#againBtn').onclick = start;
+$('#nameBtn').onclick = () => { show('#vIntro'); $('#fN').focus(); };
+
+/* ---------- 기록 (Firebase) — 오늘 수업 방에 들어온 사람만 읽고 쓸 수 있어요 ---------- */
+let access = 'unknown', roomCode = '';
+async function checkAccess() {
+  if (!(await RT.start())) { access = 'off'; return; }
+  try { const c = await RT.get('current'); roomCode = c && c.code || ''; } catch (e) { roomCode = ''; }
+  try { await firebase.database().ref('mini/a').limitToLast(1).once('value'); access = 'ok'; }
+  catch (e) { access = roomCode ? 'need' : 'closed'; }
+  $('#pinRow').hidden = access !== 'need';
+}
+async function enterRoom(pin) {
+  if (!roomCode) return false;
+  const ok = await RT.set(`mx/${roomCode}/m/${RT.uid}`, roomKey(pin, roomCode));
+  if (!ok) return false;
+  await checkAccess();
+  if (access === 'ok') loadBoard();
+  return access === 'ok';
+}
+let me = null;
+async function save() {
+  if (!(await RT.start()) || access !== 'ok') return null;
+  const at = RT.now(), k = keys(at), id = at.toString(36) + Math.random().toString(36).slice(2, 7);
+  const rec = { n: ls.get('mx-mini-n'), c: +ls.get('mx-mini-c') || 0, s: G.score, w: Math.min(G.wrong, 60), at: Math.round(at), d: k.d, wk: k.w };
+  rec.k = rec.s * 100 + 60 - rec.w;
+  const ok = await RT.update('mini', { [`d/${k.d}/${id}`]: rec, [`w/${k.w}/${id}`]: rec, [`a/${id}`]: rec });
+  if (!ok) return null;
+  me = { ...rec, id };
+  return me;
+}
+
+let tab = 'd', admin = false;
+const cache = {};
+async function fetchTop(t) {
+  const k = keys(RT.now());
+  const path = t === 'd' ? `mini/d/${k.d}` : t === 'w' ? `mini/w/${k.w}` : 'mini/a';
+  const snap = await firebase.database().ref(path).orderByChild('k').limitToLast(80).once('value');
+  const all = []; snap.forEach(c => { all.push({ ...c.val(), id: c.key }); });
+  all.sort((a, b) => b.k - a.k || a.at - b.at);
+  const seen = new Set(), out = [];
+  for (const r of all) { const who = r.c + '|' + r.n; if (admin || !seen.has(who)) { seen.add(who); out.push(r); } }
+  return out;
+}
+async function loadBoard() {
+  const ol = $('#rank');
+  if (!(await RT.start())) { ol.innerHTML = '<li class="empty">인터넷에 연결되면 순위가 보여요</li>'; return; }
+  if (access === 'need') { ol.innerHTML = '<li class="empty">🔒 방 PIN을 넣고 시작하면 순위가 보여요</li>'; return; }
+  if (access === 'closed') { ol.innerHTML = '<li class="empty">🔒 선생님이 게임 방을 열면 순위가 보여요</li>'; return; }
+  try {
+    const t = tab, list = await fetchTop(t); cache[t] = list;
+    if (t !== tab) return;
+    renderBoard();
+  } catch (e) {
+    const was = access; await checkAccess();
+    if (access !== 'ok' && was === 'ok') return loadBoard();
+    ol.innerHTML = '<li class="empty">순위를 불러오지 못했어요</li>';
+  }
+}
+function renderBoard() {
+  const list = (cache[tab] || []).slice(0, admin ? 80 : 10);
+  $('#rank').innerHTML = list.length ? list.map((r, i) => `<li class="${me && r.id === me.id ? 'me' : ''}">
+    <span class="n num">${i + 1}</span>
+    <span class="who">${r.c ? `<small>${r.c}반</small>` : ''}${esc(r.n)}</span>
+    <span class="s num">${r.s}</span>
+    ${admin ? `<button class="del" data-id="${r.id}" data-d="${r.d}" data-w="${r.wk}" aria-label="${esc(r.n)} 기록 지우기">✕</button>` : `<span class="w">오답 ${r.w}</span>`}
+  </li>`).join('') : `<li class="empty">${tab === 'd' ? '오늘' : tab === 'w' ? '이번 주' : '아직'} 기록이 없어요. 첫 기록의 주인공이 되어 보세요!</li>`;
+}
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  tab = b.dataset.t;
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  if (cache[tab]) renderBoard();
+  loadBoard();
+});
+setInterval(() => { if (!G.on) loadBoard(); }, 20000);
+
+/* ---------- 선생님 기록 관리 (구글 계정) ---------- */
+$('#adminBtn').onclick = async () => {
+  if (admin) { admin = false; await RT.toAnon(); await checkAccess(); $('#adminBtn').textContent = '선생님 기록 관리'; $('#bNote').hidden = false; loadBoard(); return; }
+  try {
+    const u = await RT.google();
+    if (u.email !== OWNER) { await RT.toAnon(); await checkAccess(); alertNote('선생님 계정만 기록을 관리할 수 있어요'); return; }
+    admin = true; access = 'ok'; $('#adminBtn').textContent = '관리 끝내기'; $('#bNote').hidden = true; loadBoard();
+  } catch (e) { alertNote('로그인하지 못했어요'); }
+};
+function alertNote(t) { $('#bNote').hidden = false; $('#bNote').textContent = t; }
+$('#rank').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '지우기'; return; }
+  const { id, d, w } = b.dataset;
+  await RT.update('mini', { [`d/${d}/${id}`]: null, [`w/${w}/${id}`]: null, [`a/${id}`]: null });
+  loadBoard();
+});
+
+/* ---------- 처음 ---------- */
+$('#fC').innerHTML = '<option value="0">-</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`).join('');
+$('#fC').value = ls.get('mx-mini-c') || '0';
+$('#fN').value = ls.get('mx-mini-n') || '';
+$('#ruleList').innerHTML = KEYS.map(k => `<li>${esc(MECH[k].cat)}</li>`).join('');
+const sb = $('#sndBtn');
+const paintSnd = () => { sb.textContent = SND.on ? '🔊 소리' : '🔇 소리'; sb.setAttribute('aria-pressed', SND.on); };
+sb.onclick = () => { SND.setSfx(!SND.on); paintSnd(); }; paintSnd();
+if (typeof NET !== 'undefined' && NET && !NET.gh) $('#backBtn').href = LINKS.student();
+checkAccess().then(loadBoard);
+})();
+</script>
+</body>
+</html>
