@@ -245,7 +245,7 @@ function sSend(code, from, to, item, amount) {
 function sReport(code, acct, sum, state, events) {
   const R0 = roster_(code), g0 = game_();
   // 명단에 없는 계좌는 막아요. (명단 캐시가 비었을 때는 지금 열린 게임만 받아요)
-  if (!R0[acct] && (Object.keys(R0).length || !g0 || g0.code !== code)) throw new Error('이 게임에 입장한 조만 기록을 보낼 수 있어요.');
+  if (!R0[acct] && (Object.keys(R0).length || !g0 || g0.code !== code || g0.status === 'closed')) throw new Error('이 게임에 입장한 조만 기록을 보낼 수 있어요.');
   cput_('S_' + code + '_' + acct, { sum, state });
   const lr = 'LR_' + code + '_' + acct, last = +(cache_().get(lr) || 0);
   const newRound = sum.round > last && sum.round >= 1;
