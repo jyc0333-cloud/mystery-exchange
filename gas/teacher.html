@@ -17,9 +17,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 html{background:#0b1a3a}
-body{background:var(--wine);background-image:radial-gradient(ellipse at 50% -20%,#163061 0,transparent 65%);background-attachment:fixed;color:var(--paper);font:16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;overflow-x:clip}
-.disp{font-family:'Black Han Sans','IBM Plex Sans KR',sans-serif;font-weight:400}
-.num{font-family:'Share Tech Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+body{background:var(--wine);background-image:radial-gradient(ellipse at 50% -20%,#163061 0,transparent 65%);background-attachment:fixed;color:var(--paper);font:16px/1.5 'IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;overflow-x:clip}
+.disp{font-family:'Black Han Sans','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:400}
+.num{font-family:'Share Tech Mono','IBM Plex Mono','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-variant-numeric:tabular-nums}
 .up{color:var(--up)}.dn{color:var(--down)}.fl{color:var(--mute)}
 [hidden]{display:none!important}
 button{font:inherit;cursor:pointer;color:inherit}
@@ -41,7 +41,7 @@ a.btn{text-decoration:none}
 .top{display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:14px clamp(16px,2.4vw,32px);border-bottom:1px solid rgba(62,240,138,.25);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
 .brand svg{width:46px;height:46px;flex:none}
-.brand b{display:block;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:26px;line-height:1.05;letter-spacing:.02em}
+.brand b{display:block;font-family:'Black Han Sans','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:400;font-size:26px;line-height:1.05;letter-spacing:.02em}
 .brand small{font-size:13px;color:var(--gold2);opacity:.85}
 .stat span{display:block;font-size:13px;color:var(--gold2);opacity:.85}
 .stat b{font-size:24px;font-weight:600;line-height:1.1}
@@ -82,7 +82,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .stage{flex:1;padding:clamp(14px,2vw,26px) clamp(16px,2.4vw,32px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(14px,2vw,24px);align-items:start}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .card{padding:16px 18px 14px;overflow:hidden;transition:box-shadow .3s}
-.card::after{content:'?';position:absolute;right:12px;bottom:-34px;font:400 130px/1 'Black Han Sans',sans-serif;color:rgba(15,138,79,.09);pointer-events:none}
+.card::after{content:'?';position:absolute;right:12px;bottom:-34px;font:400 130px/1 'Black Han Sans','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:rgba(15,138,79,.09);pointer-events:none}
 .c-top{display:flex;align-items:center;gap:10px}
 .c-n{flex:1;line-height:1.25}
 .c-n b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -147,12 +147,17 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .rlist li{font-size:13px;color:var(--ink);line-height:1.4;padding-left:12px;position:relative}
 .rlist li::before{content:'';position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--gold,#0f8a4f)}
 .rlist li i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--wine);border-radius:6px;padding:0 5px;margin-left:4px}
-.sh2{display:flex;align-items:center;gap:8px}.sh2 h2{margin:0;margin-right:auto}
-.slidebtn{min-height:40px;padding:0 14px;font-size:14px;text-decoration:none}
+.sh2{display:flex;align-items:center;gap:6px}.sh2 h2{margin:0;margin-right:auto;white-space:nowrap}
+.slidebtn{min-height:40px;padding:0 10px;font-size:13px;text-decoration:none}
 .meetbar{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 18px;background:#050c1a;color:#e6eef2;border:2px solid var(--gold2);border-radius:18px;padding:16px 22px;margin-bottom:14px;box-shadow:0 0 24px rgba(62,240,138,.25)}
-.meetbar b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:28px;color:var(--gold2)}
-.meetbar span{font-family:'Share Tech Mono','IBM Plex Mono',monospace;font-size:44px;color:var(--gold2);text-shadow:0 0 12px rgba(62,240,138,.6);justify-self:end}
+.meetbar b{font-family:'Black Han Sans','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:400;font-size:28px;color:var(--gold2)}
+.meetbar span{font-family:'Share Tech Mono','IBM Plex Mono','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:44px;color:var(--gold2);text-shadow:0 0 12px rgba(62,240,138,.6);justify-self:end}
 .meetbar p{grid-column:1/-1;margin:0;font-size:15px;color:rgba(222,236,244,.88)}
+.songrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px}
+.songrow.on{border-color:var(--gold);background:rgba(62,240,138,.08)}
+.songrow b{display:block}.songrow small{color:var(--mute);font-size:13px}
+.songrow .btn{min-width:116px;min-height:42px;justify-content:center}
+.songon{display:flex;align-items:center;gap:8px;margin:10px 0 14px;font-weight:600}
 .segs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .segs label{position:relative}
 .segs input{position:absolute;opacity:0;inset:0}
@@ -176,8 +181,8 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .qr{width:min(260px,60vw);aspect-ratio:1;margin:14px auto 8px;background:#fff;border-radius:12px;padding:10px;display:grid;place-items:center}
 .qr img{width:100%;height:100%;image-rendering:pixelated}
 .url{font-size:13px;color:var(--mute);word-break:break-all}
-.short{margin:18px 0 6px;font:400 clamp(30px,3.2vw,44px)/1.15 'Black Han Sans',sans-serif;color:var(--wine);word-break:break-all}
-.short small{display:block;font:500 14px 'IBM Plex Sans KR',sans-serif;color:var(--mute);margin-bottom:4px}
+.short{margin:18px 0 6px;font:400 clamp(30px,3.2vw,44px)/1.15 'Black Han Sans','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--wine);word-break:break-all}
+.short small{display:block;font:500 14px 'IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:var(--mute);margin-bottom:4px}
 .gcode{margin-top:16px;background:var(--wine);color:var(--gold2);border-radius:14px;padding:14px 10px}
 .gcode span{display:block;font-size:14px;color:var(--paper);opacity:.8}
 .gcode b{font-size:clamp(44px,5vw,68px);letter-spacing:.18em;line-height:1.1;padding-left:.18em}
@@ -226,7 +231,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .back{transform:rotateY(180deg)}
 .front .c-px b{font-size:36px}
 .front .tap{margin-top:auto;padding-top:12px;text-align:center;font-weight:700;color:var(--gold)}
-.cat{display:block;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:22px;line-height:1.2;color:var(--wine);margin:12px 0 10px}
+.cat{display:block;font-family:'Black Han Sans','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:400;font-size:22px;line-height:1.2;color:var(--wine);margin:12px 0 10px}
 .stamp{position:absolute;top:14px;right:14px;border:2.5px solid var(--up);color:var(--up);font-weight:700;border-radius:8px;padding:2px 8px;transform:rotate(8deg);font-size:13px;opacity:.85}
 
 /* 모달 */
@@ -321,19 +326,28 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .code .q,.teaser .code .q{background:#fff;color:#1a3a4a;border-radius:999px;padding:0 10px;letter-spacing:.15em;display:inline-block;min-width:4em;text-align:center}
 
 /* ---- 시작 화면 공용: 시세판 그림 · 게임 방법 · 숨은 규칙 예시 ---- */
-.tboard{background:#050c1a;border-radius:18px;padding:12px 14px 10px;color:#e6eef2;text-align:left;box-shadow:inset 0 0 0 2px #3ef08a,inset 0 0 0 6px #050c1a,inset 0 0 0 7px rgba(62,240,138,.35),0 18px 40px rgba(0,0,0,.4)}
+.tboard{container-type:inline-size;background:#050c1a;border-radius:18px;padding:12px 14px 10px;color:#e6eef2;text-align:left;box-shadow:inset 0 0 0 2px #3ef08a,inset 0 0 0 6px #050c1a,inset 0 0 0 7px rgba(62,240,138,.35),0 18px 40px rgba(0,0,0,.4)}
 .tb-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#3ef08a;padding:4px 4px 10px;border-bottom:1px dashed rgba(62,240,138,.3)}
-.tb-h b{font-family:'Black Han Sans','IBM Plex Sans KR',sans-serif;font-weight:400;font-size:16px;letter-spacing:.04em}
+.tb-h b{font-family:'Black Han Sans','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:400;font-size:16px;letter-spacing:.04em}
 .tb-live{display:inline-flex;align-items:center;gap:6px}
 .tb-live::before{content:'';width:8px;height:8px;border-radius:50%;background:#ff6b6b;animation:hblink 1.2s steps(2) infinite}
-.tb-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.tb-row{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
 .tb-row .seal{width:30px;height:30px;font-size:14px}
 .tb-row b{flex:1;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flaps{display:flex;gap:2px;align-items:center;font-family:'Share Tech Mono','IBM Plex Mono',ui-monospace,monospace;font-weight:600}
+.flaps{display:flex;gap:2px;align-items:center;font-family:'Share Tech Mono','IBM Plex Mono','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:600}
 .flaps i{font-style:normal;display:grid;place-items:center;width:19px;height:27px;border-radius:4px;background:linear-gradient(#091631 50%,#071228 50%);color:#3ef08a;font-size:16px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.5)}
 .flaps i.f{animation:hflip .34s ease-in-out}
 .flaps .c{width:6px;color:#3ef08a;opacity:.6}
-.tb-row em{font-style:normal;width:16px;text-align:center;font-size:13px}
+.tb-row em{font-style:normal;width:64px;text-align:right;font-size:13px;font-weight:700;font-family:'Share Tech Mono','IBM Plex Sans KR','Malgun Gothic',sans-serif;white-space:nowrap}
+.tb-row em.big{font-size:14px;text-shadow:0 0 8px currentColor}
+.tb-sp{width:60px;height:22px;flex:none}
+.tb-row{transition:opacity .35s,transform .35s;border-radius:8px}
+.tb-row.fu{animation:hfu .7s}.tb-row.fd{animation:hfd .7s}.tb-row.jump{animation:hjump .9s}
+.tb-row.swap{opacity:0;transform:translateX(12px)}
+.tb-clock{margin-right:10px;color:rgba(222,236,244,.7);font-size:12px}
+@keyframes hfu{0%{background:rgba(255,92,92,.28)}100%{background:transparent}}
+@keyframes hfd{0%{background:rgba(79,155,255,.28)}100%{background:transparent}}
+@keyframes hjump{0%,30%{background:rgba(255,213,74,.3);transform:scale(1.02)}100%{background:transparent;transform:none}}
 .tb-row em.up{color:#ff8b8b}.tb-row em.dn{color:#8fb6ff}
 .tb-tape{overflow:hidden;white-space:nowrap;margin-top:8px;font-size:12px;color:rgba(222,236,244,.65)}
 .tb-tape span{display:inline-block;padding-left:100%;animation:htape 30s linear infinite}
@@ -357,6 +371,8 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .wax{flex:none;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0444c,#a3141c 70%);color:#fde8e8;display:grid;place-items:center;font-size:12px;font-weight:700;transform:rotate(-12deg);box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.2)}
 .teaser .q{display:inline-block;min-width:4.5em;text-align:center;background:rgba(0,0,0,.22);border-radius:999px;padding:0 10px;letter-spacing:.2em}
 .teaser p{margin:10px 0 0;font-size:13px;color:#5a6b80}
+
+@container (max-width:440px){.tb-sp{display:none}.flaps i{width:16px;height:24px;font-size:14px}.tb-row em{width:56px;font-size:12px}.tb-row{gap:8px}}
 
 .code{color:#fff}
 </style>
@@ -415,13 +431,16 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
       </div>
       <form class="cert setup" id="setupForm">
         <div class="mode" id="modeChip"></div>
-        <div class="sh2"><h2>새 게임 만들기</h2><a class="btn ghost-d slidebtn" href="#" target="_blank" rel="noopener" id="slideBtn">📑 규칙 슬라이드</a><button class="btn ghost-d slidebtn" type="button" id="pinBtn">🔑 교사 PIN</button></div>
+        <div class="sh2"><h2>새 게임 만들기</h2><a class="btn ghost-d slidebtn" href="#" target="_blank" rel="noopener" id="slideBtn">📑 규칙 슬라이드</a><button class="btn ghost-d slidebtn" type="button" id="pinBtn">🔑 교사 PIN</button><button class="btn ghost-d slidebtn" type="button" id="songBtn">🎵 음악</button></div>
         <div class="opt"><span>✅ 규칙 난이도 <em class="opt-tip">고르면 아래 설정이 추천값으로 바뀌어요</em></span><div class="segs" data-n="d"></div><small id="dNote"></small><div class="rlist" id="rList"></div></div>
         <div class="opt2">
           <div class="opt"><span>라운드 수</span><div class="segs" data-n="r"></div></div>
           <div class="opt"><span>종목 수</span><div class="segs" data-n="c"></div></div>
         </div>
-        <div class="opt"><span>라운드 시간 <em class="opt-tip">라운드가 열리면 타이머가 자동으로 시작돼요</em></span><div class="segs" data-n="t"></div></div>
+        <div class="opt2">
+          <div class="opt"><span>라운드 시간 <em class="opt-tip">타이머 자동 시작</em></span><div class="segs" data-n="t"></div></div>
+          <div class="opt"><span>참가 조 <em class="opt-tip">이 조까지만 입장</em></span><div class="segs" data-n="g"></div></div>
+        </div>
         <div class="opt2">
           <div class="opt"><span>규칙 맞히기 보너스 <em class="opt-tip">종목당</em></span><div class="segs" data-n="b"></div></div>
           <div class="opt"><span>작전 회의 라운드 <em class="opt-tip">절반 뒤 한 라운드</em></span><div class="segs" data-n="m"></div></div>
@@ -696,6 +715,7 @@ const MX = (() => {
     const item = Number(v & 15n);
     if (hash(['T', g.code, item, amount, nonce, from, me].join('|')) % 8192 !== chk) return null;
     if (item > g.N || amount <= 0) return null;
+    if (item === 0 ? amount > 100 : amount > 1) return null; // 한 번에 현금 1만 원 · 주식 1주까지
     return { item, amount, nonce, from, key: code };
   }
 
@@ -738,7 +758,7 @@ const NET = (() => {
     if (j.error) throw new Error(j.error);
     return j.ok === undefined ? null : j.ok;
   };
-  const base = location.origin + location.pathname.replace('teacher.html', '').replace('index.html', '');
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
   return { call, gh: true, base, api: API };
 })();
 
@@ -812,33 +832,80 @@ const HERO = (() => {
     find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8.5 9a2 2 0 1 1 2.5 1.9c-.6.2-1 .7-1 1.3v.3"/></svg>',
     deal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
   };
+  const ROWS = 6;
+  const pad5 = v => { const t = String(Math.round(v)).padStart(5, ' '); return [t[0], t[1], t[2], t[3], t[4]]; };
+  const flapHTML = v => { const d = pad5(v); return `<span class="flaps"><i>${d[0].trim()}</i><i>${d[1]}</i><span class="c">${v >= 1000 ? ',' : ''}</span><i>${d[2]}</i><i>${d[3]}</i><i>${d[4]}</i></span>`; };
+  const startPrice = () => Math.round((7000 + Math.random() * 9000) / 100) * 100;
   const board = () => {
-    const rows = MX.STOCKS.slice(0, 4).map((s, k) => `<div class="tb-row"><span class="seal" style="--c:${s.color}">${s.mono}</span><b>${s.name}</b>
-      <span class="flaps"><i>?</i><i>?</i><span class="c">,</span><i>?</i><i>?</i><i>?</i></span><em class="${k % 2 ? 'dn' : 'up'}">${k % 2 ? '▼' : '▲'}</em></div>`).join('');
+    const pick = MX.STOCKS.slice().sort(() => Math.random() - .5).slice(0, ROWS);
+    const rows = pick.map((s, k) => { const p = startPrice(), u = Math.random() < .5, pc = (Math.random() * 6).toFixed(1);
+      return `<div class="tb-row" data-k="${MX.STOCKS.indexOf(s)}" data-p="${p}"><span class="seal" style="--c:${s.color}">${s.mono}</span><b>${s.name}</b>
+      <svg class="tb-sp" viewBox="0 0 60 22" preserveAspectRatio="none"><polyline points="" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      ${flapHTML(p)}<em class="${u ? 'up' : 'dn'}">${u ? '▲' : '▼'}${pc}%</em></div>`; }).join('');
     const tape = MX.STOCKS.map(s => `${s.tk} ?,??? `).join('· ') + '· 가격은 우연히 움직이지 않는다 · 규칙을 찾는 사람이 이긴다 ·';
-    return `<div class="tboard" aria-hidden="true"><div class="tb-h"><b>오늘의 시세</b><span class="tb-live">거래 중</span></div>${rows}<div class="tb-tape"><span>${tape}</span></div></div>`;
+    return `<div class="tboard" aria-hidden="true"><div class="tb-h"><b>오늘의 시세</b><span class="tb-live"><span class="tb-clock num"></span>거래 중</span></div>${rows}<div class="tb-tape"><span>${tape}</span></div></div>`;
   };
   const steps = (light, bonus) => `<ol class="hsteps${light ? ' light' : ''}">
     <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 종목을 사고팔아 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
     <li><span class="ic">${ic.find}</span><div><b>2. 숨은 규칙 추리</b><p>종목마다 가격을 움직이는 비밀 규칙이 있어요. 가격 기록에서 패턴을 찾아 맞히면 ${bonus ? '보너스!' : '승리에 가까워져요.'}</p></div></li>
-    <li><span class="ic">${ic.deal}</span><div><b>3. 비밀 거래</b><p>다른 조와 몰래 현금이나 주식을 주고받을 수 있어요. 믿을지 말지는 여러분의 선택.</p></div></li></ol>`;
+    <li><span class="ic">${ic.deal}</span><div><b>3. 비밀 거래</b><p>다른 조와 몰래 주고받을 수 있어요. 주는 건 한 판에 현금 1만 원 또는 주식 1주까지. 믿을지 말지는 여러분의 선택.</p></div></li></ol>`;
   const teaser = () => `<div class="teaser"><div class="tz-h"><span class="wax">기밀</span><b>예를 들면, 이런 규칙이 숨어 있어요</b></div>
     <div class="code"><div class="blk hat">라운드가 끝날 때마다</div><div class="blk flow"><div class="blk-h">만약 <span class="cond q">???</span> 이라면</div><div class="slot"><div class="blk calc">가격 ← 가격 × <span class="q">?.??</span></div></div><div class="blk-h">아니면</div><div class="slot"><div class="blk calc">가격 ← 가격 × <span class="q">?.??</span></div></div><div class="blk-f"></div></div></div>
     <p>조건과 숫자는 비밀이에요. 라운드마다 바뀌는 가격을 보고 알아내야 해요.</p></div>`;
   function animate(root) {
-    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const cells = [...root.querySelectorAll('.flaps i')];
-    if (!cells.length) return;
+    if (!root) return;
+    const rows = [...root.querySelectorAll('.tb-row')];
+    if (!rows.length) return;
+    const st = rows.map(r => { const p = +r.dataset.p; return { r, s: +r.dataset.k, p, h: [p * .97, p * 1.02, p * .99, p] }; });
+    const spark = o => {
+      const h = o.h.slice(-12), mn = Math.min(...h), mx = Math.max(...h), rg = mx - mn || 1;
+      const pl = o.r.querySelector('polyline');
+      pl.setAttribute('points', h.map((v, i) => `${(i * 60 / (h.length - 1)).toFixed(1)},${(20 - (v - mn) / rg * 18).toFixed(1)}`).join(' '));
+      pl.setAttribute('stroke', h[h.length - 1] >= h[h.length - 2] ? '#ff8b8b' : '#8fb6ff');
+    };
+    st.forEach(spark);
+    const clock = root.querySelector('.tb-clock');
+    const tickClock = () => { if (clock) { const d = new Date(); clock.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, '0')).join(':'); } };
+    tickClock(); setInterval(tickClock, 1000);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const setPrice = (o, v, big) => {
+      const old = pad5(o.p), nw = pad5(v), cells = o.r.querySelectorAll('.flaps i');
+      const pct = (v / o.p - 1) * 100, u = pct >= 0;
+      o.p = v; o.h.push(v); if (o.h.length > 20) o.h.shift();
+      const idx = [0, 1, 2, 3, 4];
+      idx.forEach((k, n) => { if (old[k] === nw[k]) return; const c = cells[k];
+        setTimeout(() => { c.classList.remove('f'); void c.offsetWidth; c.classList.add('f'); setTimeout(() => { c.textContent = nw[k].trim(); }, 170); }, n * 60); });
+      o.r.querySelector('.c').textContent = v >= 1000 ? ',' : '';
+      const em = o.r.querySelector('em'); em.className = (u ? 'up' : 'dn') + (big ? ' big' : ''); em.textContent = (u ? '▲' : '▼') + Math.abs(pct).toFixed(1) + '%';
+      o.r.classList.remove('fu', 'fd', 'jump'); void o.r.offsetWidth; o.r.classList.add(u ? 'fu' : 'fd'); if (big) o.r.classList.add('jump');
+      spark(o);
+    };
     setInterval(() => {
       if (!root.offsetParent) return;
-      const c = cells[Math.floor(Math.random() * cells.length)];
-      c.classList.remove('f'); void c.offsetWidth; c.classList.add('f');
-      setTimeout(() => { c.textContent = Math.random() < .5 ? '?' : String(Math.floor(Math.random() * 10)); }, 170);
-      if (Math.random() < .25) {
-        const em = c.closest('.tb-row').querySelector('em'), u = Math.random() < .5;
-        em.className = u ? 'up' : 'dn'; em.textContent = u ? '▲' : '▼';
+      const n = Math.random() < .35 ? 2 : 1;
+      for (let q = 0; q < n; q++) {
+        const o = st[Math.floor(Math.random() * st.length)];
+        const big = Math.random() < .12;
+        let pc = big ? (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 25) : (Math.random() * 18 - 8);
+        if (o.p < 4000) pc = Math.abs(pc); if (o.p > 60000) pc = -Math.abs(pc);
+        setPrice(o, Math.max(1000, Math.min(99900, Math.round(o.p * (1 + pc / 100) / 100) * 100)), big);
       }
-    }, 240);
+    }, 750);
+    // 가끔 종목이 바뀌어요
+    setInterval(() => {
+      if (!root.offsetParent) return;
+      const used = st.map(o => o.s), free = MX.STOCKS.map((_, i) => i).filter(i => !used.includes(i));
+      if (!free.length) return;
+      const o = st[Math.floor(Math.random() * st.length)], ni = free[Math.floor(Math.random() * free.length)], s = MX.STOCKS[ni];
+      o.r.classList.add('swap');
+      setTimeout(() => {
+        o.s = ni; const p = startPrice(); o.h = [p, p]; o.p = p;
+        const seal = o.r.querySelector('.seal'); seal.textContent = s.mono; seal.style.setProperty('--c', s.color);
+        o.r.querySelector('b').textContent = s.name;
+        const d = pad5(p); o.r.querySelectorAll('.flaps i').forEach((c, k) => c.textContent = d[k].trim());
+        spark(o); o.r.classList.remove('swap');
+      }, 350);
+    }, 6000);
   }
   return { board, steps, teaser, animate };
 })();
@@ -847,6 +914,7 @@ const HERO = (() => {
 // 수업 링크: 규칙 슬라이드 · 학생용 · 교사용 주소
 const LINKS = {
   short: 'url.kr/qt4yjv',
+  mini: 'https://jyc0333-cloud.github.io/mystery-exchange/mini.html',
   shortUrl: 'https://url.kr/qt4yjv',
   slides: 'https://docs.google.com/presentation/d/1XjwbtTO5diPdhe7iRn0H2SId48f_-Ho6q6t_vnPBnLc/present',
   student: () => !NET ? location.href : NET.gh ? NET.base : NET.api,
@@ -914,38 +982,73 @@ const SND = (() => {
   };
   function sfx(name) { if (!st.sfx || !init() || !FX[name]) return; try { FX[name](ac.currentTime + 0.01); } catch (e) {} }
 
-  /* 배경음악: 귀엽고 긴박한 8비트 (라 단조 · Am-F-Dm-E) — level 0 보통 · 1 30초 남음 · 2 10초 남음 */
-  const CH = [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]];
-  const BASS = [45, 41, 38, 40];
-  const MEL = [[76, 0, 74, 72, 74, 0, 72, 69, 72, 0, 0, 69, 71, 0, 72, 0], [72, 0, 69, 72, 77, 0, 76, 72, 74, 0, 72, 0, 69, 0, 0, 0],
-               [74, 0, 72, 71, 72, 0, 71, 69, 65, 0, 0, 69, 72, 0, 74, 0], [71, 0, 68, 71, 76, 0, 74, 71, 68, 0, 71, 0, 76, 0, 80, 0]];
+  /* 배경음악: 파일 없이 직접 연주하는 8비트 곡들 — level 0 보통 · 2 마지막 10초(빨라져요) */
+  const SONGS = [
+    { name: '비밀 객장', desc: '귀엽지만 긴박한 기본 곡', bpm: 138, mw: 'square', aw: 'square',
+      ch: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]], bass: [45, 41, 38, 40],
+      mel: [[76, 0, 74, 72, 74, 0, 72, 69, 72, 0, 0, 69, 71, 0, 72, 0], [72, 0, 69, 72, 77, 0, 76, 72, 74, 0, 72, 0, 69, 0, 0, 0],
+            [74, 0, 72, 71, 72, 0, 71, 69, 65, 0, 0, 69, 72, 0, 74, 0], [71, 0, 68, 71, 76, 0, 74, 71, 68, 0, 71, 0, 76, 0, 80, 0]],
+      kick: [0, 4, 8, 12], snare: [], hat: 'off' },
+    { name: '꼬마 탐정', desc: '살금살금 통통 튀는 탐정 곡', bpm: 120, mw: 'triangle', aw: 'sine',
+      ch: [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], bass: [48, 45, 41, 43],
+      mel: [[72, 0, 0, 76, 0, 79, 0, 0, 76, 0, 74, 0, 72, 0, 0, 0], [69, 0, 72, 0, 76, 0, 0, 74, 72, 0, 69, 0, 0, 0, 0, 0],
+            [77, 0, 76, 0, 74, 0, 72, 0, 69, 0, 72, 0, 77, 0, 0, 0], [79, 0, 77, 76, 74, 0, 71, 0, 74, 0, 77, 0, 79, 0, 0, 0]],
+      kick: [0, 6, 8], snare: [4, 12], hat: 'off' },
+    { name: '두근두근 시장', desc: '밝고 신나는 빠른 곡', bpm: 150, mw: 'square', aw: 'square',
+      ch: [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64]], bass: [50, 47, 43, 45],
+      mel: [[74, 76, 78, 0, 81, 0, 78, 0, 76, 0, 74, 0, 76, 78, 0, 0], [74, 0, 71, 74, 78, 0, 76, 74, 71, 0, 0, 0, 66, 0, 71, 0],
+            [79, 0, 78, 76, 74, 0, 76, 78, 79, 0, 83, 0, 81, 0, 79, 0], [78, 0, 76, 0, 73, 0, 76, 0, 81, 0, 0, 0, 69, 0, 73, 76]],
+      kick: [0, 4, 8, 12], snare: [4, 12], hat: 'all' },
+    { name: '한밤의 금고', desc: '조용하고 수상한 스파이 곡', bpm: 126, mw: 'square', aw: 'triangle',
+      ch: [[52, 55, 59], [48, 52, 55], [45, 48, 52], [47, 51, 54]], bass: [40, 36, 45, 47],
+      mel: [[0, 0, 71, 0, 0, 0, 74, 0, 72, 0, 71, 0, 0, 0, 67, 0], [0, 0, 72, 0, 0, 0, 76, 0, 74, 0, 72, 0, 0, 0, 0, 0],
+            [69, 0, 0, 72, 0, 0, 76, 0, 75, 0, 76, 0, 0, 0, 72, 0], [71, 0, 0, 0, 75, 0, 0, 0, 78, 0, 0, 0, 83, 0, 0, 0]],
+      kick: [0, 10], snare: [8], hat: 'off', walk: true },
+    { name: '햄찌 행진', desc: '아장아장 귀여운 행진곡', bpm: 132, mw: 'square', aw: 'triangle',
+      ch: [[55, 59, 62], [52, 55, 60], [54, 57, 62], [55, 59, 62]], bass: [43, 48, 50, 43],
+      mel: [[79, 0, 79, 0, 74, 0, 74, 0, 71, 0, 74, 0, 79, 0, 0, 0], [76, 0, 76, 0, 72, 0, 72, 0, 76, 0, 79, 0, 84, 0, 0, 0],
+            [81, 0, 79, 0, 78, 0, 76, 0, 74, 0, 76, 0, 78, 0, 81, 0], [79, 0, 74, 0, 71, 0, 74, 0, 67, 0, 0, 0, 0, 0, 0, 0]],
+      kick: [0, 8], snare: [4, 12], hat: 'off' },
+  ];
   const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
-  let level = -1, timer = null, step = 0, nextT = 0;
+  let song = Math.min(SONGS.length - 1, Math.max(0, +(ls('mx-song') || 0) || 0));
+  let level = -1, timer = null, step = 0, nextT = 0, cur = SONGS[song], prevT = null;
   function sched(t, s) {
-    const bar = Math.floor(s / 16) % 4, k = s % 16, ch = CH[bar];
-    if (k % 2 === 0) note(mBus, BASS[bar] + (k % 4 === 2 ? 12 : 0), t, 0.16, 'triangle', 0.32);
-    const am = ch[ARP[k % 8]] + 12 + (level >= 2 ? 12 : 0);
-    note(mBus, am, t, 0.07, 'square', level >= 1 ? 0.05 : 0.035);
-    const m = MEL[bar][k]; if (m) note(mBus, m + (level >= 2 ? 12 : 0), t, 0.14, 'square', 0.06);
-    if (k % 4 === 0) kick(t, 0.5);
-    if (k % 2 === 1 || level >= 1) hiss(mBus, t, 0.04, level >= 1 ? 0.06 : 0.04, 7000);
-    if (level >= 1 && (k === 4 || k === 12)) hiss(mBus, t, 0.12, 0.16, 1500);
+    const S2 = cur, bar = Math.floor(s / 16) % 4, k = s % 16, ch = S2.ch[bar], hi = level >= 2 ? 12 : 0;
+    if (k % 2 === 0) note(mBus, S2.bass[bar] + (S2.walk ? [0, 7, 12, 7][(k / 2) % 4] : (k % 4 === 2 ? 12 : 0)), t, 0.16, 'triangle', 0.32);
+    note(mBus, ch[ARP[k % 8]] + 12 + hi, t, 0.07, S2.aw, S2.aw === 'square' ? 0.035 : 0.06);
+    const m = S2.mel[bar][k]; if (m) note(mBus, m + hi, t, 0.14, S2.mw, S2.mw === 'square' ? 0.06 : 0.11);
+    if (S2.kick.includes(k)) kick(t, 0.5);
+    if (S2.snare.includes(k)) hiss(mBus, t, 0.1, 0.14, 1500);
+    if (S2.hat === 'all' || k % 2 === 1 || level >= 2) hiss(mBus, t, 0.04, 0.04, 7000);
     if (level >= 2 && k % 2 === 0) note(mBus, 93, t, 0.03, 'square', 0.03);
   }
   function loop() {
-    const bpm = [138, 158, 176][Math.max(0, level)];
-    const dt = 60 / bpm / 4;
+    const dt = 60 / (cur.bpm * (level >= 2 ? 1.25 : 1)) / 4;
     while (nextT < ac.currentTime + 0.15) { sched(nextT, step); step++; nextT += dt; }
   }
   function music(lv) {
     if (lv == null || lv < 0 || !st.music) { if (timer) { clearInterval(timer); timer = null; } level = -1; return; }
     if (!init()) return;
-    if (level < 0) { step = 0; nextT = ac.currentTime + 0.05; }
-    level = lv;
+    if (prevT) { clearTimeout(prevT); prevT = null; }
+    if (level < 0) { step = 0; nextT = ac.currentTime + 0.05; cur = SONGS[song]; }
+    level = lv >= 2 ? 2 : 0;
     if (!timer) timer = setInterval(loop, 25);
   }
+  // 미리듣기: 8초 동안 들려주고 멈춰요
+  function preview(i) {
+    if (!init()) return;
+    const was = level;
+    if (timer && was >= 0 && !prevT) return setSong(i);
+    if (prevT) clearTimeout(prevT);
+    cur = SONGS[i]; step = 0; nextT = ac.currentTime + 0.05; level = 0;
+    if (!timer) timer = setInterval(loop, 25);
+    prevT = setTimeout(() => { prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; }, 8000);
+  }
+  function stopPreview() { if (prevT) { clearTimeout(prevT); prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; } }
+  function setSong(i) { song = i; lsSet('mx-song', String(i)); if (!prevT) { cur = SONGS[i]; } }
   return {
-    sfx, music,
+    sfx, music, preview, stopPreview, setSong, songs: SONGS.map(x => ({ name: x.name, desc: x.desc })), get song() { return song; },
     get on() { return st.sfx; }, get musicOn() { return st.music; }, get playing() { return level >= 0; },
     setSfx(v) { st.sfx = !!v; lsSet('mx-sfx', v ? '1' : '0'); },
     setMusic(v) { st.music = !!v; lsSet('mx-music', v ? '1' : '0'); if (!v) music(-1); }
@@ -969,10 +1072,25 @@ if (G && S.end) G.R = S.end;
 if (!G) S = { view: 'setup', sound: S.sound !== false };
 let PIN = ls.get('mx-t-pin') || '', srv = { url: '', sheetUrl: '' }, LD = { players: [], feed: [] }, pollT = null, pBusy = false;
 const TSEC = [0, 60, 90, 120, 180];
+const GROUPS = [4, 5, 6, 7, 8, 10];
 const MSEC = [0, 240, 300];
 const SLIDES = LINKS.slides;
 $('#slideBtn').href = SLIDES;
 $('#pinBtn').onclick = () => pinModal();
+$('#songBtn').onclick = () => songModal();
+function songModal() {
+  const row = (s, i) => `<div class="songrow${SND.song === i ? ' on' : ''}"><button type="button" class="btn ghost-d" data-play="${i}">▶ 미리듣기</button><div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div><button type="button" class="btn ${SND.song === i ? 'dark' : 'ghost-d'}" data-pick="${i}">${SND.song === i ? '✅ 사용 중' : '이 곡 쓰기'}</button></div>`;
+  const draw = () => { $('#songList').innerHTML = SND.songs.map(row).join(''); };
+  modal(`<h2>배경음악 고르기</h2><p>라운드 타이머가 돌 때 교사용 화면에서만 나와요. 마지막 10초에는 빨라져요. 미리듣기는 8초예요.</p><div id="songList"></div>
+    <label class="songon"><input type="checkbox" id="songOn" ${SND.musicOn ? 'checked' : ''}> 배경음악 켜기</label><button class="btn dark wide" data-close>닫기</button>`);
+  draw();
+  $('#songList').onclick = e => {
+    const p = e.target.closest('[data-play]'), k = e.target.closest('[data-pick]');
+    if (p) SND.preview(+p.dataset.play);
+    if (k) { SND.setSong(+k.dataset.pick); SND.sfx('pop'); draw(); }
+  };
+  $('#songOn').onchange = e => { SND.setMusic(e.target.checked); musicBtn(); };
+}
 const save = () => ls.set('mx-t', S);
 const cls = d => d > 0 ? 'up' : d < 0 ? 'dn' : 'fl';
 const arrow = d => d > 0 ? '▲' : d < 0 ? '▼' : '—';
@@ -995,7 +1113,7 @@ $('#orBox').hidden = LIVE;
 const statusOf = () => S.view === 'lobby' ? 'lobby' : S.view === 'reveal' ? 'reveal' : S.round > G.R ? 'final' : 'play';
 function push(extra, status) {
   if (!LIVE || !G) return;
-  const st = { code: G.code, round: S.round, end: S.end || 0, hints: S.hints, rev: S.rev, status: status || statusOf(), timerEnd: S.timerEnd || 0, brk: S.brk ? 1 : 0 };
+  const st = { code: G.code, round: S.round, end: S.end || 0, hints: S.hints, rev: S.rev, status: status || statusOf(), timerEnd: S.timerEnd || 0, brk: S.brk ? 1 : 0, mg: S.mg || 8 };
   if (rtHost) {
     // Firebase 서버 시계 기준 마감 시각을 함께 보내서 모든 조의 타이머가 같은 시각에 끝나요
     RT.set(`mx/${G.code}/live`, Object.assign({}, st, { tEnd: S.timerEnd ? S.timerEnd - Date.now() + RT.now() : 0, t: RT.now() }));
@@ -1132,7 +1250,7 @@ async function pinModal() {
 
 /* ---------- 모달 ---------- */
 function modal(html, wide) { const b = $('#mbox'); b.className = 'cert mbox' + (wide ? ' wide' : ''); b.innerHTML = `<button class="mx" data-close>닫기</button>` + html; $('#modal').hidden = false; }
-const closeModal = () => { $('#modal').hidden = true; $('#mbox').innerHTML = ''; };
+const closeModal = () => { $('#modal').hidden = true; $('#mbox').innerHTML = ''; SND.stopPreview(); };
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
@@ -1142,8 +1260,9 @@ const OPTS = {
   c: { list: MX.COUNTS.map(v => v + ''), def: 0 },
   d: { list: MX.DIFFS, def: 3, order: MX.DIFF_ORDER },
   b: { list: MX.BONUSES.map(v => v ? (v / 10000) + '만' : '없음'), def: 2 },
-  t: { list: TSEC.map(v => v ? (v >= 60 ? Math.floor(v / 60) + '분' : '') + (v % 60 ? ' ' + v % 60 + '초' : '') : '자동 없음'), def: 2 },
+  t: { list: TSEC.map(v => v ? (v / 60) + '분' : '없음'), def: 2 },
   m: { list: MSEC.map(v => v ? v / 60 + '분' : '없음'), def: 2 },
+  g: { list: GROUPS.map(v => v + '조'), def: Math.max(0, GROUPS.indexOf(+ls.get('mx-t-groups') || 8)) },
 };
 document.querySelectorAll('.segs').forEach(el => {
   const n = el.dataset.n;
@@ -1167,6 +1286,7 @@ $('#setupForm').addEventListener('submit', e => {
   const v = n => +document.querySelector(`input[name=${n}]:checked`).value;
   ls.set('mx-t-roundsec', String(TSEC[v('t')]));
   ls.set('mx-t-meet', String(MSEC[v('m')]));
+  ls.set('mx-t-groups', String(GROUPS[v('g')]));
   begin(MX.makeCode({ seed: Math.floor(Math.random() * 65536), r: v('r'), c: v('c'), d: v('d'), b: v('b') }));
 });
 $('#resumeBtn').onclick = () => {
@@ -1176,7 +1296,7 @@ $('#resumeBtn').onclick = () => {
 };
 function begin(code) {
   G = MX.build(code);
-  S = { code: G.code, round: 0, view: 'lobby', hints: [], board: [], rev: [], sound: S.sound !== false, timerEnd: 0, roundSec: roundSec(), meetSec: meetSec(), brk: false, rpin: String(Math.floor(Math.random() * 10000)).padStart(4, '0') };
+  S = { code: G.code, round: 0, view: 'lobby', hints: [], board: [], rev: [], sound: S.sound !== false, timerEnd: 0, roundSec: roundSec(), meetSec: meetSec(), brk: false, mg: +ls.get('mx-t-groups') || 8, rpin: String(Math.floor(Math.random() * 10000)).padStart(4, '0') };
   LD = { players: [], feed: [] }; rtFor = ''; rtP = {}; rtFeed = {};
   save();
   go('lobby', { rpin: S.rpin, meta: { rounds: G.R, n: G.N, diff: MX.DIFFS[G.D], bonus: G.BONUS, rules: G.stocks.map(s => `${s.name}: ${MX.MECH[s.mech].cat}`).join(' / ') } });
@@ -1251,7 +1371,7 @@ $('#ctrl').addEventListener('click', e => {
 /* ---------- 2. 입장 안내 ---------- */
 function renderLobby() {
   $('#lCode').textContent = G.code;
-  $('#lMeta').textContent = `${G.R}라운드 · ${G.N}개 종목 · 난이도 ${MX.DIFFS[G.D]} · 시작 자금 ${fmt(MX.START_CASH)}원${G.BONUS ? ` · 규칙 맞히면 종목당 ${fmt(G.BONUS)}원` : ''}`;
+  $('#lMeta').textContent = `${LIVE ? `1~${S.mg || 8}조 · ` : ''}${G.R}라운드 · ${G.N}개 종목 · 난이도 ${MX.DIFFS[G.D]} · 시작 자금 ${fmt(MX.START_CASH)}원${G.BONUS ? ` · 규칙 맞히면 종목당 ${fmt(G.BONUS)}원` : ''}`;
   $('#lSteps').innerHTML = HERO.steps(false, !!G.BONUS);
   $('#lTeaser').innerHTML = HERO.teaser();
   $('#lLast').innerHTML = LIVE ? '라운드는 선생님이 넘기면 여러분 화면도 <b>자동으로</b> 넘어가요. 마지막에 총자산이 가장 큰 사람이 우승!'
@@ -1379,9 +1499,9 @@ function drawChart() {
   const st = nice((mx - mn) / 4); mn = Math.max(0, Math.floor(mn / st) * st); mx = Math.ceil(mx / st) * st;
   const X = t => pad.l + t / G.R * (W - pad.l - pad.r), Y = v => pad.t + (1 - (v - mn) / (mx - mn)) * (H - pad.t - pad.b);
   let h = '';
-  for (let v = mn; v <= mx + 1; v += st) h += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#c7d6e0" stroke-width="1"/><text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#5a6b80" font-family="Share Tech Mono,IBM Plex Mono,monospace">${v / 1000}</text>`;
+  for (let v = mn; v <= mx + 1; v += st) h += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#c7d6e0" stroke-width="1"/><text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#5a6b80" font-family="Share Tech Mono,IBM Plex Sans KR,Malgun Gothic,sans-serif">${v / 1000}</text>`;
   const every = narrow ? Math.ceil(G.R / 5) : 1;
-  for (let t = 0; t <= G.R; t += every) h += `<text x="${X(t)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="${t <= k ? '#0b1a3a' : '#9fb1c2'}" font-family="Share Tech Mono,IBM Plex Mono,monospace">${t === 0 ? '시작' : t}</text>`;
+  for (let t = 0; t <= G.R; t += every) h += `<text x="${X(t)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="${t <= k ? '#0b1a3a' : '#9fb1c2'}" font-family="Share Tech Mono,IBM Plex Sans KR,Malgun Gothic,sans-serif">${t === 0 ? '시작' : t}</text>`;
   h += `<line x1="${X(k)}" x2="${X(k)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#0f8a4f" stroke-dasharray="3 4"/>`;
   const ends = [];
   G.stocks.forEach((s, i) => {
@@ -1420,7 +1540,7 @@ function tick() {
   el.className = 'stat timer' + (left === 0 ? ' over' : left <= 10 ? ' low' : left <= 30 ? ' hurry' : '');
   document.body.classList.toggle('hurry', running && left > 10 && left <= 30);
   document.body.classList.toggle('crunch', running && left > 0 && left <= 10);
-  SND.music(running && left > 0 ? (left <= 10 ? 2 : left <= 30 ? 1 : 0) : -1);
+  SND.music(running && left > 0 ? (left <= 10 ? 2 : 0) : -1);
   if (running && left !== lastSec && left > 0 && left <= 10) SND.sfx(left <= 3 ? 'tock' : 'tick');
   lastSec = left;
   if (left === 0 && !rang) { rang = true; bell(3); }
@@ -1508,6 +1628,7 @@ function hostMenu() {
     <div class="menu">
       <button class="btn" id="mLobby">학생 입장 안내 화면 띄우기</button>
       ${link(SLIDES, '📑 규칙 슬라이드 열기')}
+      ${link(LINKS.mini, '⏱ 1분 규칙 탐정 (미니게임) 열기')}
       ${LIVE ? link(srv.sheetUrl, '게임 기록 열기 (구글 시트)') : ''}
       ${LIVE && srv.url ? `<p style="margin:0;font-size:13px;word-break:break-all">학생 주소 · ${esc(srv.url)}<br>진행판 주소 · ${esc(NET.gh ? srv.url + 'teacher.html' : srv.url + '?p=teacher')}</p>` : ''}
       <label style="color:var(--mute);font-size:14px">입장 안내에 크게 띄울 단축 주소 (예: bit.ly/…)</label>
@@ -1517,7 +1638,7 @@ function hostMenu() {
       ${S.round >= 1 && S.round < G.R ? `<button class="btn" id="mEnd">${S.round}라운드에서 게임 끝내기 → 최종 정산</button>` : ''}
       <button class="btn" id="mPin">교사 PIN 바꾸기</button>
       <button class="btn" id="mSound">효과음 ${SND.on ? '끄기' : '켜기'}</button>
-      <button class="btn" id="mMusic">배경음악 ${SND.musicOn ? '끄기' : '켜기'}</button>
+      <button class="btn" id="mMusic">🎵 배경음악 고르기 · 켜고 끄기</button>
       <details><summary>규칙 미리보기 (학생에게 보이지 않게!)</summary>${G.stocks.map((s, i) => `<div class="pv"><b>${esc(s.name)} — ${esc(MX.MECH[s.mech].cat)}</b>${MX.codeHTML(G, i)}</div>`).join('')}</details>
       <button class="btn" id="mNew" style="color:var(--up)">게임 끝내고 새 게임 만들기</button>
     </div>`);
@@ -1527,7 +1648,7 @@ function hostMenu() {
   if ($('#mEnd')) $('#mEnd').onclick = () => { closeModal(); endEarly(); };
   $('#mPin').onclick = () => { closeModal(); pinModal(); };
   $('#mSound').onclick = () => { SND.setSfx(!SND.on); closeModal(); };
-  $('#mMusic').onclick = () => { SND.setMusic(!SND.musicOn); musicBtn(); closeModal(); };
+  $('#mMusic').onclick = () => { closeModal(); songModal(); };
   $('#mNew').onclick = () => {
     modal(`<h2>새 게임을 만들까요?</h2><p>지금 게임의 진행 상황이 닫혀요. ${LIVE ? '지금까지의 기록은 구글 시트에 그대로 남아 있어요.' : '학생들의 기록은 학생 기기에 남아 있어요.'}</p><div style="display:flex;gap:10px"><button class="btn ghost-d" data-close>취소</button><button class="btn dark" id="mYes">새 게임</button></div>`);
     $('#mYes').onclick = () => { closeModal(); push(null, 'closed'); clearInterval(pollT); S = { view: 'setup', sound: S.sound }; G = null; save(); go('setup'); };

@@ -176,6 +176,8 @@ function sJoin(code, name, acct, takeover, rpin) {
   if (rp && String(rpin || '') !== rp) throw new Error('방 PIN이 맞지 않아요. 선생님 화면의 4자리를 다시 확인해 주세요.');
   name = String(name).trim().slice(0, 12);
   if (!name) throw new Error('이름을 적어 주세요.');
+  const gm = name.match(/^\s*(\d+)\s*조/);
+  if (gm && g.mg && +gm[1] > +g.mg) throw new Error('이번 게임은 ' + g.mg + '조까지만 들어올 수 있어요.');
   return lock_(() => {
     const R = roster_(code), n = group_(name);
     const same = Object.keys(R).find(a => group_(R[a]) === n);
@@ -191,6 +193,8 @@ function sJoin(code, name, acct, takeover, rpin) {
 }
 function sPoll(code, acct) {
   const g = game_(), k = 'I_' + code + '_' + acct;
+  const R0 = roster_(code); // 캐시가 비었을 때(서버 정리)는 막지 않아요
+  if (Object.keys(R0).length && !R0[acct]) return { g, inbox: [] };
   let inbox = [];
   if (cache_().get(k)) inbox = lock_(() => { const v = cget_(k) || []; cache_().remove(k); return v; });
   return { g, inbox };
@@ -206,6 +210,15 @@ function sSend(code, from, to, item, amount) {
     if (!R[to]) throw new Error('그런 계좌번호는 없어요.');
     if (to === from) throw new Error('내 계좌로는 보낼 수 없어요.');
     if (!R[from]) throw new Error('이 게임에 입장한 조만 보낼 수 있어요.');
+    // 몰아주기 방지: 한 판에 현금 최대 1만 원 또는 주식 1주
+    item = +item; amount = +amount;
+    if (!(amount >= 1) || Math.floor(amount) !== amount) throw new Error('보낼 양을 다시 확인해 주세요.');
+    const gk = 'GV_' + code + '_' + from, gv = cget_(gk) || { c: 0, s: 0 };
+    if (gv.s >= 1) throw new Error('이번 판에는 이미 주식 1주를 줬어요.');
+    if (item === 0 && gv.c + amount > 100) throw new Error('현금은 한 판에 1만 원까지만 줄 수 있어요.');
+    if (item !== 0 && (gv.c > 0 || amount > 1)) throw new Error('주식은 한 판에 1주만, 현금을 주지 않았을 때만 줄 수 있어요.');
+    if (item === 0) gv.c += amount; else gv.s += amount;
+    cput_(gk, gv);
     const k = 'I_' + code + '_' + to, box = cget_(k) || [];
     const msg = { id: Utilities.getUuid().slice(0, 12), from, fromName: R[from] || '', item, amount, t: Date.now() };
     box.push(msg);
@@ -214,6 +227,8 @@ function sSend(code, from, to, item, amount) {
   });
 }
 function sReport(code, acct, sum, state, events) {
+  const R0 = roster_(code);
+  if (Object.keys(R0).length && !R0[acct]) throw new Error('이 게임에 입장한 조만 기록을 보낼 수 있어요.');
   cput_('S_' + code + '_' + acct, { sum, state });
   const lr = 'LR_' + code + '_' + acct, last = +(cache_().get(lr) || 0);
   const newRound = sum.round > last && sum.round >= 1;
