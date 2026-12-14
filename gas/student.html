@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미스터리 거래소 · 학생</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500;600&family=Share+Tech+Mono&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 비밀 객장의 긴장감, 그래도 중학생이 한 손으로 쓰는 게임
+   IDEA: 오래된 주권 증서와 거래 장부 — 종목은 도장 찍힌 증서, 기록은 장부
+   PICTURE: 손안의 증서 묶음(가격·화살표·작은 추세선)과 와인색 자산판
+   COLOUR and TYPE: 와인 #0b1a3a + 상아 증서 + 황동, 상승 빨강·하락 파랑 / Black Han Sans · IBM Plex Sans KR · Plex Mono
+   LAYOUT: 상단 자산판 → 코드 입력줄 → 탭 내용 → 하단 탭 4개 */
+:root{--wine:#0b1a3a;--wine2:#142a56;--ivory:#e6eef2;--paper:#f5f9fb;--gold:#0f8a4f;--gold2:#3ef08a;--ink:#0b1a3a;--mute:#5a6b80;--line:#c7d6e0;--up:#d1242f;--down:#1f5fd1;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--ivory);color:var(--ink);font:16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.disp{font-family:'Black Han Sans','IBM Plex Sans KR',sans-serif;font-weight:400}
+.num{font-family:'Share Tech Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--down)}.fl{color:var(--mute)}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--wine);color:var(--paper);font-weight:700;white-space:nowrap}
+.btn.gold{background:var(--gold2);color:var(--wine)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.buy{background:var(--up);color:#fff}.btn.sell{background:var(--down);color:#fff}
+.btn.wide{width:100%}.btn.sm{min-height:44px;font-size:15px}
+.btn:disabled{opacity:.35;cursor:default}
+label{display:block;font-size:14px;font-weight:500;color:var(--mute)}
+.lbl{display:block;font-weight:700;font-size:15px}
+.gpick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:6px}
+.gpick label{position:relative}
+.gpick input{position:absolute;opacity:0;pointer-events:none}
+.gpick span{display:grid;place-items:center;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.gpick input:checked+span{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.gpick input:focus-visible+span{outline:3px solid var(--gold2);outline-offset:2px}
+.rtok{color:var(--gold2);font-weight:700;margin-left:4px}
+.tchip{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;white-space:nowrap;background:var(--gold2);color:var(--wine)}
+.tchip.low{background:#ff8b8b;color:#0b1a3a;animation:blinkT 1s infinite}.tchip.over{background:var(--paper);color:var(--wine)}
+@keyframes blinkT{50%{opacity:.55}}
+.field{width:100%;min-height:48px;margin-top:6px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper)}
+textarea.field{resize:vertical;min-height:64px}
+.codein{text-transform:uppercase;letter-spacing:.18em;font-weight:600}
+.seal{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:17px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 1px 0 rgba(0,0,0,.2)}
+h3{font-size:17px;margin:26px 0 10px}
+
+/* 입장 */
+.join{min-height:100vh;min-height:100dvh;background:var(--wine);background-image:radial-gradient(circle at 50% -10%,#1f3d72 0,transparent 60%);color:var(--paper);padding:28px 16px 48px}
+.join-in{width:100%;max-width:1080px;margin:0 auto;display:grid;gap:18px;grid-template-areas:"title" "board" "steps" "form" "teaser"}
+.j-title{grid-area:title;text-align:center}
+.j-board{grid-area:board}.j-steps{grid-area:steps}.j-form{grid-area:form}.j-teaser{grid-area:teaser}
+.join h1{font-size:clamp(40px,11vw,60px);line-height:1.02;margin:10px 0 8px;letter-spacing:.02em}
+.join p.lead{margin:0 auto;max-width:24em;font-size:17px;color:rgba(222,236,244,.9)}
+.join p.lead b{color:var(--gold2)}
+.emblem{width:78px;height:78px;margin:0 auto;display:block}
+.j-h{font-size:15px;color:var(--gold2);margin:0 0 8px;font-weight:700}
+.cert{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px;text-align:left;box-shadow:0 0 0 1px var(--gold2) inset,0 0 0 7px var(--paper) inset,0 0 0 8px var(--line) inset,0 18px 40px rgba(0,0,0,.35)}
+.cert h2{margin:0 0 12px;font-size:22px;color:var(--wine)}
+.linfo{background:var(--ivory);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+.linfo b{color:var(--wine);letter-spacing:.08em}
+.err{color:var(--up);font-size:14px;min-height:1.5em;margin:8px 0}
+.resume{margin-top:12px;width:100%;background:var(--ivory);border:1.5px dashed var(--gold);color:var(--wine);border-radius:14px;min-height:52px;padding:8px 14px;text-align:left;font-size:15px}
+.join p.lead span{display:block}
+@media (min-width:860px){
+  .join{display:grid;place-items:center;padding:36px 28px}
+  .join-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title title" "board teaser" "steps form";gap:22px 32px;align-items:start}
+  .j-title{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"em h" "em p";justify-content:start;align-items:center;column-gap:18px;row-gap:4px;text-align:left;padding-bottom:20px;border-bottom:1px solid rgba(62,240,138,.3)}
+  .j-title .emblem{margin:0;grid-area:em;width:84px;height:84px}
+  .join h1{margin:0;white-space:nowrap;grid-area:h;align-self:end}
+  .join p.lead{grid-area:p;align-self:start;margin:0;max-width:none;font-size:clamp(16px,1.45vw,20px);white-space:nowrap}
+  .join p.lead span{display:inline}
+  .j-board,.j-teaser{align-self:stretch}.j-board .tboard,.j-teaser .teaser{height:100%}
+}
+.livebar{display:flex;align-items:center;gap:10px;background:var(--wine2);color:var(--paper);padding:12px 18px;font-size:14px}
+.livebar .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.2)}
+.livebar.off .dot{background:#ff6b6b;box-shadow:0 0 0 4px rgba(255,107,107,.2)}
+.livebar b{color:var(--gold2)}
+
+/* 상단 자산판 */
+.hd{background:var(--wine);color:var(--paper);padding:14px 18px 16px;position:relative}
+.hd-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.who{display:flex;flex-direction:column;line-height:1.25}
+.who b{font-size:17px}.who span{font-size:13px;opacity:.75}
+.hd-r{display:flex;gap:8px;align-items:center}
+.rchip{border:1.5px solid var(--gold2);color:var(--gold2);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.help{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--paper);font-weight:700}
+.hd-asset{margin-top:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hd-asset span:first-child{font-size:14px;opacity:.75}
+.hd-asset b{font-size:clamp(30px,9vw,40px);font-weight:600;letter-spacing:-.02em}
+.rate{font-size:15px;font-weight:600}
+.hd .up{color:#ff8b8b}.hd .dn{color:#8fb6ff}
+.hd-sub{display:flex;gap:18px;font-size:14px;opacity:.85;margin-top:2px}
+
+.codebar{background:var(--wine2);padding:10px 18px 14px;color:var(--paper)}
+.codebar label{color:var(--gold2);font-size:13px}
+.codebar .row{display:flex;gap:8px;margin-top:6px}
+.codebar input{flex:1;min-height:48px;border-radius:12px;border:0;padding:0 14px;background:var(--paper);font-size:20px}
+.codebar.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+main{padding:14px 14px 110px;max-width:640px;margin:0 auto}
+.notice{background:var(--paper);border:1.5px dashed var(--gold);border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px}
+.notice.slim{border-style:solid;border-color:var(--line);padding:10px 14px;color:var(--mute)}
+
+/* 시세 */
+.list{display:flex;flex-direction:column;gap:10px}
+.stk{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--paper);text-align:left;box-shadow:0 1px 0 var(--line)}
+.stk:active{transform:scale(.99)}
+.stk-n{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.stk-n b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stk-n small{font-size:12px;color:var(--mute)}
+.stk-p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}
+.stk-p b{font-size:18px}.stk-p small{font-size:13px;font-weight:600}
+.spk{width:64px;height:30px;flex:none}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--gold2);color:var(--wine);margin-left:4px;vertical-align:1px}
+
+/* 하단 탭 */
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute)}
+.tabs svg{width:22px;height:22px}
+.tabs button.on{color:var(--wine)}
+.tabs button.on svg{stroke:var(--wine)}
+
+/* 계좌 */
+.wsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wsum div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.wsum span{display:block;font-size:12px;color:var(--mute)}
+.wsum b{font-size:15px}
+table{border-collapse:collapse;width:100%}
+.hold{background:var(--paper);border-radius:14px;overflow:hidden;font-size:14px}
+.hold th,.hold td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.hold th:first-child,.hold td:first-child{text-align:left;white-space:normal}
+.hold th{font-size:12px;color:var(--mute);font-weight:500}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{display:flex;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line)}
+.log .r{flex:none;width:34px;color:var(--mute);font-size:12px;padding-top:2px}
+.empty{color:var(--mute);font-size:14px;padding:12px 0}
+
+/* 추리 노트 */
+.scroll{overflow-x:auto}
+.grid{font-size:13px;background:var(--paper);border-radius:12px;overflow:hidden}
+.grid th,.grid td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.grid thead th{position:sticky;top:0;background:var(--wine);color:var(--paper);font-weight:600}
+.grid tbody th{text-align:left;color:var(--mute);font-weight:500}
+.grid td i{font-style:normal;font-size:10px;margin-left:2px}
+.cap{font-size:12px;color:var(--mute);margin:6px 2px 0}
+.nc{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.nc header{display:flex;align-items:center;gap:10px}
+.nc header b{flex:1}
+.nc .big{width:100%;height:80px;display:block;margin:10px 0 4px}
+.nc label{margin-top:10px}
+.hintbox{margin-top:12px;background:#e9f1f4;border-radius:12px;padding:10px 12px;font-size:15px}
+.ok{background:#e6f1e4;color:#2d6a2f}
+
+/* 비밀 거래 */
+.acct{background:var(--wine);color:var(--paper);border-radius:18px;padding:18px;text-align:center}
+.acct span{font-size:13px;opacity:.8}
+.acct b{display:block;font-size:44px;letter-spacing:.2em;color:var(--gold2);margin:2px 0}
+.acct small{font-size:13px;opacity:.75}
+.form{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:440px){.form .two{grid-template-columns:minmax(0,1fr)}}
+.warn{font-size:13px;color:var(--mute);margin-top:12px;text-align:center}
+
+/* 시트·토스트 */
+.sheet,.scroll,table{color:var(--ink)}
+.sheet-wrap{position:fixed;inset:0;background:rgba(4,10,24,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+@media(min-width:900px){.sheet-wrap{align-items:center}.sheet{border-radius:22px;padding-bottom:22px;box-shadow:0 20px 50px rgba(0,0,0,.4)}}
+.sh-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sh-h div{flex:1;line-height:1.3}.sh-h small{display:block;color:var(--mute);font-size:14px}
+.sh-h b{font-size:18px}
+.x{border:0;background:var(--ivory);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--ivory);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;min-height:44px;border-radius:9px;font-weight:700;color:var(--mute)}
+.seg .on.buy{background:var(--up);color:#fff}.seg .on.sell{background:var(--down);color:#fff}
+.qty{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;margin-top:14px}
+.qty button{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;font-size:24px;min-height:56px}
+.qty input{text-align:center;font-size:26px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:56px}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.quick button{border:1px solid var(--line);background:var(--ivory);border-radius:10px;min-height:44px;font-size:13px;font-weight:600}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:16px 0;font-size:15px}
+.sum dt{color:var(--mute)}.sum dd{margin:0;text-align:right;font-weight:600}
+.bigcode{font-size:clamp(28px,8vw,38px);text-align:center;letter-spacing:.08em;background:var(--wine);color:var(--gold2);border-radius:16px;padding:18px 8px;margin:12px 0;word-break:break-all}
+.moves{width:100%;font-size:14px;margin:6px 0 12px}
+.moves td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:top}
+.moves td:first-child{text-align:left;white-space:normal;word-break:keep-all;font-weight:600}
+.moves td:first-child small{display:block;font-size:12px;font-weight:600}
+.moves .old{color:var(--mute);font-size:12px}
+.moves .mdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.steps{padding-left:20px;margin:0}.steps li{margin:8px 0}
+.toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:16px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{width:max-content;max-width:min(90vw,480px)}
+.sheet-wrap:not([hidden]) ~ .toast{bottom:auto;top:16px}
+
+/* 최종 정산 */
+.fin-wrap{padding:24px 14px 60px;max-width:640px;margin:0 auto}
+.fin-top{background:var(--wine);margin:-24px -14px 0;padding:28px 18px 70px;color:var(--paper);text-align:center}
+.fin-top h1{font-size:34px;margin:6px 0 0;line-height:1.1}
+.fin{margin-top:-56px}
+.fin .total{font-size:clamp(34px,10vw,46px);font-weight:600;text-align:center;margin:4px 0}
+.fin .rate{text-align:center;display:block}
+.fin dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:18px 0 0;font-size:15px;border-top:1px dashed var(--line);padding-top:14px}
+.fin dt{color:var(--mute)}.fin dd{margin:0;text-align:right;font-weight:600}
+.proof{margin-top:18px;text-align:center;background:var(--ivory);border-radius:14px;padding:12px}
+.proof span{font-size:13px;color:var(--mute)}
+.proof b{display:block;font-size:40px;letter-spacing:.25em;color:var(--wine)}
+.ans{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+.ans header{display:flex;align-items:center;gap:10px}
+.ans header b{flex:1}
+.mark{font-weight:700;border-radius:999px;padding:2px 10px;font-size:13px}
+.mark.y{background:#e6f1e4;color:#2d6a2f}.mark.n{background:#f7e1e1;color:#a3262c}
+.ans p{margin:8px 0 0;font-size:14px}
+.ans details{margin-top:10px}
+.ans summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:14px;min-height:32px}
+@media (max-width:380px){.spk{width:44px}.stk{gap:10px;padding:12px}}
+
+/* ===== 진행판과 같은 객장 테마 ===== */
+html{background:#0b1a3a}
+body{background:#0b1a3a radial-gradient(ellipse at 50% -10%,#163061 0,transparent 60%) fixed;color:var(--paper)}
+.hd{background:transparent;border-bottom:1px solid rgba(62,240,138,.25);padding-bottom:16px}
+.hd-top .who b{font-family:'Black Han Sans','IBM Plex Sans KR',sans-serif;font-weight:400;font-size:20px;letter-spacing:.02em}
+.hd-asset{background:var(--gold2);color:var(--wine);border-radius:16px;padding:10px 16px 12px;margin-top:14px;box-shadow:inset 0 0 0 2px rgba(11,26,58,.22),0 8px 20px rgba(0,0,0,.35)}
+.hd-asset span:first-child{opacity:1;font-weight:700;font-size:13px}
+.hd .hd-asset .up{color:#b3141f}.hd .hd-asset .dn{color:#1546b0}
+.hd-sub{margin-top:10px;opacity:1;color:rgba(222,236,244,.85)}
+.hd-sub b{color:var(--gold2)}
+.stape{overflow:hidden;white-space:nowrap;background:rgba(0,0,0,.28);border-bottom:1px solid rgba(62,240,138,.18)}
+.stape-in{display:inline-flex;animation:stape 40s linear infinite;padding:7px 0}
+.stape-in span{padding:0 16px;font-size:14px}
+.stape-in .t{color:var(--gold2);font-weight:600}
+.stape .up{color:#ff8b8b}.stape .dn{color:#8fb6ff}
+@keyframes stape{to{transform:translateX(-50%)}}
+.livebar{background:rgba(0,0,0,.18);border-bottom:1px solid rgba(62,240,138,.15)}
+.codebar{background:rgba(0,0,0,.22)}
+main h3{color:var(--gold2)}
+.notice{background:rgba(255,255,255,.05);border:1px solid rgba(62,240,138,.4);color:var(--paper)}
+.notice.slim{border-color:rgba(62,240,138,.2);color:rgba(222,236,244,.78)}
+.notice b{color:var(--gold2)}
+.sheet .notice{background:var(--ivory);border-color:var(--line);color:var(--ink)}.sheet .notice b{color:var(--wine)}
+.stk,.nc,.form,.wsum div,.ans{background:var(--paper);color:var(--ink);border:0;box-shadow:0 0 0 1px var(--gold2) inset,0 0 0 5px var(--paper) inset,0 0 0 6px var(--line) inset,0 8px 20px rgba(0,0,0,.3)}
+.stk{position:relative;overflow:hidden;min-height:86px;padding:14px 16px;border-radius:16px}
+.stk::after{content:'?';position:absolute;right:-4px;bottom:-30px;font:400 96px/1 'Black Han Sans',sans-serif;color:rgba(15,138,79,.09);pointer-events:none}
+.stk .seal{width:44px;height:44px;font-size:19px}
+.stk-p b{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.stk-n b{font-size:17px}
+.list{gap:12px}
+.hold,.grid{box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.log{background:var(--paper);color:var(--ink);border-radius:14px;padding:2px 14px}
+.empty,.cap,.warn{color:rgba(222,236,244,.7)}
+.acct{background:linear-gradient(#6ff5a8,#2fd47a);color:var(--wine);box-shadow:inset 0 0 0 2px rgba(11,26,58,.2),0 8px 20px rgba(0,0,0,.35)}
+.acct b{color:var(--wine)}
+.tabs{background:#06101f;border-top:1px solid rgba(62,240,138,.3)}
+.tabs button{color:rgba(222,236,244,.55)}
+.tabs button.on{color:var(--gold2)}
+.tabs button.on svg{stroke:var(--gold2)}
+.fin-top{background:transparent}
+.fin-wrap .btn.ghost{color:var(--paper);border-color:rgba(62,240,138,.45)}
+.fin-wrap h3{color:var(--gold2)}
+
+/* ===== 넓은 화면(태블릿·PC) 배치 ===== */
+@media (min-width:700px){
+  main{max-width:1240px;padding-left:24px;padding-right:24px}
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .stk{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"seal name" "price price" "spark spark";align-items:center;gap:10px 12px;min-height:0;padding:16px 18px}
+  .stk>.seal{grid-area:seal}.stk-n{grid-area:name}
+  .stk-p{grid-area:price;flex-direction:row;align-items:baseline;gap:10px}
+  .stk-p b{font-size:30px}
+  .stk .spk{grid-area:spark;width:100%;height:42px}
+  .stk::after{right:10px;bottom:-34px;font-size:120px}
+  #tNote{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-content:start}
+  #tNote>.notice,#tNote>.scroll,#tNote>.cap{grid-column:1/-1}
+  #tNote .nc{margin-top:0}
+  #tNote>.notice{margin-bottom:0}
+  #tWallet,#tDeal{max-width:820px;margin:0 auto}
+}
+@media (min-width:900px){
+  #vGame:not([hidden]){display:flex;flex-direction:column;min-height:100vh}
+  .hd{display:flex;align-items:center;gap:22px;padding:14px 28px}
+  .hd-top{flex:1;min-width:0}
+  .hd-asset{margin:0;padding:8px 20px 10px}
+  .hd-asset b{font-size:32px}
+  .hd-sub{flex-direction:column;gap:0;margin:0;line-height:1.5}
+  .stape{order:1}.livebar{order:2;padding-left:28px}.codebar{order:3;padding-left:28px;padding-right:28px}
+  .codebar .row{max-width:420px}
+  .tabs{order:4;position:sticky;top:0;bottom:auto;display:flex;justify-content:center;gap:8px;padding:10px 24px;background:rgba(5,12,28,.92);backdrop-filter:blur(6px);border-top:0;border-bottom:1px solid rgba(62,240,138,.25)}
+  .tabs button{flex-direction:row;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;font-size:15px;border:1px solid transparent}
+  .tabs button.on{background:var(--gold2);color:var(--wine);border-color:var(--gold2)}
+  .tabs button.on svg{stroke:var(--wine)}
+  .tabs svg{width:20px;height:20px}
+  main{order:5;width:100%;padding-top:20px;padding-bottom:40px}
+  .toast{bottom:28px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.code{display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.35}
+.blk{border-radius:8px;padding:8px 12px;color:#fff;font-weight:600;width:fit-content;max-width:100%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.blk.hat{background:#0c6e40;border-radius:18px 18px 8px 8px;padding-top:10px}
+.blk.calc{background:#2f7d7a}
+.blk.flow{background:#19a463;padding:0;min-width:min(100%,260px)}
+.blk-h{padding:8px 12px}
+.blk-f{height:12px}
+.slot{margin-left:16px;padding:6px;background:rgba(245,250,252,.92);border-radius:6px 0 0 6px;display:flex;flex-direction:column;gap:4px}
+.cond{background:rgba(255,255,255,.25);border-radius:999px;padding:1px 10px;display:inline-block;word-break:keep-all;text-wrap:balance}
+
+/* ---- 시작 화면 공용: 시세판 그림 · 게임 방법 · 숨은 규칙 예시 ---- */
+.tboard{background:#050c1a;border-radius:18px;padding:12px 14px 10px;color:#e6eef2;text-align:left;box-shadow:inset 0 0 0 2px #3ef08a,inset 0 0 0 6px #050c1a,inset 0 0 0 7px rgba(62,240,138,.35),0 18px 40px rgba(0,0,0,.4)}
+.tb-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#3ef08a;padding:4px 4px 10px;border-bottom:1px dashed rgba(62,240,138,.3)}
+.tb-h b{font-family:'Black Han Sans','IBM Plex Sans KR',sans-serif;font-weight:400;font-size:16px;letter-spacing:.04em}
+.tb-live{display:inline-flex;align-items:center;gap:6px}
+.tb-live::before{content:'';width:8px;height:8px;border-radius:50%;background:#ff6b6b;animation:hblink 1.2s steps(2) infinite}
+.tb-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.tb-row .seal{width:30px;height:30px;font-size:14px}
+.tb-row b{flex:1;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flaps{display:flex;gap:2px;align-items:center;font-family:'Share Tech Mono','IBM Plex Mono',ui-monospace,monospace;font-weight:600}
+.flaps i{font-style:normal;display:grid;place-items:center;width:19px;height:27px;border-radius:4px;background:linear-gradient(#091631 50%,#071228 50%);color:#3ef08a;font-size:16px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.5)}
+.flaps i.f{animation:hflip .34s ease-in-out}
+.flaps .c{width:6px;color:#3ef08a;opacity:.6}
+.tb-row em{font-style:normal;width:16px;text-align:center;font-size:13px}
+.tb-row em.up{color:#ff8b8b}.tb-row em.dn{color:#8fb6ff}
+.tb-tape{overflow:hidden;white-space:nowrap;margin-top:8px;font-size:12px;color:rgba(222,236,244,.65)}
+.tb-tape span{display:inline-block;padding-left:100%;animation:htape 30s linear infinite}
+@keyframes hblink{50%{opacity:.25}}
+@keyframes hflip{50%{transform:rotateX(90deg)}}
+@keyframes htape{to{transform:translateX(-100%)}}
+
+.hsteps{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left}
+.hsteps li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(62,240,138,.28);border-radius:14px;padding:12px 14px}
+.hsteps .ic{flex:none;width:40px;height:40px;border-radius:12px;background:#3ef08a;color:#0b1a3a;display:grid;place-items:center}
+.hsteps .ic svg{width:22px;height:22px}
+.hsteps b{display:block;font-size:16px;color:#3ef08a}
+.hsteps p{margin:2px 0 0;font-size:14px;line-height:1.5;color:rgba(222,236,244,.88)}
+.hsteps.light li{background:#fff;border-color:#c7d6e0}
+.hsteps.light b{color:#0b1a3a}.hsteps.light p{color:#46566b}
+.hsteps.light .ic{background:#0b1a3a;color:#3ef08a}
+
+.teaser{position:relative;background:#f5f9fb;color:#0b1a3a;border-radius:16px;padding:16px;text-align:left;box-shadow:0 0 0 1px #3ef08a inset,0 10px 26px rgba(0,0,0,.25)}
+.tz-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tz-h b{font-size:15px}
+.wax{flex:none;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0444c,#a3141c 70%);color:#fde8e8;display:grid;place-items:center;font-size:12px;font-weight:700;transform:rotate(-12deg);box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.2)}
+.teaser .q{display:inline-block;min-width:4.5em;text-align:center;background:rgba(0,0,0,.22);border-radius:999px;padding:0 10px;letter-spacing:.2em}
+.teaser p{margin:10px 0 0;font-size:13px;color:#5a6b80}
+
+</style>
+</head>
+<body>
+<section id="vJoin" class="join">
+  <div class="join-in">
+    <div class="j-title">
+      <svg class="emblem" viewBox="0 0 96 96" aria-hidden="true">
+        <circle cx="48" cy="48" r="44" fill="none" stroke="#3ef08a" stroke-width="2"/>
+        <circle cx="48" cy="48" r="37" fill="none" stroke="#3ef08a" stroke-width="1" stroke-dasharray="2 4"/>
+        <path d="M48 20 L72 34 V62 L48 76 L24 62 V34 Z" fill="#142a56" stroke="#3ef08a" stroke-width="2"/>
+        <path d="M40 42a8 8 0 1 1 11 7.4c-2 .9-3 2.4-3 4.6v2" fill="none" stroke="#e6eef2" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="48" cy="63" r="2.8" fill="#e6eef2"/>
+      </svg>
+      <h1 class="disp">미스터리 거래소</h1>
+      <p class="lead"><span>주가는 우연히 움직이지 않는다.</span> <span>모든 종목 뒤에는 <b>숨은 규칙</b>이 있다.</span> <span>규칙을 먼저 찾아낸 사람이 부자가 된다.</span></p>
+    </div>
+    <div class="j-board" id="hBoard"></div>
+    <div class="j-steps"><h2 class="j-h">게임 방법</h2><div id="hSteps"></div></div>
+    <div class="j-form">
+      <form id="joinForm" class="cert" autocomplete="off">
+        <h2>거래소 입장</h2>
+        <p class="linfo" id="liveInfo" hidden></p>
+        <span class="lbl">우리 조</span>
+        <div class="gpick" id="gPick" role="radiogroup" aria-label="조 선택"></div>
+        <label for="jName" style="margin-top:14px">조 이름 (대표 이름)</label>
+        <input id="jName" class="field" maxlength="8" placeholder="예: 김정보">
+        <div id="codeWrap"><label for="jCode" style="margin-top:14px">게임 코드 (선생님 화면의 6글자)</label>
+        <input id="jCode" class="field num codein" maxlength="7" autocapitalize="characters" spellcheck="false" placeholder="ABC234"></div>
+        <p class="err" id="jErr"></p>
+        <button class="btn gold wide" id="jBtn">입장하기</button>
+        <div id="resume"></div>
+      </form>
+    </div>
+    <div class="j-teaser" id="hTeaser"></div>
+  </div>
+</section>
+
+<section id="vGame" hidden>
+  <header class="hd">
+    <div class="hd-top">
+      <div class="who"><b id="hName"></b><span>계좌 <span class="num" id="hAcct"></span></span></div>
+      <div class="hd-r"><span class="tchip" id="hTimer" hidden></span><span class="rchip" id="hRound"></span><button class="help" id="helpBtn" aria-label="게임 방법">?</button></div>
+    </div>
+    <div class="hd-asset"><span>총자산</span><b class="num" id="hAsset"></b><span class="rate" id="hRate"></span></div>
+    <div class="hd-sub"><span>현금 <b class="num" id="hCash"></b></span><span>주식 <b class="num" id="hStock"></b></span></div>
+  </header>
+  <div class="stape" aria-hidden="true"><div class="stape-in" id="sTape"></div></div>
+  <div class="livebar" id="liveBar" hidden><span class="dot"></span><span id="lTxt"></span></div>
+  <form class="codebar" id="codeForm" autocomplete="off">
+    <label for="rc" id="rcLabel">선생님 화면의 개장 코드</label>
+    <div class="row"><input id="rc" class="num codein" maxlength="4" autocapitalize="characters" spellcheck="false" placeholder="3글자"><button class="btn gold">입력</button></div>
+  </form>
+  <main>
+    <div class="tab" id="tMarket"></div>
+    <div class="tab" id="tWallet" hidden></div>
+    <div class="tab" id="tNote" hidden></div>
+    <div class="tab" id="tDeal" hidden></div>
+  </main>
+  <nav class="tabs" id="tabs">
+    <button data-t="tMarket" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>시세</button>
+    <button data-t="tWallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14h2"/></svg>내 계좌</button>
+    <button data-t="tNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>추리 노트</button>
+    <button data-t="tDeal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>비밀 거래</button>
+  </nav>
+</section>
+
+<section id="vFinal" hidden></section>
+<div id="sheetWrap" class="sheet-wrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== 미스터리 거래소 공통 엔진 (교사용·학생용이 같은 코드를 씁니다) ===== */
+const MX = (() => {
+  const ALPH = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const ROUNDS = [8, 10, 12, 15];
+  const COUNTS = [4, 5, 6, 8];
+  const DIFFS = ['쉬움', '보통', '어려움', '입문'];
+  const DIFF_ORDER = [3, 0, 1, 2]; // 화면에 보이는 순서 (입문은 코드 호환을 위해 3번)
+  const BONUSES = [0, 10000, 20000, 30000];
+  const START_CASH = 100000, START_PRICE = 10000, HINT_COST = 10000;
+
+  const STOCKS = [
+    { name: '바이트전자', tk: 'BYTE', mono: '바', color: '#b4532a' },
+    { name: '픽셀게임즈', tk: 'PIXL', mono: '픽', color: '#7a3fb0' },
+    { name: '방화벽보안', tk: 'WALL', mono: '방', color: '#2f6f5e' },
+    { name: '구름클라우드', tk: 'CLOU', mono: '구', color: '#1f8a8a' },
+    { name: '라면코딩식품', tk: 'RAMN', mono: '라', color: '#c0841a' },
+    { name: '로봇물산', tk: 'ROBO', mono: '로', color: '#5b6b2e' },
+    { name: '와이파이통신', tk: 'WIFI', mono: '와', color: '#b03a6a' },
+    { name: '버그제로소프트', tk: 'BUGZ', mono: '버', color: '#5a4636' },
+  ];
+
+  function hash(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+  function rng(a) {
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function enc(n, len) { let b = BigInt(n), s = ''; for (let i = 0; i < len; i++) { s = ALPH[Number(b & 31n)] + s; b >>= 5n; } return s; }
+  function dec(s) { let b = 0n; for (const c of s) { const i = ALPH.indexOf(c); if (i < 0) return null; b = (b << 5n) | BigInt(i); } return b; }
+  const clean = s => String(s || '').toUpperCase().replace(/[\s\-]/g, '');
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const normName = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+
+  /* ---------- 게임 코드: 시드16 + 설정8 + 검사6 = 6글자 ---------- */
+  function makeCode(o) {
+    const p = (o.seed & 0xffff) | (o.r << 16) | (o.c << 18) | (o.d << 20) | (o.b << 22);
+    return enc(BigInt(p) * 64n + BigInt(hash('G' + p) % 64), 6);
+  }
+  function parseCode(s) {
+    s = clean(s); if (s.length !== 6) return null;
+    const v = dec(s); if (v === null) return null;
+    const chk = Number(v % 64n), p = Number(v / 64n);
+    if (hash('G' + p) % 64 !== chk) return null;
+    const o = { seed: p & 0xffff, r: (p >> 16) & 3, c: (p >> 18) & 3, d: (p >> 20) & 3, b: (p >> 22) & 3 };
+    return o;
+  }
+
+  /* ---------- 숨은 규칙(메커니즘) ---------- */
+  const pct = (p, x) => p * (1 + x / 100);
+  const mul = x => (1 + x / 100).toFixed(2);
+  const other = (rand, i, N) => { let j = Math.floor(rand() * (N - 1)); if (j >= i) j++; return j; };
+  const up = x => ({ set: `가격 ← 가격 × ${mul(x)}` });
+  const dn = x => ({ set: `가격 ← 가격 × ${mul(-x)}` });
+  const nm = (g, j) => g.stocks[j].name;
+
+  const MECH = {
+    steady: {
+      cat: '매 라운드 같은 금액만큼 오른다', hint: '이 종목은 변덕이 없어요. 언제나 같은 보폭으로 걸어요.',
+      make: pick => ({ a: pick([500, 600, 700, 800]) }),
+      step: c => c.p + c.s.p.a,
+      code: s => [{ set: `가격 ← 가격 + ${fmt(s.p.a)}` }],
+    },
+    parity: {
+      cat: '라운드가 홀수인지 짝수인지에 따라 달라진다', hint: '이 종목은 숫자 2와 사이가 각별해요.',
+      make: pick => ({ odd: pick([1, 0]), u: pick([15, 18, 20]), d: pick([10, 12]) }),
+      step: c => pct(c.p, c.t % 2 === c.s.p.odd ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: `라운드 % 2 == ${s.p.odd}`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    cycle: {
+      cat: '몇 라운드마다 한 번씩 크게 오른다', hint: '참고 기다리면 큰 날이 와요. 라운드 번호를 잘 세어 보세요.',
+      make: pick => ({ k: pick([3, 4]), u: pick([30, 35, 40]), d: pick([5, 6]) }),
+      step: c => pct(c.p, c.t % c.s.p.k === 0 ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: `라운드 % ${s.p.k} == 0`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    ceiling: {
+      cat: '가격이 기준보다 높으면 떨어지고, 낮으면 오른다', hint: '이 종목 머리 위에는 보이지 않는 천장이 있어요.',
+      make: pick => ({ th: pick([11000, 12000, 13000]), u: pick([8, 10]), d: pick([18, 20, 25]) }),
+      step: c => pct(c.p, c.p >= c.s.p.th ? -c.s.p.d : c.s.p.u),
+      code: s => [{ if: `가격 ≥ ${fmt(s.p.th)}`, then: [dn(s.p.d)], else: [up(s.p.u)] }],
+    },
+    follow: {
+      cat: '다른 종목 하나를 한 박자 늦게 따라간다', hint: '이 종목은 다른 종목 하나를 몰래 지켜봐요. 그 종목이 웃으면 다음 라운드에 따라 웃어요.',
+      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([12, 15]), d: pick([8, 10]) }),
+      step: c => pct(c.p, c.ch[c.s.p.j] > 0 ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: `지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    rival: {
+      cat: '다른 종목 하나와 반대로 움직인다', hint: '이 종목에게는 라이벌이 있어요. 라이벌이 웃으면 다음 라운드에 울어요.',
+      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([12, 15]), d: pick([8, 10]) }),
+      step: c => pct(c.p, c.ch[c.s.p.j] > 0 ? -c.s.p.d : c.s.p.u),
+      code: (s, g) => [{ if: `지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다`, then: [dn(s.p.d)], else: [up(s.p.u)] }],
+    },
+    mood: {
+      cat: '시장 분위기(오른 종목 수)를 따라간다', hint: '이 종목은 눈치가 빨라요. 다들 오르면 슬쩍 따라 올라요.',
+      make: pick => ({ u: pick([10, 12]), d: pick([8, 10]) }),
+      step: c => pct(c.p, c.ch.filter(x => x > 0).length >= Math.ceil(c.N / 2) ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: `지난 라운드에 오른 종목 수 ≥ ${Math.ceil(g.N / 2)}`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    tired: {
+      cat: '연속으로 오르면 그다음엔 떨어진다', hint: '이 종목은 금방 지쳐요. 너무 오래 달리면 꼭 쉬어 가요.',
+      make: pick => ({ n: pick([2, 3]), u: pick([7, 8]), d: pick([15, 20]) }),
+      step: c => {
+        let all = c.t - 1 >= c.s.p.n;
+        for (let q = 1; q <= c.s.p.n && all; q++) if (!(c.CH[c.t - q][c.i] > 0)) all = false;
+        return pct(c.p, all ? -c.s.p.d : c.s.p.u);
+      },
+      code: s => [{ if: `최근 ${s.p.n}라운드 연속으로 올랐다`, then: [dn(s.p.d)], else: [up(s.p.u)] }],
+    },
+    dice: {
+      cat: '정해진 규칙 없이 무작위로 움직인다', hint: '이 종목은 매 라운드 주사위를 던져서 가격을 정해요.',
+      make: () => ({}),
+      step: c => pct(c.p, (hash('D' + c.code + '|' + c.i + '|' + c.t) % 31) - 15),
+      code: () => [{ set: '가격 ← 가격 × (1 + 무작위 수(-0.15 ~ 0.15))' }],
+    },
+    underdog: {
+      cat: '모든 종목 중 가장 쌀 때 크게 반등한다', hint: '이 종목은 꼴찌가 되면 이를 악물어요.',
+      make: pick => ({ u: pick([25, 30]), d: pick([4, 5]) }),
+      step: c => pct(c.p, c.p <= Math.min(...c.P) ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: '가격이 모든 종목 중 가장 낮다', then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    and: {
+      cat: '두 조건이 모두 맞을 때만 오른다 (그리고)', hint: '이 종목은 까다로워요. 조건 하나로는 절대 만족하지 않아요.',
+      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([25, 30]), d: pick([5, 6]) }),
+      step: c => pct(c.p, (c.t % 2 === 0 && c.ch[c.s.p.j] > 0) ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: `(라운드 % 2 == 0) 그리고 (지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    or: {
+      cat: '두 조건 중 하나만 맞아도 오른다 (또는)', hint: '이 종목은 너그러워요. 두 조건 중 하나만 맞으면 돼요.',
+      make: pick => ({ th: pick([9000, 9500]), k: pick([3, 4]), u: pick([12, 15]), d: pick([10, 12]) }),
+      step: c => pct(c.p, (c.p < c.s.p.th || c.t % c.s.p.k === 0) ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: `(가격 < ${fmt(s.p.th)}) 또는 (라운드 % ${s.p.k} == 0)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+  };
+  const POOLS = [
+    ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival'],
+    ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival', 'mood', 'tired', 'dice'],
+    ['parity', 'cycle', 'ceiling', 'follow', 'rival', 'mood', 'tired', 'dice', 'underdog', 'and', 'or'],
+    ['steady', 'parity', 'cycle', 'ceiling'],
+  ];
+  const DIFF_NOTE = [
+    '입문 규칙에 다른 종목과 비교하는 규칙 2가지가 더해져요 · 두 번째 게임에 추천',
+    '시장 분위기·연속 상승·무작위 규칙이 섞여요',
+    '"그리고/또는" 복합 조건, 꼴찌 반등까지 등장해요',
+    '종목마다 자기 가격만 보면 풀리는 규칙 4가지 · 첫 게임·규칙 설명하는 날에 추천',
+  ];
+
+  const clampP = x => Math.max(100, Math.round(x / 100) * 100);
+
+  function build(code) {
+    const o = parseCode(code); if (!o) return null;
+    const R = ROUNDS[o.r], N = COUNTS[o.c], D = o.d, BONUS = BONUSES[o.b];
+    const rand = rng(hash('S' + o.seed));
+    const pick = a => a[Math.floor(rand() * a.length)];
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const stocks = shuffle(STOCKS).slice(0, N).map(s => ({ ...s }));
+    let order = shuffle(POOLS[D]);
+    while (order.length < N) order = order.concat(shuffle(POOLS[D]));
+    stocks.forEach((s, i) => { s.mech = order[i]; s.p = MECH[s.mech].make(pick, rand, i, N); });
+    const g = { code: clean(code), o, R, N, D, BONUS, stocks };
+    const P = [stocks.map(() => START_PRICE)], CH = [stocks.map(() => 0)];
+    for (let t = 1; t <= R; t++) {
+      const prev = P[t - 1], ch = CH[t - 1];
+      const next = stocks.map((s, i) => clampP(MECH[s.mech].step({ t, i, p: prev[i], P: prev, ch, CH, N, s, code: g.code })));
+      P.push(next); CH.push(next.map((v, i) => v - prev[i]));
+    }
+    g.P = P; g.CH = CH;
+    return g;
+  }
+
+  /* ---------- 라운드 개장 코드 (3글자) ---------- */
+  function roundCode(g, r) {
+    if (!g.codes) {
+      g.codes = [null]; const used = new Set();
+      for (let q = 1; q <= g.R + 1; q++) {
+        let k = 0, c;
+        do { c = enc(hash('R' + g.code + '|' + q + '|' + k++) % 32768, 3); } while (used.has(c));
+        used.add(c); g.codes.push(c);
+      }
+    }
+    return g.codes[r];
+  }
+  function findRound(g, s, from) {
+    s = clean(s); if (s.length !== 3) return 0;
+    for (let r = from; r <= g.R + 1; r++) if (roundCode(g, r) === s) return r;
+    return 0;
+  }
+
+  /* ---------- 비밀 거래 코드 (12글자, 받는 계좌에서만 열림) ---------- */
+  function makeTransfer(g, from, to, item, amount, nonce) {
+    const chk = hash(['T', g.code, item, amount, nonce, from, to].join('|')) % 8192;
+    let v = BigInt(item);
+    v = (v << 14n) | BigInt(amount); v = (v << 9n) | BigInt(nonce % 512);
+    v = (v << 20n) | dec(from); v = (v << 13n) | BigInt(chk);
+    return enc(v, 12);
+  }
+  function readTransfer(g, code, me) {
+    code = clean(code); if (code.length !== 12) return null;
+    let v = dec(code); if (v === null) return null;
+    const chk = Number(v & 8191n); v >>= 13n;
+    const from = enc(v & 0xFFFFFn, 4); v >>= 20n;
+    const nonce = Number(v & 511n); v >>= 9n;
+    const amount = Number(v & 16383n); v >>= 14n;
+    const item = Number(v & 15n);
+    if (hash(['T', g.code, item, amount, nonce, from, me].join('|')) % 8192 !== chk) return null;
+    if (item > g.N || amount <= 0) return null;
+    return { item, amount, nonce, from, key: code };
+  }
+
+  /* ---------- 정산 인증 코드 (4글자) ---------- */
+  const proof = (g, name, asset) => enc(hash(['F', g.code, normName(name), Math.round(asset)].join('|')) % 1048576, 4);
+  const newAcct = () => enc(Math.floor(Math.random() * 1048576), 4);
+
+  /* ---------- 규칙을 블록 코드로 그리기 ---------- */
+  function blocks(list) {
+    return list.map(b => b.set
+      ? `<div class="blk calc">${esc(b.set)}</div>`
+      : `<div class="blk flow"><div class="blk-h">만약 <span class="cond">${esc(b.if)}</span> 이라면</div><div class="slot">${blocks(b.then)}</div><div class="blk-h">아니면</div><div class="slot">${blocks(b.else)}</div><div class="blk-f"></div></div>`).join('');
+  }
+  const codeHTML = (g, i) => `<div class="code"><div class="blk hat">라운드가 끝날 때마다</div>${blocks(MECH[g.stocks[i].mech].code(g.stocks[i], g))}</div>`;
+  const cats = g => POOLS[g.D].map(k => ({ k, label: MECH[k].cat }));
+
+  return { STOCKS, ALPH, ROUNDS, COUNTS, DIFFS, DIFF_ORDER, BONUSES, DIFF_NOTE, START_CASH, START_PRICE, HINT_COST, MECH, POOLS,
+    hash, enc, dec, clean, fmt, esc, normName, makeCode, parseCode, build, roundCode, findRound,
+    makeTransfer, readTransfer, proof, newAcct, codeHTML, cats };
+})();
+if (typeof module !== 'undefined') module.exports = MX;
+
+/* ===== 공용: 실시간 연결 + 시작 화면 그림 ===== */
+const NET = (() => {
+  // 구글 서버로 보낼 값은 JSON으로 한 번 걸러서(undefined 등 제거) 보냅니다
+  const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  const gs = typeof google !== 'undefined' && google.script && google.script.run;
+  if (gs) {
+    const call = (fn, ...a) => new Promise((res, rej) => google.script.run
+      .withSuccessHandler(res)
+      .withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...a.map(clean)));
+    return { call, gh: false };
+  }
+  // 깃허브 페이지에서 열었을 때: 같은 구글 스크립트(기록 시트)에 직접 요청해요
+  const API = 'https://script.google.com/macros/s/AKfycbwx2ilEzMuGaM28leWHN33JAryVlkgPrPsvpjIdS4Lh_AVvafqSFNkyr9z8ghXAv-fw-g/exec';
+  if (API.indexOf('http') !== 0) return null;
+  const call = async (fn, ...a) => {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args: a.map(clean) }) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    return j.ok === undefined ? null : j.ok;
+  };
+  const base = location.origin + location.pathname.replace('teacher.html', '').replace('index.html', '');
+  return { call, gh: true, base };
+})();
+
+/* ---------- 실시간 연결 (Firebase) ----------
+   게임 상태·비밀 거래·조 현황을 Firebase로 즉시 주고받습니다.
+   Firebase에 연결하지 못하면 구글 스크립트 확인(예비 연결)만으로도 게임은 그대로 돌아가요. */
+const RT = (() => {
+  const CFG = {
+    apiKey: 'AIzaSyCsc7aysG5iSPLAm5jw54ALbZcx2VKdzTQ',
+    authDomain: 'mystery-exchange-6e87e.firebaseapp.com',
+    databaseURL: 'https://mystery-exchange-6e87e-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'mystery-exchange-6e87e',
+    appId: '1:294515031005:web:ab169c93ff334a70225434',
+  };
+  const SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
+  let db = null, ready = null, up = false, offset = 0;
+  const subs = [];
+  const watchers = [];
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  function start() {
+    if (ready) return ready;
+    ready = new Promise(res => {
+      const t = setTimeout(() => res(false), 12000);
+      (async () => {
+        try {
+          if (!window.firebase) { await load(SDK + 'firebase-app-compat.js'); await Promise.all([load(SDK + 'firebase-auth-compat.js'), load(SDK + 'firebase-database-compat.js')]); }
+          const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CFG);
+          const cred = app.auth().currentUser || (await app.auth().signInAnonymously()).user;
+          RT.uid = cred.uid;
+          db = app.database();
+          db.ref('.info/connected').on('value', s => { up = !!s.val(); watchers.forEach(f => f(up)); });
+          db.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+          clearTimeout(t); res(true);
+        } catch (e) { clearTimeout(t); res(false); }
+      })();
+    });
+    return ready;
+  }
+  const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  const ok = () => !!db;
+  return {
+    uid: '', start, ok,
+    live: () => !!db && up,
+    now: () => Date.now() + offset,
+    onStatus: f => watchers.push(f),
+    on(path, cb) { if (!db) return () => {}; const r = db.ref(path), h = s => cb(s.val()); r.on('value', h, () => {}); subs.push([r, h]); return () => r.off('value', h); },
+    onAdd(path, cb) { if (!db) return () => {}; const r = db.ref(path), h = s => cb(s.val(), s.key); r.on('child_added', h, () => {}); subs.push([r, h, 'child_added']); return () => r.off('child_added', h); },
+    set: (path, v) => db ? db.ref(path).set(clean(v)).then(() => true, () => false) : Promise.resolve(false),
+    update: (path, v) => db ? db.ref(path).update(clean(v)).then(() => true, () => false) : Promise.resolve(false),
+    push: (path, v) => db ? db.ref(path).push(clean(v)).then(() => true, () => false) : Promise.resolve(false),
+    remove: path => db ? db.ref(path).remove().then(() => true, () => false) : Promise.resolve(false),
+    offAll() { subs.splice(0).forEach(([r, h, ev]) => r.off(ev || 'value', h)); },
+  };
+})();
+
+const HERO = (() => {
+  const ic = {
+    trade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>',
+    find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8.5 9a2 2 0 1 1 2.5 1.9c-.6.2-1 .7-1 1.3v.3"/></svg>',
+    deal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  };
+  const board = () => {
+    const rows = MX.STOCKS.slice(0, 4).map((s, k) => `<div class="tb-row"><span class="seal" style="--c:${s.color}">${s.mono}</span><b>${s.name}</b>
+      <span class="flaps"><i>?</i><i>?</i><span class="c">,</span><i>?</i><i>?</i><i>?</i></span><em class="${k % 2 ? 'dn' : 'up'}">${k % 2 ? '▼' : '▲'}</em></div>`).join('');
+    const tape = MX.STOCKS.map(s => `${s.tk} ?,??? `).join('· ') + '· 가격은 우연히 움직이지 않는다 · 규칙을 찾는 사람이 이긴다 ·';
+    return `<div class="tboard" aria-hidden="true"><div class="tb-h"><b>오늘의 시세</b><span class="tb-live">거래 중</span></div>${rows}<div class="tb-tape"><span>${tape}</span></div></div>`;
+  };
+  const steps = (light, bonus) => `<ol class="hsteps${light ? ' light' : ''}">
+    <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 종목을 사고팔아 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
+    <li><span class="ic">${ic.find}</span><div><b>2. 숨은 규칙 추리</b><p>종목마다 가격을 움직이는 비밀 규칙이 있어요. 가격 기록에서 패턴을 찾아 맞히면 ${bonus ? '보너스!' : '승리에 가까워져요.'}</p></div></li>
+    <li><span class="ic">${ic.deal}</span><div><b>3. 비밀 거래</b><p>다른 조와 몰래 현금이나 주식을 주고받을 수 있어요. 믿을지 말지는 여러분의 선택.</p></div></li></ol>`;
+  const teaser = () => `<div class="teaser"><div class="tz-h"><span class="wax">기밀</span><b>예를 들면, 이런 규칙이 숨어 있어요</b></div>
+    <div class="code"><div class="blk hat">라운드가 끝날 때마다</div><div class="blk flow"><div class="blk-h">만약 <span class="cond q">???</span> 이라면</div><div class="slot"><div class="blk calc">가격 ← 가격 × <span class="q">?.??</span></div></div><div class="blk-h">아니면</div><div class="slot"><div class="blk calc">가격 ← 가격 × <span class="q">?.??</span></div></div><div class="blk-f"></div></div></div>
+    <p>조건과 숫자는 비밀이에요. 라운드마다 바뀌는 가격을 보고 알아내야 해요.</p></div>`;
+  function animate(root) {
+    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cells = [...root.querySelectorAll('.flaps i')];
+    if (!cells.length) return;
+    setInterval(() => {
+      if (!root.offsetParent) return;
+      const c = cells[Math.floor(Math.random() * cells.length)];
+      c.classList.remove('f'); void c.offsetWidth; c.classList.add('f');
+      setTimeout(() => { c.textContent = Math.random() < .5 ? '?' : String(Math.floor(Math.random() * 10)); }, 170);
+      if (Math.random() < .25) {
+        const em = c.closest('.tb-row').querySelector('em'), u = Math.random() < .5;
+        em.className = u ? 'up' : 'dn'; em.textContent = u ? '▲' : '▼';
+      }
+    }, 240);
+  }
+  return { board, steps, teaser, animate };
+})();
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const { fmt, esc } = MX;
+const LIVE = !!NET;
+let G = null, S = null;
+let helloT = null, liveGame = null, liveHints = [], pollT = null, busy = false, outbox = [], repT = null, newGameShown = null, online = true;
+const KEY = c => 'mx-s-' + c;
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const save = () => { if (S) { store.set(KEY(S.code), S); store.set('mx-s-last', S.code); report(); } };
+const arrow = d => d > 0 ? '▲' : d < 0 ? '▼' : '—';
+const cls = d => d > 0 ? 'up' : d < 0 ? 'dn' : 'fl';
+const sign = d => (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d));
+
+/* ---------- 계산 ---------- */
+const playing = () => S.round >= 1 && S.round <= G.R && !S.final;
+const known = () => S.round <= 0 ? 0 : Math.min(S.round - 1, G.R);
+const prices = () => G.P[S.round > G.R ? G.R : known()];
+const stockVal = () => { const p = prices(); return S.hold.reduce((a, h, i) => a + h.q * p[i], 0); };
+const asset = () => S.cash + stockVal() + (S.final ? S.final.bonus : 0);
+const hasHint = i => S.hints.includes(i) || liveHints.includes(i);
+
+/* ---------- 실시간 보고 ---------- */
+function ev(kind, o) { if (LIVE) outbox.push(Object.assign({ t: Date.now(), r: S.round, kind }, o)); }
+const summary = () => ({
+  name: S.name, round: S.round, label: S.round > G.R ? '정산' : S.round, cash: S.cash, stock: stockVal(), asset: asset(), guesses: S.guess, hintN: S.hints.length, tr: S.lastTrade || 0, ts: Date.now(),
+  final: S.final ? Object.assign({}, S.final, { guessText: G.stocks.map((s, i) => `${s.name}: ${S.guess[i] ? MX.MECH[S.guess[i]].cat : '안 고름'} ${S.guess[i] === s.mech ? '(O)' : '(X)'}`).join(' / ') }) : null,
+});
+function report() { if (!LIVE || !S) return; clearTimeout(repT); repT = setTimeout(flush, 400); }
+async function flush() {
+  if (!S) return;
+  const evs = outbox.splice(0);
+  if (RT.ok()) {
+    RT.set(`mx/${S.code}/p/${S.acct}`, Object.assign({}, summary(), { name: S.name, acct: S.acct, t: Date.now() }));
+    evs.forEach(e => { if (e.pub) RT.push(`mx/${S.code}/feed`, { t: e.t || Date.now(), text: e.pub, kind: e.kind }); });
+  }
+  try { await NET.call('sReport', S.code, S.acct, summary(), Object.assign({}, S, { log: S.log.slice(0, 40) }), evs); setOnline(true); }
+  catch (e) { outbox.unshift(...evs); setOnline(false); clearTimeout(repT); repT = setTimeout(flush, 5000); }
+}
+function setOnline(v) { if (online !== v) { online = v; renderLive(); } }
+
+/* ---------- 공용 UI ---------- */
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+function sheet(html) { $('#sheet').innerHTML = html; $('#sheetWrap').hidden = false; }
+function closeSheet() { $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; }
+$('#sheetWrap').addEventListener('click', e => { if (e.target.id === 'sheetWrap' || e.target.closest('[data-close]')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+function spark(vals, color, big) {
+  const w = big ? 320 : 64, h = big ? 80 : 30;
+  if (vals.length < 2) return `<svg class="${big ? 'big' : 'spk'}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="2" y1="${h / 2}" x2="${w - 2}" y2="${h / 2}" stroke="${color}" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>`;
+  const mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
+  const xy = (v, i) => [(3 + i * (w - 6) / (vals.length - 1)).toFixed(1), (h - 4 - (v - mn) / rg * (h - 8)).toFixed(1)];
+  const pts = vals.map((v, i) => xy(v, i).join(',')).join(' ');
+  const dots = big ? vals.map((v, i) => { const [x, y] = xy(v, i); return `<circle cx="${x}" cy="${y}" r="2.5" fill="${color}"/>`; }).join('') : '';
+  return `<svg class="${big ? 'big' : 'spk'}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
+}
+const seal = s => `<span class="seal" style="--c:${s.color}">${s.mono}</span>`;
+function addLog(text) { S.log.unshift({ r: S.round, text }); if (S.log.length > 200) S.log.length = 200; }
+async function copy(txt) { try { await navigator.clipboard.writeText(txt); toast('복사했어요'); } catch (e) { toast('코드를 길게 눌러 복사하세요'); } }
+
+/* ---------- 입장 화면 ---------- */
+$('#hBoard').innerHTML = HERO.board();
+$('#hSteps').innerHTML = HERO.steps(false, true);
+$('#hTeaser').innerHTML = HERO.teaser();
+HERO.animate($('#hBoard'));
+
+function fresh(g, name, acct) {
+  return { code: g.code, name, acct: acct || MX.newAcct(), round: 0, cash: MX.START_CASH, hold: g.stocks.map(() => ({ q: 0, cost: 0 })),
+    guess: g.stocks.map(() => ''), memo: g.stocks.map(() => ''), hints: [], nonce: 0, used: [], log: [], deals: [], final: null, lastTrade: 0 };
+}
+function refill(nm) {
+  const m = String(nm || '').match(/^(\d+)조\s*(.*)$/);
+  if (!m) { $('#jName').value = nm || ''; return; }
+  const r = document.querySelector(`input[name=grp][value="${m[1]}조"]`); if (r) r.checked = true;
+  $('#jName').value = m[2] || '';
+}
+function showResume() {
+  const last = store.get('mx-s-last'), s = last && store.get(KEY(last)), g = s && MX.build(s.code);
+  if (!g || (LIVE && (!liveGame || liveGame.code !== g.code))) { $('#resume').innerHTML = ''; return; }
+  const where = s.final ? '정산 완료' : s.round > g.R ? '게임 끝' : s.round ? `${s.round}라운드` : '대기 중';
+  $('#resume').innerHTML = `<button type="button" class="resume" id="resumeBtn">이어하기 · <b>${esc(s.name)}</b> · ${where}</button>`;
+  $('#resumeBtn').onclick = () => LIVE ? joinLive(s.name) : start(g, s);
+}
+async function hello() {
+  try { const r = await NET.call('sHello'); liveGame = r.game && r.game.status !== 'closed' ? r.game : null; } catch (e) { liveGame = null; }
+  const g = liveGame && MX.build(liveGame.code), info = $('#liveInfo');
+  info.hidden = false;
+  info.innerHTML = g ? `지금 열린 게임 <b class="num">${esc(g.code)}</b> · ${liveGame.end || g.R}라운드 · ${g.N}종목 · ${MX.DIFFS[g.D]}` : '선생님이 아직 게임을 열지 않았어요. 열리면 여기에 자동으로 나타나요.';
+  $('#jBtn').disabled = !g;
+  $('#jBtn').textContent = g ? '입장하기' : '게임이 열리기를 기다리는 중…';
+  showResume();
+  clearTimeout(helloT);
+  if (!$('#vJoin').hidden) helloT = setTimeout(hello, g ? 6000 : 3000);
+}
+const jErr = m => { $('#jErr').textContent = m; };
+$('#gPick').innerHTML = Array.from({ length: 8 }, (_, i) => `<label><input type="radio" name="grp" value="${i + 1}조"><span>${i + 1}조</span></label>`).join('');
+const pickedGroup = () => { const r = document.querySelector('input[name=grp]:checked'); return r ? r.value : ''; };
+const fullName = () => { const g = pickedGroup(), n = $('#jName').value.trim(); return g ? (n ? `${g} ${n}` : g) : ''; };
+$('#joinForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!pickedGroup()) return jErr('우리 조 번호를 먼저 골라 주세요.');
+  if (!$('#jName').value.trim()) return jErr('조 이름(대표 이름)을 적어 주세요. (예: 김정보)');
+  const name = fullName();
+  if (LIVE) return joinLive(name);
+  const g = MX.build($('#jCode').value);
+  if (!g) return jErr('게임 코드가 맞지 않아요. 선생님 화면의 6글자를 다시 확인해 주세요.');
+  const old = store.get(KEY(g.code));
+  if (old && MX.normName(old.name) !== MX.normName(name)) {
+    sheet(`<div class="sh-h"><div><b>이 기기에 다른 계좌가 있어요</b><small>이 게임에서 '${esc(old.name)}' 이름으로 거래한 기록이 있어요.</small></div></div>
+      <div class="two"><button class="btn ghost" id="useOld">${esc(old.name)}(으)로 이어하기</button><button class="btn" id="useNew">새로 시작</button></div>`);
+    $('#useOld').onclick = () => { closeSheet(); start(g, old); };
+    $('#useNew').onclick = () => { closeSheet(); start(g, fresh(g, name)); };
+    return;
+  }
+  start(g, old || fresh(g, name));
+});
+async function joinLive(name, takeover) {
+  if (!liveGame) return jErr('아직 열린 게임이 없어요.');
+  const g = MX.build(liveGame.code), old = store.get(KEY(g.code));
+  const mine = old && MX.normName(old.name) === MX.normName(name) ? old : null;
+  $('#jBtn').disabled = true; jErr('입장하는 중…');
+  try {
+    const r = await NET.call('sJoin', g.code, name, mine ? mine.acct : MX.newAcct(), !!takeover);
+    if (r.conflict) {
+      jErr('');
+      sheet(`<div class="sh-h"><div><b>${esc(pickedGroup() || name)} 계좌가 이미 있어요</b><small>${r.holder ? `'${esc(r.holder)}' 이름으로 먼저 입장했어요. ` : ''}다른 노트북에서 우리 조가 하던 계좌라면 이어서 할 수 있어요. 우리 조가 아니라면 조 번호를 다시 확인해 주세요.</small></div></div>
+        <div class="two"><button class="btn ghost" data-close>조 번호 다시 고르기</button><button class="btn" id="takeOver">우리 조 계좌로 이어하기</button></div>`);
+      $('#takeOver').onclick = () => { closeSheet(); joinLive(name, true); };
+      return;
+    }
+    let s = mine && mine.acct === r.acct ? mine : r.restore || fresh(g, name, r.acct);
+    s.acct = r.acct; jErr('');
+    if (r.restore && !mine) toast('다른 기기에서 하던 기록을 불러왔어요');
+    start(g, s);
+  } catch (err) {
+    const msg = err.message || '';
+    if (msg.includes('열려 있는 게임')) { jErr('선생님이 새 게임을 열었어요. 잠시 후 다시 눌러 주세요.'); hello(); }
+    else jErr(msg || '입장하지 못했어요. 다시 눌러 주세요.');
+  }
+  finally { $('#jBtn').disabled = !liveGame; }
+}
+function start(g, s) {
+  G = g; S = s;
+  if (LIVE && liveGame && liveGame.code === g.code && liveGame.end) G.R = liveGame.end;
+  ['deals', 'used', 'hints', 'log'].forEach(k => { if (!S[k]) S[k] = []; });
+  save();
+  $('#vJoin').hidden = true;
+  if (LIVE) { clearTimeout(helloT); startPoll(); rtJoin(); }
+  if (S.final) return showFinal();
+  $('#vFinal').hidden = true; $('#vGame').hidden = false;
+  renderAll(); window.scrollTo(0, 0);
+}
+
+/* ---------- 실시간(Firebase): 선생님 화면을 즉시 따라가기 ---------- */
+let liveTimer = { end: 0, rt: false }, rtCode = '', liveBrk = false;
+function rtJoin() {
+  if (!LIVE || !S) return;
+  const code = S.code, acct = S.acct;
+  if (rtCode === code + acct) return;
+  rtCode = code + acct;
+  RT.start().then(ok => {
+    if (!ok || !S || S.code !== code) return;
+    RT.offAll();
+    RT.on(`mx/${code}/live`, g => { if (g) { setOnline(true); onGame(g, true); } });
+    RT.onAdd(`mx/${code}/in/${acct}`, (m, k) => { if (m && S && S.acct === acct) { applyInbox(m); RT.remove(`mx/${code}/in/${acct}/${k}`); } });
+    RT.on('current', c => { if (c && S && c.code !== S.code) onGame({ code: c.code, status: c.status }); });
+    flush();
+  });
+}
+// 입장 화면: 선생님이 게임을 열면 바로 알아차려요
+function watchCurrent() { RT.start().then(ok => { if (ok && !S) RT.on('current', c => { if (c && !S && !$('#vJoin').hidden && (!liveGame || liveGame.code !== c.code)) hello(); }); }); }
+RT.onStatus(() => { if (S) renderLive(); });
+function tickTimer() {
+  const el = $('#hTimer'); if (!el) return;
+  const live = LIVE && S && !S.final && S.round >= 1 && S.round <= G.R && liveTimer.end;
+  if (!live) { el.hidden = true; return; }
+  const now = liveTimer.rt ? RT.now() : Date.now();
+  const left = Math.max(0, Math.ceil((liveTimer.end - now) / 1000));
+  el.hidden = false;
+  el.textContent = (liveBrk ? '회의 ' : '⏱ ') + (left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '곧 마감');
+  el.className = 'tchip' + (left === 0 ? ' over' : left <= 10 ? ' low' : '');
+}
+setInterval(tickTimer, 250);
+
+/* ---------- 실시간: 선생님 화면 따라가기 ---------- */
+let pollGen = 0;
+function startPoll() {
+  clearTimeout(pollT);
+  const gen = ++pollGen;
+  // 게임이 진행 중일 때는 1초 남짓마다 확인해서 선생님 화면을 거의 바로 따라가요. 정산 뒤에는 천천히.
+  const loop = async () => { await poll(); if (S && gen === pollGen) pollT = setTimeout(loop, S.final ? 6000 : RT.live() ? 5000 : 900 + Math.random() * 400); };
+  loop();
+}
+document.addEventListener('visibilitychange', () => { if (LIVE && S && !document.hidden) poll(); });
+async function poll() {
+  if (busy || !S || document.hidden) return; busy = true;
+  try { const r = await NET.call('sPoll', S.code, S.acct); setOnline(true); onGame(r.g); (r.inbox || []).forEach(applyInbox); }
+  catch (e) { setOnline(false); }
+  finally { busy = false; }
+}
+function onGame(g, fromRT) {
+  if (!g || !S) return;
+  if (g.code === S.code && g.timerEnd !== undefined) liveTimer = fromRT ? { end: g.tEnd || 0, rt: true } : (liveTimer.rt && RT.live() ? liveTimer : { end: g.timerEnd || 0, rt: false });
+  if (g.code !== S.code) {
+    if (g.status !== 'closed' && newGameShown !== g.code) {
+      newGameShown = g.code;
+      sheet(`<div class="sh-h"><div><b>선생님이 새 게임을 열었어요</b><small>지금 게임의 기록은 그대로 남아 있어요.</small></div></div><button class="btn gold wide" id="ng">새 게임에 입장하기</button>`);
+      $('#ng').onclick = () => { const nm = S.name; closeSheet(); leave(); refill(nm); };
+    }
+    return;
+  }
+  const brk = !!g.brk;
+  if (brk !== liveBrk) { liveBrk = brk; if (brk) toast('작전 회의 라운드! 이번 라운드는 시간이 길어요. 조끼리 규칙을 의논해 보세요'); setTimeout(renderLive, 0); }
+  const h = (g.hints || []).join(',');
+  if (h !== liveHints.join(',')) { const added = (g.hints || []).find(i => !liveHints.includes(i)); liveHints = g.hints || []; renderMarket(); renderNote(); if (added !== undefined) toast(`선생님이 ${G.stocks[added].name} 힌트를 공개했어요`); }
+  if (g.end && G.R !== g.end) { G.R = g.end; renderAll(); if (g.round <= g.end) toast(`선생님이 ${g.end}라운드에서 게임을 끝내기로 했어요`); }
+  if (S.final) return;
+  if (g.round > S.round) advance(g.round);
+  if (g.status === 'reveal') { closeSheet(); settle(); toast('선생님이 규칙을 공개해서 자동으로 정산했어요'); }
+}
+function renderLive() {
+  if (!S || !LIVE) return;
+  const bar = $('#liveBar'); bar.hidden = false; bar.classList.toggle('off', !online);
+  $('#lTxt').innerHTML = !online ? '연결이 잠시 끊겼어요 · 다시 연결하는 중…'
+    : S.final ? '정산 완료 · 선생님 화면의 규칙 공개를 지켜보세요'
+    : S.round === 0 ? '연결됨 · <b>1라운드</b>가 열리면 자동으로 시작돼요'
+    : S.round > G.R ? '<b>게임 끝!</b> 추리를 확인하고 정산하기를 눌러 주세요'
+    : liveBrk ? `<b>${S.round}라운드 · 작전 회의 라운드</b> · 시간이 길어요! 조끼리 규칙을 의논하고 사고팔기·비밀 거래도 할 수 있어요`
+    : `<b>${S.round}라운드</b> 거래 중 · 마감되면 자동으로 넘어가요`;
+  if (online) $('#lTxt').innerHTML += RT.live() ? ' <span class="rtok">⚡ 실시간</span>' : '';
+}
+
+/* ---------- 코드 모드: 라운드 코드 입력 ---------- */
+$('#codeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#rc').value, r = MX.findRound(G, v, S.round + 1);
+  if (!r) {
+    const past = MX.findRound(G, v, 1);
+    toast(past && past <= S.round ? '이미 지나간 라운드의 코드예요' : '코드가 맞지 않아요. 선생님 화면을 다시 확인하세요');
+    const f = $('#codeForm'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    return;
+  }
+  $('#rc').value = '';
+  advance(r);
+});
+
+function advance(r) {
+  const before = asset(), from = S.round;
+  S.round = r; addLog(r > G.R ? '모든 라운드가 끝났어요' : `${r}라운드 장이 열렸어요`); save(); renderAll();
+  if (from < 1) { if (r > G.R) confirmFinal(); else toast(`${r}라운드 개장! 종목을 눌러 거래를 시작하세요`); return; }
+  showMoves(from, r, before);
+}
+function showMoves(from, to, before) {
+  const a = G.P[from - 1], b = G.P[Math.min(to - 1, G.R)], end = to > G.R, diff = asset() - before;
+  const rows = G.stocks.map((s, i) => {
+    const d = b[i] - a[i];
+    const q = S.hold[i].q;
+    return `<tr><td><span class="mdot" style="--c:${s.color}"></span>${esc(s.name)}${q ? `<small class="num ${cls(d)}">${q}주 보유 · ${sign(d * q)}원</small>` : ''}</td><td class="num"><span class="old">${fmt(a[i])}</span> → <b>${fmt(b[i])}</b></td><td class="num ${cls(d)}">${arrow(d)} ${(Math.abs(d) / a[i] * 100).toFixed(1)}%</td></tr>`;
+  }).join('');
+  sheet(`<div class="sh-h"><div><b>${end ? '게임 끝! 최종 가격이 나왔어요' : `${to}라운드 개장 · 가격이 움직였어요`}</b><small>${to - from > 1 && !end ? `${to - from}개 라운드를 한 번에 건너뛰었어요` : `${Math.min(to - 1, G.R)}라운드가 끝나고 바뀐 가격이에요`}</small></div><button class="x" data-close>닫기</button></div>
+    <table class="moves"><tbody>${rows}</tbody></table>
+    <div class="sum" style="margin:0"><dt>내 자산 변화</dt><dd class="num ${cls(diff)}">${sign(diff)}원</dd></div>
+    ${end ? '<button class="btn gold wide" id="toFinal" style="margin-top:14px">정산하러 가기</button>' : '<button class="btn wide" data-close style="margin-top:14px">거래하러 가기</button>'}`);
+  if (end) $('#toFinal').onclick = confirmFinal;
+}
+function confirmFinal() {
+  const done = S.guess.filter(Boolean).length;
+  sheet(`<div class="sh-h"><div><b>최종 정산</b><small>정산하면 추리 노트의 답이 확정되고 순위가 결정돼요.</small></div><button class="x" data-close>닫기</button></div>
+    <div class="notice">추리 노트 작성: <b>${done} / ${G.N}</b> 종목${G.BONUS ? ` · 맞히면 하나에 ${fmt(G.BONUS)}원` : ''}</div>
+    <div class="two"><button class="btn ghost" id="goNote">추리 먼저 하기</button><button class="btn gold" id="doFinal">정산하기</button></div>`);
+  $('#goNote').onclick = () => { closeSheet(); tab('tNote'); toast('추리를 마치면 시세 탭의 정산하기를 누르세요'); };
+  $('#doFinal').onclick = () => { closeSheet(); settle(); };
+}
+function settle() {
+  if (S.final) return;
+  S.round = Math.max(S.round, G.R + 1);
+  const pR = G.P[G.R];
+  const stock = S.hold.reduce((a, h, i) => a + h.q * pR[i], 0);
+  const correct = G.stocks.filter((s, i) => S.guess[i] === s.mech).length;
+  const bonus = correct * G.BONUS, total = S.cash + stock + bonus;
+  S.final = { stock, correct, bonus, total, proof: MX.proof(G, S.name, total) };
+  addLog('최종 정산을 마쳤어요');
+  ev('정산', { amount: total, text: `총자산 ${fmt(total)}원 · 추리 ${correct}/${G.N} 정답` });
+  save(); showFinal();
+}
+
+/* ---------- 화면 그리기 ---------- */
+function renderAll() { renderHead(); renderLive(); renderMarket(); renderWallet(); renderNote(); renderDeal(); }
+function renderHead() {
+  $('#hName').textContent = S.name; $('#hAcct').textContent = S.acct;
+  $('#hRound').textContent = S.final ? '정산 완료' : S.round > G.R ? '게임 끝' : S.round ? `${S.round} / ${G.R} 라운드` : '개장 대기';
+  const a = asset(), d = a - MX.START_CASH;
+  $('#hAsset').textContent = fmt(a) + '원';
+  $('#hRate').innerHTML = `<span class="${cls(d)}">${arrow(d)} ${(Math.abs(d) / MX.START_CASH * 100).toFixed(1)}%</span>`;
+  $('#hCash').textContent = fmt(S.cash); $('#hStock').textContent = fmt(stockVal());
+  $('#codeForm').hidden = LIVE || !!S.final || S.round > G.R;
+  $('#rcLabel').textContent = S.round === 0 ? '선생님 화면의 1라운드 개장 코드' : S.round < G.R ? `${S.round + 1}라운드 개장 코드가 나오면 입력` : '마지막: 최종 정산 코드가 나오면 입력';
+}
+function renderMarket() {
+  const p = prices(), k = S.round > G.R ? G.R : known();
+  let h = '';
+  if (S.round === 0) h += LIVE ? `<div class="notice">곧 장이 열려요! 선생님이 1라운드를 시작하면 이 화면이 자동으로 바뀌어요. 모든 종목은 ${fmt(MX.START_PRICE)}원에서 출발해요.</div>`
+    : `<div class="notice">아직 장이 열리지 않았어요. 선생님 화면의 <b>1라운드 개장 코드</b>를 위 칸에 입력하세요. 모든 종목은 ${fmt(MX.START_PRICE)}원에서 시작해요.</div>`;
+  else if (S.final) h += `<div class="notice">게임이 끝났어요. <button class="btn sm gold" id="backFin" style="margin-left:6px">정산서 다시 보기</button></div>`;
+  else if (S.round > G.R) h += `<div class="notice">모든 라운드가 끝났어요. 추리 노트를 확인하고 정산하세요. <button class="btn sm gold" id="goFin" style="margin-left:6px">정산하기</button></div>`;
+  else if (!LIVE || !S.lastTrade) h += `<div class="notice slim">${LIVE ? '' : `${S.round}라운드 거래 중 · `}종목을 눌러 사고팔아요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</div>`;
+  h += '<div class="list">' + G.stocks.map((s, i) => {
+    const prev = k > 0 ? G.P[k - 1][i] : p[i], d = p[i] - prev;
+    return `<button class="stk" data-i="${i}">${seal(s)}
+      <span class="stk-n"><b>${esc(s.name)}${hasHint(i) ? '<span class="chip">힌트</span>' : ''}</b><small class="num">${s.tk}${S.hold[i].q ? ` · ${S.hold[i].q}주 보유` : ''}</small></span>
+      ${spark(G.P.slice(0, k + 1).map(r => r[i]), s.color)}
+      <span class="stk-p"><b class="num">${fmt(p[i])}</b><small class="num ${cls(d)}">${arrow(d)} ${(Math.abs(d) / prev * 100).toFixed(1)}%</small></span></button>`;
+  }).join('') + '</div>';
+  $('#tMarket').innerHTML = h;
+  $('#sTape').innerHTML = G.stocks.map((s, i) => { const prev = k > 0 ? G.P[k - 1][i] : p[i], d = p[i] - prev; return `<span><span class="t num">${s.tk}</span> ${esc(s.name)} <b class="num">${fmt(p[i])}</b> <span class="num ${cls(d)}">${arrow(d)}${k ? (Math.abs(d) / prev * 100).toFixed(1) + '%' : ''}</span></span>`; }).join('').repeat(3);
+  const bf = $('#backFin'); if (bf) bf.onclick = showFinal;
+  const gf = $('#goFin'); if (gf) gf.onclick = confirmFinal;
+}
+$('#tMarket').addEventListener('click', e => { const b = e.target.closest('.stk'); if (b) openTrade(+b.dataset.i); });
+
+function openTrade(i) {
+  if (!playing()) { toast(S.final || S.round > G.R ? '게임이 끝났어요' : LIVE ? '선생님이 장을 열 때까지 기다려 주세요' : '개장 코드를 먼저 입력하세요'); return; }
+  const s = G.stocks[i]; let mode = 'buy', q = 1;
+  const price = () => prices()[i];
+  const max = () => mode === 'buy' ? Math.floor(S.cash / price()) : S.hold[i].q;
+  const upd = () => {
+    q = Math.max(0, Math.min(q, max()));
+    const total = q * price();
+    $('#sum').innerHTML = `<dt>${mode === 'buy' ? '내야 할 돈' : '받을 돈'}</dt><dd class="num">${fmt(total)}원</dd>
+      <dt>거래 후 현금</dt><dd class="num">${fmt(S.cash + (mode === 'buy' ? -total : total))}원</dd>
+      <dt>거래 후 보유</dt><dd class="num">${S.hold[i].q + (mode === 'buy' ? q : -q)}주</dd>`;
+    $('#maxB').textContent = `최대 ${max()}`;
+    const go = $('#go'); go.disabled = q < 1; go.className = `btn wide ${mode}`; go.textContent = `${q}주 ${mode === 'buy' ? '사기' : '팔기'}`;
+  };
+  const draw = () => {
+    sheet(`<div class="sh-h">${seal(s)}<div><b>${esc(s.name)}</b><small class="num">${fmt(price())}원 · ${S.hold[i].q}주 보유 · 현금 ${fmt(S.cash)}원</small></div><button class="x" data-close>닫기</button></div>
+      <div class="seg"><button data-m="buy" class="${mode === 'buy' ? 'on buy' : ''}">사기</button><button data-m="sell" class="${mode === 'sell' ? 'on sell' : ''}">팔기</button></div>
+      <div class="qty"><button data-d="-1" aria-label="하나 빼기">−</button><input id="q" type="number" inputmode="numeric" min="0" value="${q}" aria-label="수량"><button data-d="1" aria-label="하나 더하기">+</button></div>
+      <div class="quick"><button data-s="1">1주</button><button data-s="5">5주</button><button data-s="10">10주</button><button data-s="max" id="maxB"></button></div>
+      <dl class="sum" id="sum"></dl>
+      <button id="go" class="btn wide"></button>`);
+    $('#sheet').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; q = Math.min(Math.max(q, 1), Math.max(max(), 0)) || 1; draw(); });
+    $('#sheet').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { q += +b.dataset.d; $('#q').value = Math.max(0, Math.min(q, max())); upd(); });
+    $('#sheet').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { q = b.dataset.s === 'max' ? max() : +b.dataset.s; upd(); $('#q').value = q; });
+    $('#q').oninput = () => { q = parseInt($('#q').value) || 0; upd(); };
+    $('#go').onclick = () => {
+      if (q < 1 || q > max() || !playing()) return;
+      const pr = price(), total = q * pr, h = S.hold[i], buy = mode === 'buy';
+      if (buy) { S.cash -= total; h.q += q; h.cost += total; }
+      else { const avg = h.q ? h.cost / h.q : 0; h.cost -= avg * q; h.q -= q; S.cash += total; }
+      const text = `${s.name} ${q}주 ${buy ? '샀어요' : '팔았어요'} (${fmt(pr)}원씩, ${fmt(total)}원)`;
+      addLog(text); S.lastTrade = S.round;
+      ev(buy ? '매수' : '매도', { stock: s.name, qty: q, price: pr, amount: total, text, pub: `누군가 ${s.name} ${q}주 ${buy ? '매수' : '매도'}` });
+      save(); renderAll(); closeSheet(); toast(`${s.name} ${q}주 ${buy ? '매수' : '매도'} 완료`);
+    };
+    upd();
+  };
+  draw();
+}
+
+function renderWallet() {
+  const p = prices(), sv = stockVal(), d = asset() - MX.START_CASH;
+  const rows = G.stocks.map((s, i) => {
+    const h = S.hold[i]; if (!h.q) return '';
+    const val = h.q * p[i], pl = val - h.cost;
+    return `<tr><td>${esc(s.name)}</td><td class="num">${h.q}주</td><td class="num">${fmt(h.cost / h.q)}</td><td class="num">${fmt(val)}</td><td class="num ${cls(pl)}">${sign(pl)}</td></tr>`;
+  }).join('');
+  $('#tWallet').innerHTML = `<div class="wsum"><div><span>시작 자금</span><b class="num">${fmt(MX.START_CASH)}</b></div><div><span>주식 평가</span><b class="num">${fmt(sv)}</b></div><div><span>수익</span><b class="num ${cls(d)}">${sign(d)}</b></div></div>
+    <h3>보유 종목</h3>
+    ${rows ? `<div class="scroll"><table class="hold"><thead><tr><th>종목</th><th>보유</th><th>평균 단가</th><th>평가 금액</th><th>손익</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="empty">아직 가진 주식이 없어요. 시세 탭에서 종목을 눌러 사 보세요.</p>'}
+    <h3>거래 기록</h3>
+    ${S.log.length ? `<ol class="log">${S.log.map(l => `<li><span class="r num">${l.r ? (l.r > G.R ? '끝' : l.r + 'R') : '대기'}</span><span>${esc(l.text)}</span></li>`).join('')}</ol>` : '<p class="empty">기록이 아직 없어요.</p>'}`;
+}
+
+function renderNote() {
+  const k = S.round > G.R ? G.R : known(), opts = MX.cats(G), lock = !!S.final;
+  let h = `<div class="notice slim">시세표에서 규칙을 찾아 종목마다 추리를 골라 두세요.${G.BONUS ? ` 정산할 때 맞힌 규칙 하나에 <b>${fmt(G.BONUS)}원</b> 보너스!` : ''} 다른 종목과 함께 움직이는 규칙도 있으니 표를 가로로도 살펴보세요.</div>`;
+  h += `<div class="scroll"><table class="grid num"><thead><tr><th>라운드</th>${G.stocks.map(s => `<th style="box-shadow:inset 0 -3px 0 ${s.color}">${s.mono}</th>`).join('')}</tr></thead><tbody>`;
+  for (let t = 0; t <= k; t++) h += `<tr><th>${t === 0 ? '시작' : t + 'R 후'}</th>${G.stocks.map((s, i) => { const d = G.CH[t][i]; return `<td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${(G.P[t][i] / 1000).toFixed(1)}<i>${d > 0 ? '▲' : d < 0 ? '▼' : ''}</i></td>`; }).join('')}</tr>`;
+  h += `</tbody></table></div><p class="cap">단위: 천 원 · ${G.stocks.map(s => `${s.mono} ${esc(s.name)}`).join(' · ')}</p>`;
+  h += G.stocks.map((s, i) => `<article class="nc"><header>${seal(s)}<b>${esc(s.name)}</b>${S.guess[i] ? '<span class="chip ok">추리 완료</span>' : ''}</header>
+    ${spark(G.P.slice(0, k + 1).map(r => r[i]), s.color, true)}
+    <label>내 추리<select class="field" data-g="${i}" ${lock ? 'disabled' : ''}><option value="">— 규칙을 골라 보세요 —</option>${opts.map(o => `<option value="${o.k}" ${S.guess[i] === o.k ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>
+    <label>메모<textarea class="field" data-memo="${i}" rows="2" placeholder="예: 3라운드마다 크게 오르는 것 같다">${esc(S.memo[i] || '')}</textarea></label>
+    ${hasHint(i) ? `<div class="hintbox"><b>힌트</b> · ${esc(MX.MECH[s.mech].hint)}</div>` : playing() ? `<button class="btn ghost sm wide" data-hint="${i}" style="margin-top:12px">힌트 사기 · ${fmt(MX.HINT_COST)}원</button>` : ''}
+  </article>`).join('');
+  $('#tNote').innerHTML = h;
+}
+$('#tNote').addEventListener('change', e => {
+  const g = e.target.dataset.g; if (g === undefined) return;
+  S.guess[+g] = e.target.value; save();
+  const hd = e.target.closest('.nc').querySelector('header');
+  const chip = hd.querySelector('.ok'); if (e.target.value && !chip) hd.insertAdjacentHTML('beforeend', '<span class="chip ok">추리 완료</span>'); if (!e.target.value && chip) chip.remove();
+});
+let memoT;
+$('#tNote').addEventListener('input', e => { const m = e.target.dataset.memo; if (m === undefined) return; S.memo[+m] = e.target.value; clearTimeout(memoT); memoT = setTimeout(save, 600); });
+$('#tNote').addEventListener('click', e => {
+  const b = e.target.closest('[data-hint]'); if (!b) return;
+  const i = +b.dataset.hint, s = G.stocks[i];
+  if (S.cash < MX.HINT_COST) return toast('현금이 모자라요');
+  sheet(`<div class="sh-h">${seal(s)}<div><b>${esc(s.name)} 힌트</b><small>현금 ${fmt(MX.HINT_COST)}원을 내고 규칙의 실마리를 봐요.</small></div></div>
+    <div class="two"><button class="btn ghost" data-close>그만두기</button><button class="btn gold" id="buyHint">힌트 사기</button></div>`);
+  $('#buyHint').onclick = () => {
+    S.cash -= MX.HINT_COST; S.hints.push(i);
+    const text = `${s.name} 힌트를 샀어요 (${fmt(MX.HINT_COST)}원)`;
+    addLog(text); ev('힌트', { stock: s.name, amount: MX.HINT_COST, text });
+    save(); closeSheet(); renderAll(); toast('힌트가 추리 노트에 적혔어요');
+  };
+});
+
+/* ---------- 비밀 거래 ---------- */
+let roster = null;
+function renderDeal() {
+  const held = G.stocks.map((s, i) => S.hold[i].q ? `<option value="${i + 1}">${esc(s.name)} (${S.hold[i].q}주)</option>` : '').join('');
+  const open = !S.final && S.round <= G.R;
+  const toField = LIVE
+    ? `<label>받을 조<select id="sTo" class="field">${rosterOpts()}</select></label>`
+    : `<label>받는 사람 계좌번호<input id="sTo" class="field num codein" maxlength="4" autocapitalize="characters" spellcheck="false" placeholder="4글자"></label>`;
+  $('#tDeal').innerHTML = `<div class="acct"><span>내 계좌번호</span><b class="num">${S.acct}</b><small>${LIVE ? '다른 조가 보낸 현금·주식은 자동으로 들어와요' : '다른 조가 우리 조에게 보낼 때 이 번호가 필요해요'}</small></div>
+    ${open ? `<h3>보내기</h3>
+    <form class="form" id="sendForm" autocomplete="off">
+      <div class="two">${toField}
+      <label>보낼 것<select id="sItem" class="field"><option value="0">현금</option>${held}</select></label></div>
+      <label><span id="sAmtL">금액 (원, 100원 단위)</span><input id="sAmt" class="field num" type="number" inputmode="numeric" min="1" placeholder="예: 20000"></label>
+      <button class="btn">${LIVE ? '보내기' : '거래 코드 만들기'}</button>
+      ${LIVE ? '<button type="button" class="btn ghost sm" id="reRoster">조 목록 새로고침</button>' : ''}
+    </form>
+    ${LIVE ? '' : `<h3>받기</h3>
+    <form class="form" id="recvForm" autocomplete="off">
+      <label>다른 조에게 받은 거래 코드 (12글자)<input id="rCode" class="field num codein" maxlength="16" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
+      <button class="btn">받기</button>
+    </form>`}
+    <p class="warn">보내는 순간 내 계좌에서 빠져나가고 되돌릴 수 없어요. 상대가 약속을 지킬지는 아무도 몰라요.</p>` : ''}
+    <h3>주고받은 기록</h3>
+    ${S.deals.length ? `<ol class="log">${S.deals.map(d => `<li><span class="r num">${d.r ? (d.r > G.R ? '끝' : d.r + 'R') : '대기'}</span><span>${esc(d.text)}${d.code ? `<br><span class="num" style="color:var(--mute)">${esc(d.code)}</span>` : ''}</span></li>`).join('')}</ol>` : '<p class="empty">아직 주고받은 게 없어요.</p>'}`;
+  if (!open) return;
+  $('#sItem').onchange = () => { $('#sAmtL').textContent = $('#sItem').value === '0' ? '금액 (원, 100원 단위)' : '수량 (주)'; };
+  $('#sendForm').onsubmit = e => { e.preventDefault(); prepSend(); };
+  if (LIVE) { $('#reRoster').onclick = () => loadRoster(true); if (!roster) loadRoster(); }
+  else $('#recvForm').onsubmit = e => { e.preventDefault(); receive(); };
+}
+function rosterOpts() {
+  if (!roster) return '<option value="">조 목록 불러오는 중…</option>';
+  const list = roster.filter(r => r.acct !== S.acct).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  return list.length ? '<option value="">— 받을 조를 고르세요 —</option>' + list.map(r => `<option value="${esc(r.acct)}">${esc(r.name)} (${esc(r.acct)})</option>`).join('') : '<option value="">아직 다른 조가 없어요</option>';
+}
+async function loadRoster(manual) {
+  try { roster = await NET.call('sRoster', S.code); const sel = $('#sTo'); if (sel) { const v = sel.value; sel.innerHTML = rosterOpts(); sel.value = v; } if (manual) toast('조 목록을 새로 불러왔어요'); }
+  catch (e) { if (manual) toast('목록을 불러오지 못했어요'); }
+}
+const pretty = c => c.match(/.{1,4}/g).join('-');
+function itemText(item, amount) { return item === 0 ? `현금 ${fmt(amount * 100)}원` : `${G.stocks[item - 1].name} ${amount}주`; }
+function prepSend() {
+  const to = MX.clean($('#sTo').value), item = +$('#sItem').value, raw = parseInt($('#sAmt').value) || 0;
+  if (to.length !== 4 || MX.dec(to) === null) return toast(LIVE ? '받을 조를 골라 주세요' : '계좌번호 4글자를 확인하세요');
+  if (to === S.acct) return toast('내 계좌로는 보낼 수 없어요');
+  const amount = item === 0 ? Math.floor(raw / 100) : raw;
+  if (amount < 1) return toast(item === 0 ? '100원 이상 적어 주세요' : '1주 이상 적어 주세요');
+  if (amount > 16383) return toast('한 번에 보내기엔 너무 많아요');
+  if (item === 0 ? amount * 100 > S.cash : amount > S.hold[item - 1].q) return toast('가진 것보다 많이 보낼 수 없어요');
+  const toName = LIVE && roster ? (roster.find(r => r.acct === to) || {}).name : '';
+  sheet(`<div class="sh-h"><div><b>정말 보낼까요?</b><small>보내는 순간 내 계좌에서 빠져나가요. 되돌릴 수 없어요.</small></div></div>
+    <dl class="sum"><dt>받는 사람</dt><dd>${toName ? esc(toName) + ' ' : ''}<span class="num">${to}</span></dd><dt>보낼 것</dt><dd>${esc(itemText(item, amount))}</dd></dl>
+    <div class="two"><button class="btn ghost" data-close>취소</button><button class="btn gold" id="doSend">${LIVE ? '보내기' : '코드 만들기'}</button></div>`);
+  $('#doSend').onclick = async () => {
+    const btn = $('#doSend'); btn.disabled = true;
+    let who = to;
+    if (LIVE) {
+      try { const r = await NET.call('sSend', S.code, S.acct, to, item, amount); who = `${r.toName}(${to})`; if (r.msg) RT.set(`mx/${S.code}/in/${to}/${r.msg.id}`, r.msg); }
+      catch (e) { btn.disabled = false; toast(e.message || '보내지 못했어요. 다시 해 보세요'); return; }
+    }
+    let code = '';
+    if (!LIVE) code = MX.makeTransfer(G, S.acct, to, item, amount, S.nonce++);
+    if (item === 0) S.cash -= amount * 100;
+    else { const h = S.hold[item - 1], avg = h.q ? h.cost / h.q : 0; h.q -= amount; h.cost -= avg * amount; }
+    const text = `${who}에게 ${itemText(item, amount)} 보냄`;
+    S.deals.unshift({ r: S.round, text, code: code ? pretty(code) : '' }); addLog(text);
+    ev('송금', { stock: item ? G.stocks[item - 1].name : '현금', qty: item ? amount : '', amount: item ? amount * prices()[item - 1] : amount * 100, text, pub: '누군가 비밀 거래를 했어요' });
+    save(); renderAll();
+    if (LIVE) { closeSheet(); toast('보냈어요! 상대 조 화면에 곧 도착해요'); return; }
+    sheet(`<div class="sh-h"><div><b>거래 코드가 만들어졌어요</b><small>${esc(to)} 계좌 주인에게 이 코드를 보여 주세요. 그 계좌에서만 열려요.</small></div><button class="x" data-close>닫기</button></div>
+      <div class="bigcode num">${pretty(code)}</div>
+      <button class="btn wide" id="cp">코드 복사</button>`);
+    $('#cp').onclick = () => copy(pretty(code));
+  };
+}
+function credit(item, amount, from, label, key) {
+  if (item === 0) S.cash += amount * 100;
+  else { const h = S.hold[item - 1]; h.q += amount; h.cost += amount * prices()[item - 1]; }
+  S.used.push(key);
+  const text = `${label}에게서 ${itemText(item, amount)} 받음`;
+  S.deals.unshift({ r: S.round, text }); addLog(text);
+  ev('수신', { stock: item ? G.stocks[item - 1].name : '현금', qty: item ? amount : '', amount: item ? amount * prices()[item - 1] : amount * 100, text });
+  save(); renderAll(); toast(text);
+}
+function receive() {
+  const t = MX.readTransfer(G, MX.clean($('#rCode').value), S.acct);
+  if (!t) return toast('코드가 맞지 않아요. 내 계좌번호로 보낸 코드인지 확인하세요');
+  if (S.used.includes(t.key)) return toast('이미 받은 코드예요');
+  if (t.from === S.acct) return toast('내가 만든 코드예요');
+  credit(t.item, t.amount, t.from, `${t.from} 계좌`, t.key);
+}
+function applyInbox(m) {
+  if (!S || S.final || S.used.includes(m.id)) return;
+  credit(m.item, m.amount, m.from, `${m.fromName || '다른 조'}(${m.from})`, m.id);
+}
+
+function tab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.hidden = t.id !== id);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id));
+  window.scrollTo(0, 0);
+  if (id === 'tDeal' && LIVE) loadRoster();
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) tab(b.dataset.t); });
+$('#helpBtn').onclick = () => {
+  sheet(`<div class="sh-h"><div><b>게임 방법</b><small>${G.R}라운드 · ${G.N}개 종목 · 난이도 ${MX.DIFFS[G.D]}${G.BONUS ? ` · 규칙 맞히면 하나에 ${fmt(G.BONUS)}원` : ''}</small></div><button class="x" data-close>닫기</button></div>
+    ${HERO.steps(true, !!G.BONUS)}
+    <p style="font-size:14px;color:var(--mute);margin:12px 2px 0">${LIVE ? '라운드는 선생님이 넘기면 자동으로 바뀌어요.' : '선생님 화면의 개장 코드를 입력하면 다음 라운드가 열려요.'} 힌트는 추리 노트에서 ${fmt(MX.HINT_COST)}원에 살 수 있어요.</p>
+    <button class="btn ghost wide" id="leave" style="margin-top:16px">처음 화면으로 (기록은 남아요)</button>`);
+  $('#leave').onclick = () => { closeSheet(); leave(); };
+};
+function leave() {
+  clearTimeout(pollT); pollT = null; pollGen++; flush();
+  G = null; S = null; roster = null;
+  $('#vGame').hidden = true; $('#vFinal').hidden = true; $('#vJoin').hidden = false;
+  if (LIVE) { RT.offAll(); rtCode = ''; liveTimer = { end: 0, rt: false }; liveBrk = false; hello(); watchCurrent(); } else showResume();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 최종 정산 화면 ---------- */
+function showFinal() {
+  $('#vGame').hidden = true; const f = S.final, d = f.total - MX.START_CASH;
+  const v = $('#vFinal'); v.hidden = false;
+  v.innerHTML = `<div class="fin-wrap"><div class="fin-top"><span style="color:var(--gold2);font-size:14px">게임 ${esc(G.code)} · 최종 정산서</span><h1 class="disp">${esc(S.name)}</h1></div>
+    <div class="fin cert"><div style="text-align:center;color:var(--mute);font-size:14px">최종 총자산</div>
+      <div class="total num">${fmt(f.total)}원</div><span class="rate num ${cls(d)}">${arrow(d)} ${(Math.abs(d) / MX.START_CASH * 100).toFixed(1)}% (${sign(d)}원)</span>
+      <dl><dt>현금</dt><dd class="num">${fmt(S.cash)}원</dd><dt>주식 (최종 가격)</dt><dd class="num">${fmt(f.stock)}원</dd><dt>추리 보너스</dt><dd class="num">${f.correct}개 맞힘 · ${fmt(f.bonus)}원</dd></dl>
+      <div class="proof"><span>${LIVE ? '선생님 화면에 자동으로 올라갔어요 · 인증 코드' : '선생님께 보여 줄 인증 코드'}</span><b class="num">${f.proof}</b></div></div>
+    <h3>규칙 정답 맞히기 · ${f.correct} / ${G.N}</h3>
+    ${G.stocks.map((s, i) => { const ok = S.guess[i] === s.mech; return `<div class="ans"><header>${seal(s)}<b>${esc(s.name)}</b><span class="mark ${ok ? 'y' : 'n'}">${ok ? '정답' : '아쉬움'}</span></header>
+      <p><b>규칙</b> · ${esc(MX.MECH[s.mech].cat)}</p>${!ok ? `<p style="color:var(--mute)">내 추리 · ${S.guess[i] ? esc(MX.MECH[S.guess[i]].cat) : '고르지 않음'}</p>` : ''}
+      <details><summary>규칙 코드 보기</summary>${MX.codeHTML(G, i)}</details></div>`; }).join('')}
+    <div class="two" style="margin-top:20px"><button class="btn ghost" id="seeGame">시세표·기록 보기</button><button class="btn ghost" id="leave2">처음 화면</button></div></div>`;
+  $('#seeGame').onclick = () => { v.hidden = true; $('#vGame').hidden = false; renderAll(); tab('tNote'); };
+  $('#leave2').onclick = leave;
+  window.scrollTo(0, 0);
+}
+
+if (LIVE) { $('#codeWrap').hidden = true; $('#jBtn').disabled = true; $('#jBtn').textContent = '연결하는 중…'; hello(); watchCurrent(); }
+else showResume();
+}
+</script>
+</body>
+</html>

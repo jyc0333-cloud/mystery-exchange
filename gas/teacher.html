@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미스터리 거래소 · 진행판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@500;600&family=Share+Tech+Mono&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교실 앞 스크린에 뜨는 비밀 거래소 객장 — 극적이지만 한눈에 읽히게
+   IDEA: 벽에 걸린 시세판과 도장 찍힌 주권 증서들. 끝에는 증서를 뒤집어 숨은 규칙(코드 블록)을 공개
+   PICTURE: 증서 카드 시세판 + 크게 그린 가격 흐름 차트, 위에는 개장 코드 명판
+   COLOUR and TYPE: 와인 #0b1a3a 바탕, 상아 증서, 황동 금색 명판, 상승 빨강·하락 파랑 / Black Han Sans · IBM Plex Sans KR · Plex Mono
+   LAYOUT: 상단 명판줄 → 시세 테이프 → 증서 카드(왼쪽)와 차트(오른쪽) → 하단 진행 버튼줄 */
+:root{--wine:#0b1a3a;--wine2:#12244d;--wine3:#1c3769;--ivory:#e6eef2;--paper:#f5f9fb;--gold:#0f8a4f;--gold2:#3ef08a;--ink:#0b1a3a;--mute:#5a6b80;--line:#c7d6e0;--up:#d1242f;--down:#1f5fd1;--upL:#ff8b8b;--dnL:#8fb6ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+html{background:#0b1a3a}
+body{background:var(--wine);background-image:radial-gradient(ellipse at 50% -20%,#163061 0,transparent 65%);background-attachment:fixed;color:var(--paper);font:16px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;overflow-x:clip}
+.disp{font-family:'Black Han Sans','IBM Plex Sans KR',sans-serif;font-weight:400}
+.num{font-family:'Share Tech Mono','IBM Plex Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.dn{color:var(--down)}.fl{color:var(--mute)}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid rgba(62,240,138,.45);background:rgba(255,255,255,.04);color:var(--paper);font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:rgba(255,255,255,.09)}
+.btn.gold{background:var(--gold2);border-color:var(--gold2);color:var(--wine)}
+.btn.gold:hover{background:#6ff5a8}
+.btn.dark{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.btn.ghost-d{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn svg{width:20px;height:20px}
+a.btn{text-decoration:none}
+.seal{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:19px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 1px 0 rgba(0,0,0,.25)}
+.cert{position:relative;background:var(--paper);color:var(--ink);border-radius:16px;box-shadow:0 0 0 1px var(--gold2) inset,0 0 0 6px var(--paper) inset,0 0 0 7px var(--line) inset,0 14px 30px rgba(0,0,0,.35)}
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+/* 상단 명판줄 */
+.top{display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:14px clamp(16px,2.4vw,32px);border-bottom:1px solid rgba(62,240,138,.25);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand svg{width:46px;height:46px;flex:none}
+.brand b{display:block;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:26px;line-height:1.05;letter-spacing:.02em}
+.brand small{font-size:13px;color:var(--gold2);opacity:.85}
+.stat span{display:block;font-size:13px;color:var(--gold2);opacity:.85}
+.stat b{font-size:24px;font-weight:600;line-height:1.1}
+.plate{background:var(--gold2);color:var(--wine);border-radius:14px;padding:6px 18px 8px;text-align:center;box-shadow:inset 0 0 0 2px rgba(11,26,58,.25),0 6px 18px rgba(0,0,0,.3)}
+.plate span{display:block;font-size:13px;font-weight:700}
+.plate b{display:block;font-size:clamp(34px,3.6vw,52px);line-height:1;letter-spacing:.14em;font-weight:600;padding-left:.14em}
+.plate.pop{animation:pop .7s ease-out}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.timer{min-width:110px;text-align:center}
+.timer b{font-size:34px;font-weight:600}
+.timer.low b{color:var(--upL);animation:blink 1s steps(2) infinite}
+.timer.over b{color:var(--upL)}
+@keyframes blink{50%{opacity:.35}}
+.btn.pulse{animation:pulseB 1s ease-in-out infinite}
+@keyframes pulseB{50%{box-shadow:0 0 0 6px rgba(62,240,138,.55);transform:scale(1.04)}}
+
+/* 시세 테이프 */
+.tape{overflow:hidden;background:rgba(0,0,0,.25);border-bottom:1px solid rgba(62,240,138,.18);white-space:nowrap}
+.tape-in{display:inline-flex;animation:tape 45s linear infinite;padding:8px 0}
+.tape-in span{padding:0 22px;font-size:16px}
+.tape-in .t{color:var(--gold2);font-weight:600}
+.tape .up{color:var(--upL)}.tape .dn{color:var(--dnL)}
+@keyframes tape{to{transform:translateX(-50%)}}
+
+/* 시세판 */
+.stage{flex:1;padding:clamp(14px,2vw,26px) clamp(16px,2.4vw,32px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(14px,2vw,24px);align-items:start}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{padding:16px 18px 14px;overflow:hidden;transition:box-shadow .3s}
+.card::after{content:'?';position:absolute;right:12px;bottom:-34px;font:400 130px/1 'Black Han Sans',sans-serif;color:rgba(15,138,79,.09);pointer-events:none}
+.c-top{display:flex;align-items:center;gap:10px}
+.c-n{flex:1;line-height:1.25}
+.c-n b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-n span{font-size:12px;color:var(--mute)}
+.c-px{margin-top:12px;display:flex;align-items:baseline;gap:4px}
+.c-px b{font-size:clamp(30px,2.7vw,42px);font-weight:600;letter-spacing:-.02em;line-height:1}
+.c-px small{font-size:15px;color:var(--mute)}
+.c-ch{font-size:17px;font-weight:600;margin-top:4px}
+.c-sp{display:block;width:100%;height:38px;margin-top:8px}
+.c-hint{margin-top:8px;font-size:13px;background:#dde8ee;border-radius:8px;padding:6px 9px;color:#0e4d32;position:relative;z-index:1}
+.card.fu{animation:fu 1.3s ease-out}.card.fd{animation:fd 1.3s ease-out}
+@keyframes fu{0%{box-shadow:0 0 0 4px var(--up),0 14px 30px rgba(0,0,0,.35)}100%{}}
+@keyframes fd{0%{box-shadow:0 0 0 4px var(--down),0 14px 30px rgba(0,0,0,.35)}100%{}}
+.chartbox{padding:18px 18px 12px;display:flex;flex-direction:column}
+.chartbox h2{margin:0;font-size:20px}
+.chartbox p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.fig{position:relative;height:clamp(300px,46vh,520px);margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+/* 하단 진행줄 */
+.ctrl{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px clamp(16px,2.4vw,32px);background:rgba(5,12,28,.92);border-top:1px solid rgba(62,240,138,.25);backdrop-filter:blur(6px)}
+.ctrl .sp{flex:1}
+.ctrl .btn.gold{min-height:54px;font-size:18px;padding:0 26px}
+
+/* 설정·대기실 */
+.center{flex:1;display:grid;place-items:center;padding:32px clamp(16px,2.4vw,32px)}
+.setup-wrap{width:100%;max-width:1320px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.i-title{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+.i-title svg{width:76px;height:76px;flex:none}
+.i-title h1{margin:0;font-size:clamp(40px,4.6vw,64px);line-height:1.02;letter-spacing:.02em}
+.i-title p{margin:6px 0 0;font-size:18px;color:rgba(222,236,244,.9)}
+.i-title p b{color:var(--gold2)}
+.i-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-bottom:18px;align-items:start}
+.intro h3{margin:0 0 10px;font-size:16px;color:var(--gold2)}
+.i-notes{background:rgba(255,255,255,.05);border:1px solid rgba(62,240,138,.28);border-radius:16px;padding:16px 18px}
+.i-notes ul{margin:0 0 16px;padding-left:18px;font-size:15px}
+.i-notes li{margin:6px 0}
+.i-notes li b{color:var(--gold2);margin-right:4px}
+.plan{list-style:none;margin:0;padding:0;font-size:15px}
+.plan li{display:flex;gap:10px;padding:6px 0;border-top:1px dashed rgba(62,240,138,.25)}
+.plan span{flex:none;width:44px;font-weight:700;color:var(--gold2)}
+.setup{padding:26px clamp(20px,3vw,32px)}
+.setup h2{margin:6px 0 4px;font-size:26px;color:var(--wine)}
+.mode{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--ivory);color:var(--wine)}
+.mode.live{background:#e6f1e4;color:#2d6a2f}
+.fine{color:var(--mute);font-size:13px;margin:8px 0 0;text-align:center}
+.opt{margin-top:18px}
+.opt>span{display:block;font-weight:700;font-size:15px;margin-bottom:8px}
+.opt small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+.opt-tip{font-style:normal;font-weight:500;font-size:12px;color:var(--brass,#0f8a4f);margin-left:6px}
+.rlist{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--ivory,#e6eef2);border:1px solid var(--line)}
+.rlist b{display:block;font-size:13px;color:var(--wine);margin-bottom:6px}
+.rlist ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.rlist li{font-size:13px;color:var(--ink);line-height:1.4;padding-left:12px;position:relative}
+.rlist li::before{content:'';position:absolute;left:0;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--gold,#0f8a4f)}
+.rlist li i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--wine);border-radius:6px;padding:0 5px;margin-left:4px}
+.sh2{display:flex;align-items:center;justify-content:space-between;gap:12px}.sh2 h2{margin:0}
+.slidebtn{min-height:40px;padding:0 14px;font-size:14px;text-decoration:none}
+.meetbar{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 18px;background:#050c1a;color:#e6eef2;border:2px solid var(--gold2);border-radius:18px;padding:16px 22px;margin-bottom:14px;box-shadow:0 0 24px rgba(62,240,138,.25)}
+.meetbar b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:28px;color:var(--gold2)}
+.meetbar span{font-family:'Share Tech Mono','IBM Plex Mono',monospace;font-size:44px;color:var(--gold2);text-shadow:0 0 12px rgba(62,240,138,.6);justify-self:end}
+.meetbar p{grid-column:1/-1;margin:0;font-size:15px;color:rgba(222,236,244,.88)}
+.segs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.segs label{position:relative}
+.segs input{position:absolute;opacity:0;inset:0}
+.segs label span{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:46px;padding:0 8px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:600;cursor:pointer;color:var(--ink)}
+.segs input:checked+span{background:var(--wine);border-color:var(--wine);color:var(--paper)}
+.segs input:focus-visible+span{outline:3px solid var(--gold2);outline-offset:2px}
+.btn.wide{width:100%;justify-content:center}
+.or{border-top:1px dashed var(--line);margin-top:22px;padding-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.or input{min-height:48px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;width:140px;text-transform:uppercase;letter-spacing:.15em;background:#fff;color:var(--ink)}
+.or label{font-size:14px;color:var(--mute);width:100%}
+.err{color:var(--up);font-size:14px;margin:8px 0 0;min-height:1.4em}
+.pinbox{width:100%;max-width:440px;padding:28px}
+.pinbox h2{margin:0 0 8px;color:var(--wine)}
+.pinbox p{color:var(--mute);margin:0 0 16px;font-size:15px}
+.pinbox input{width:100%;min-height:52px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;font-size:22px;letter-spacing:.3em;margin-bottom:12px;background:#fff;color:var(--ink)}
+
+.lobby{width:100%;max-width:1240px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:'join how' 'lt how';gap:20px 28px;align-items:start}
+.lobby .join{grid-area:join}.lobby .how{grid-area:how}.lobby .lt{grid-area:lt}
+.join{padding:28px;text-align:center}
+.join h2{margin:0;font-size:24px;color:var(--wine)}
+.qr{width:min(260px,60vw);aspect-ratio:1;margin:14px auto 8px;background:#fff;border-radius:12px;padding:10px;display:grid;place-items:center}
+.qr img{width:100%;height:100%;image-rendering:pixelated}
+.url{font-size:13px;color:var(--mute);word-break:break-all}
+.short{margin:18px 0 6px;font:400 clamp(30px,3.2vw,44px)/1.15 'Black Han Sans',sans-serif;color:var(--wine);word-break:break-all}
+.short small{display:block;font:500 14px 'IBM Plex Sans KR',sans-serif;color:var(--mute);margin-bottom:4px}
+.gcode{margin-top:16px;background:var(--wine);color:var(--gold2);border-radius:14px;padding:14px 10px}
+.gcode span{display:block;font-size:14px;color:var(--paper);opacity:.8}
+.gcode b{font-size:clamp(44px,5vw,68px);letter-spacing:.18em;line-height:1.1;padding-left:.18em}
+.joined{margin-top:16px;background:var(--wine);border-radius:14px;padding:14px;color:var(--paper)}
+.jc{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.jc b{font-size:56px;line-height:1;color:var(--gold2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;max-height:180px;overflow:auto}
+.chips span{background:rgba(255,255,255,.1);border-radius:999px;padding:3px 12px;font-size:15px;animation:pop .4s ease-out}
+.how h2{margin:0 0 4px;font-size:clamp(32px,3.2vw,44px)}
+.how .meta{color:var(--gold2);margin:0 0 14px}
+.how .hsteps p{font-size:16px}
+.lrule{margin:14px 0;font-size:16px;color:rgba(222,236,244,.9)}
+.lrule b{color:var(--gold2)}
+
+/* 실시간 객장 */
+.side{display:flex;flex-direction:column;gap:14px}
+.livep{padding:16px 18px}
+.lv-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lv-h h2{margin:0;font-size:20px}
+.lv-h span{font-size:14px;color:var(--mute)}
+.lv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-top:8px}
+.livep h3{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:600}
+.lvr,.lvf{list-style:none;margin:0;padding:0;font-size:16px}
+.lvr li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.lvr .rk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ivory);font-size:13px;font-weight:700}
+.lvr li:first-child .rk{background:var(--gold2)}
+.lvr .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvf li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px;animation:pop .4s ease-out}
+.lvf .ago{color:var(--mute);font-size:12px;margin-right:6px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+.toast.on{opacity:1}
+.toast{width:max-content;max-width:min(90vw,560px)}
+.hit{margin:12px 0 0;font-weight:700;color:var(--wine);font-size:16px}
+@media (max-width:1100px){.setup-wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.i-cols{grid-template-columns:minmax(0,1fr)}}
+
+/* 공개 */
+.reveal{flex:1;padding:clamp(16px,2vw,28px) clamp(16px,2.4vw,32px)}
+.rv-head h2{margin:0;font-size:clamp(32px,3.4vw,46px);line-height:1.05}
+.rv-head p{margin:6px 0 18px;color:var(--gold2)}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.flip{perspective:1400px;cursor:pointer;display:grid}
+.flip-in{display:grid;height:100%;transition:transform .8s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{display:flex;flex-direction:column;grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;min-height:270px}
+.back{transform:rotateY(180deg)}
+.front .c-px b{font-size:36px}
+.front .tap{margin-top:auto;padding-top:12px;text-align:center;font-weight:700;color:var(--gold)}
+.cat{display:block;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:22px;line-height:1.2;color:var(--wine);margin:12px 0 10px}
+.stamp{position:absolute;top:14px;right:14px;border:2.5px solid var(--up);color:var(--up);font-weight:700;border-radius:8px;padding:2px 8px;transform:rotate(8deg);font-size:13px;opacity:.85}
+
+/* 모달 */
+.modal{position:fixed;inset:0;background:rgba(3,8,20,.72);display:grid;place-items:center;padding:20px;z-index:20}
+.mbox{width:100%;max-width:640px;max-height:90vh;overflow:auto;padding:26px 28px;animation:pop .35s ease-out}
+.mbox.wide{max-width:1100px}
+.mbox h2{margin:0 0 6px;color:var(--wine);font-size:26px}
+.mbox p{color:var(--mute);margin:0 0 14px}
+.mx{position:absolute;top:14px;right:14px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:var(--ivory);color:var(--ink);font-weight:600}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pick button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-align:left;min-height:62px}
+.pick button small{display:block;color:var(--mute);font-size:12px}
+.hint-big{text-align:center;padding:10px 0}
+.hint-big .seal{width:84px;height:84px;font-size:36px;margin:0 auto}
+.hint-big h3{font-size:30px;margin:12px 0 4px;color:var(--wine)}
+.hint-big blockquote{margin:16px auto 0;max-width:24em;font-size:clamp(24px,2.6vw,34px);line-height:1.4;font-weight:700;color:var(--ink)}
+.tset{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tset .btn{color:var(--ink);border-color:var(--line);background:#fff;padding:0 6px;justify-content:center;white-space:nowrap}
+.menu{display:flex;flex-direction:column;gap:10px}
+.menu .btn{color:var(--ink);border-color:var(--line);background:#fff;justify-content:flex-start}
+.menu select{min-height:48px;border-radius:12px;border:1.5px solid var(--line);padding:0 12px;background:#fff;color:var(--ink)}
+.menu details{border:1.5px dashed var(--up);border-radius:12px;padding:10px 14px}
+.menu summary{cursor:pointer;font-weight:700;color:var(--up);min-height:28px}
+.pv{border-top:1px solid var(--line);padding:12px 0}
+.pv b{display:block;margin-bottom:6px}
+
+.lb{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px}
+.lbf{display:flex;flex-direction:column;gap:10px}
+.lbf input{min-height:48px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;background:#fff;color:var(--ink)}
+.lbl{list-style:none;margin:0;padding:0;counter-reset:r}
+.lbl li{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:20px}
+.lbl .rk{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--ivory);flex:none}
+.lbl li:nth-child(1) .rk{background:#3ef08a}.lbl li:nth-child(2) .rk{background:#d4d4d8}.lbl li:nth-child(3) .rk{background:#5bd6a0}
+.lbl li:nth-child(-n+3){font-size:24px;font-weight:700}
+.lbl .nm{flex:1}
+.lbl .v{font-size:12px;border-radius:999px;padding:2px 8px;font-weight:700}
+.v.y{background:#e6f1e4;color:#2d6a2f}.v.n{background:#f7e1e1;color:#a3262c}
+.lbl .del{border:0;background:none;color:var(--mute);min-height:40px;min-width:40px;font-size:20px}
+.empty{color:var(--mute)}
+
+@media (max-width:960px){.stage{grid-template-columns:minmax(0,1fr)}.lobby{grid-template-columns:minmax(0,1fr);grid-template-areas:'join' 'how' 'lt'}.lb{grid-template-columns:minmax(0,1fr)}.lv-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.top{gap:10px}.brand b{font-size:21px}.stat b{font-size:19px}.plate b{font-size:30px}.ctrl .btn{min-height:44px;padding:0 12px}.ctrl .btn.gold{font-size:15px}}
+
+/* ---- 화면 맞춤 (프로젝터 1280×720 ~ 1920×1080) ---- */
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cards{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.c-badge{display:inline-block;font-size:11px;font-weight:700;background:var(--gold2);color:var(--wine);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.hints{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45}
+.hints b{color:var(--wine);margin-right:4px}
+@media (min-width:961px) and (min-height:560px){
+  body.fit .app{height:100vh;min-height:0}
+  body.fit .stage{min-height:0;align-items:stretch;padding-top:14px;padding-bottom:14px;grid-template-rows:minmax(0,1fr)}
+  body.fit .stage.wide-l{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+  body.fit .left,body.fit .side{min-height:0}
+  body.fit .left:not(.has-live) .cards{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  body.fit .livep{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  body.fit .lv-grid{flex:1;min-height:0;overflow:hidden}
+  body.fit .chartbox{flex:1;min-height:0}
+  body.fit .fig{flex:1;height:auto;min-height:150px}
+  body.fit .card{padding:12px 14px 10px;display:flex;flex-direction:column;min-height:0}
+  body.fit .c-px{margin-top:8px}
+  body.fit .c-px b{font-size:clamp(22px,min(4.6vh,2.5vw),48px)}
+  body.fit .c-ch{font-size:clamp(13px,2.1vh,17px)}
+  body.fit .c-sp{flex:1;height:auto;min-height:18px;max-height:90px;margin-top:6px}
+  body.fit .card .seal{width:clamp(30px,5vh,44px);height:clamp(30px,5vh,44px);font-size:clamp(14px,2.2vh,19px)}
+  body.fit .c-n b{font-size:clamp(14px,2.2vh,18px);white-space:normal;line-height:1.2;word-break:keep-all}
+  body.fit .wide-l .c-n b{font-size:clamp(13px,min(2.2vh,1.1vw),18px)}
+  body.fit .card .c-top{gap:8px}
+  body.fit .tape-in{padding:6px 0}
+  body.fit .ctrl{padding-top:10px;padding-bottom:10px}
+}
+@media (min-width:961px) and (max-height:860px){.lobby .lt{display:none}.lobby{grid-template-areas:'join how'}.center{padding-top:20px;padding-bottom:20px}}
+.qr{width:min(260px,34vh,60vw)}
+.rv-grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.face{padding:14px 16px;min-height:220px}
+.reveal .code{font-size:13px}
+.reveal .blk{padding:6px 10px}.reveal .blk.flow{padding:0}.reveal .blk-h{padding:6px 10px}
+.cat{font-size:19px;margin:10px 0 8px}
+.front .c-px b{font-size:32px}
+@media (max-height:800px){.rv-head h2{font-size:32px}.rv-head p{margin-bottom:12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.code{display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.35}
+.blk{border-radius:8px;padding:8px 12px;color:#fff;font-weight:600;width:fit-content;max-width:100%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.blk.hat{background:#0c6e40;border-radius:18px 18px 8px 8px;padding-top:10px}
+.blk.calc{background:#2f7d7a}
+.blk.flow{background:#19a463;padding:0;min-width:min(100%,260px)}
+.blk-h{padding:8px 12px}
+.blk-f{height:12px}
+.slot{margin-left:16px;padding:6px;background:rgba(245,250,252,.92);border-radius:6px 0 0 6px;display:flex;flex-direction:column;gap:4px}
+.cond{background:rgba(255,255,255,.25);border-radius:999px;padding:1px 10px;display:inline-block;word-break:keep-all;text-wrap:balance}
+
+/* ---- 시작 화면 공용: 시세판 그림 · 게임 방법 · 숨은 규칙 예시 ---- */
+.tboard{background:#050c1a;border-radius:18px;padding:12px 14px 10px;color:#e6eef2;text-align:left;box-shadow:inset 0 0 0 2px #3ef08a,inset 0 0 0 6px #050c1a,inset 0 0 0 7px rgba(62,240,138,.35),0 18px 40px rgba(0,0,0,.4)}
+.tb-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#3ef08a;padding:4px 4px 10px;border-bottom:1px dashed rgba(62,240,138,.3)}
+.tb-h b{font-family:'Black Han Sans','IBM Plex Sans KR',sans-serif;font-weight:400;font-size:16px;letter-spacing:.04em}
+.tb-live{display:inline-flex;align-items:center;gap:6px}
+.tb-live::before{content:'';width:8px;height:8px;border-radius:50%;background:#ff6b6b;animation:hblink 1.2s steps(2) infinite}
+.tb-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.tb-row .seal{width:30px;height:30px;font-size:14px}
+.tb-row b{flex:1;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flaps{display:flex;gap:2px;align-items:center;font-family:'Share Tech Mono','IBM Plex Mono',ui-monospace,monospace;font-weight:600}
+.flaps i{font-style:normal;display:grid;place-items:center;width:19px;height:27px;border-radius:4px;background:linear-gradient(#091631 50%,#071228 50%);color:#3ef08a;font-size:16px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.5)}
+.flaps i.f{animation:hflip .34s ease-in-out}
+.flaps .c{width:6px;color:#3ef08a;opacity:.6}
+.tb-row em{font-style:normal;width:16px;text-align:center;font-size:13px}
+.tb-row em.up{color:#ff8b8b}.tb-row em.dn{color:#8fb6ff}
+.tb-tape{overflow:hidden;white-space:nowrap;margin-top:8px;font-size:12px;color:rgba(222,236,244,.65)}
+.tb-tape span{display:inline-block;padding-left:100%;animation:htape 30s linear infinite}
+@keyframes hblink{50%{opacity:.25}}
+@keyframes hflip{50%{transform:rotateX(90deg)}}
+@keyframes htape{to{transform:translateX(-100%)}}
+
+.hsteps{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left}
+.hsteps li{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(62,240,138,.28);border-radius:14px;padding:12px 14px}
+.hsteps .ic{flex:none;width:40px;height:40px;border-radius:12px;background:#3ef08a;color:#0b1a3a;display:grid;place-items:center}
+.hsteps .ic svg{width:22px;height:22px}
+.hsteps b{display:block;font-size:16px;color:#3ef08a}
+.hsteps p{margin:2px 0 0;font-size:14px;line-height:1.5;color:rgba(222,236,244,.88)}
+.hsteps.light li{background:#fff;border-color:#c7d6e0}
+.hsteps.light b{color:#0b1a3a}.hsteps.light p{color:#46566b}
+.hsteps.light .ic{background:#0b1a3a;color:#3ef08a}
+
+.teaser{position:relative;background:#f5f9fb;color:#0b1a3a;border-radius:16px;padding:16px;text-align:left;box-shadow:0 0 0 1px #3ef08a inset,0 10px 26px rgba(0,0,0,.25)}
+.tz-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tz-h b{font-size:15px}
+.wax{flex:none;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0444c,#a3141c 70%);color:#fde8e8;display:grid;place-items:center;font-size:12px;font-weight:700;transform:rotate(-12deg);box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 3px rgba(255,255,255,.2)}
+.teaser .q{display:inline-block;min-width:4.5em;text-align:center;background:rgba(0,0,0,.22);border-radius:999px;padding:0 10px;letter-spacing:.2em}
+.teaser p{margin:10px 0 0;font-size:13px;color:#5a6b80}
+
+.code{color:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top" id="top" hidden>
+    <div class="brand">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="none" stroke="#3ef08a" stroke-width="3"/><path d="M48 20 L72 34 V62 L48 76 L24 62 V34 Z" fill="#142a56" stroke="#3ef08a" stroke-width="3"/><path d="M40 42a8 8 0 1 1 11 7.4c-2 .9-3 2.4-3 4.6v2" fill="none" stroke="#e6eef2" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="64" r="3.2" fill="#e6eef2"/></svg>
+      <div><b>미스터리 거래소</b><small id="subT"></small></div>
+    </div>
+    <div class="stat"><span>라운드</span><b class="num" id="tRound"></b></div>
+    <div class="stat"><span>게임 코드</span><b class="num" id="tCode"></b></div>
+    <div class="stat" id="tLiveBox" hidden><span>참가</span><b class="num" id="tLive">0명</b></div>
+    <div class="plate" id="plate"><span id="pLabel"></span><b class="num" id="pCode"></b></div>
+    <div class="stat timer" id="timer"><span>타이머</span><b class="num" id="tTime">--:--</b></div>
+  </header>
+  <div class="tape" id="tape" hidden><div class="tape-in" id="tapeIn"></div></div>
+
+  <!-- 0. 진행자 확인 (실시간 모드) -->
+  <section class="center" id="vPin" hidden>
+    <form class="cert pinbox" id="pinForm" autocomplete="off">
+      <h2>진행자 확인</h2>
+      <p>진행판을 열려면 PIN을 입력하세요. <b>처음이라면 지금 입력한 숫자가 PIN으로 정해져요.</b> 학생이 진행판 주소를 알아도 조작하지 못하게 막아 줘요.</p>
+      <input id="pin" class="num" type="password" inputmode="numeric" maxlength="12" placeholder="PIN 4자리 이상" aria-label="PIN">
+      <button class="btn dark wide">진행판 열기</button>
+      <p class="err" id="pinErr"></p>
+    </form>
+  </section>
+
+  <!-- 1. 게임 만들기 -->
+  <section class="center" id="vSetup" hidden>
+    <div class="setup-wrap">
+      <div class="intro">
+        <div class="i-title">
+          <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="none" stroke="#3ef08a" stroke-width="2.5"/><circle cx="48" cy="48" r="37" fill="none" stroke="#3ef08a" stroke-width="1" stroke-dasharray="2 4"/><path d="M48 20 L72 34 V62 L48 76 L24 62 V34 Z" fill="#142a56" stroke="#3ef08a" stroke-width="2.5"/><path d="M40 42a8 8 0 1 1 11 7.4c-2 .9-3 2.4-3 4.6v2" fill="none" stroke="#e6eef2" stroke-width="4.5" stroke-linecap="round"/><circle cx="48" cy="63" r="3" fill="#e6eef2"/></svg>
+          <div><h1 class="disp">미스터리 거래소</h1><p>주가는 우연히 움직이지 않는다. 모든 종목 뒤에는 <b>숨은 규칙</b>이 있다.</p></div>
+        </div>
+        <div class="i-cols">
+          <div id="sBoard"></div>
+          <div id="sTeaser"></div>
+        </div>
+        <div class="i-cols">
+          <div><h3>학생들은 이렇게 해요</h3><div id="sSteps"></div></div>
+          <div class="i-notes">
+            <h3>정보 교과와 이어지는 곳</h3>
+            <ul>
+              <li><b>패턴 찾기·추상화</b> 가격 기록에서 규칙을 추론해요.</li>
+              <li><b>조건문·나머지 연산·논리 연산</b> 숨은 규칙이 그대로 코드 블록이에요.</li>
+              <li><b>데이터 분석</b> 시세표와 그래프에서 근거를 찾아요.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <form class="cert setup" id="setupForm">
+        <div class="mode" id="modeChip"></div>
+        <div class="sh2"><h2>새 게임 만들기</h2><a class="btn ghost-d slidebtn" href="https://docs.google.com/presentation/d/1bwrJDAHl0KjAuEDf61pn3rZcYl9n2kbPIxF0iRzcxww/edit" target="_blank" rel="noopener" id="slideBtn">📑 규칙 슬라이드</a></div>
+        <div class="opt"><span>✅ 규칙 난이도 <em class="opt-tip">고르면 아래 설정이 추천값으로 바뀌어요</em></span><div class="segs" data-n="d"></div><small id="dNote"></small><div class="rlist" id="rList"></div></div>
+        <div class="opt"><span>라운드 수</span><div class="segs" data-n="r"></div></div>
+        <div class="opt"><span>종목 수</span><div class="segs" data-n="c"></div></div>
+        <div class="opt"><span>규칙 맞히기 보너스 (종목 하나당)</span><div class="segs" data-n="b"></div></div>
+        <div class="opt"><span>라운드 시간 (라운드가 열리면 타이머가 자동으로 시작돼요)</span><div class="segs" data-n="t"></div></div>
+        <div class="opt"><span>중간 작전 회의 라운드 (절반이 끝난 다음 라운드 하나만 이 시간으로 길게)</span><div class="segs" data-n="m"></div></div>
+        <button class="btn dark wide" style="margin-top:24px">게임 만들기</button>
+        <p class="fine">시작 자금 10만 원 · 모든 종목 1만 원에서 출발 · 힌트 1만 원</p>
+        <div class="or" id="orBox"><label for="resumeCode">다른 컴퓨터에서 하던 게임이라면</label><input id="resumeCode" class="num" maxlength="7" placeholder="게임 코드"><button type="button" class="btn ghost-d" id="resumeBtn">코드로 이어하기</button></div>
+        <p class="err" id="sErr"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. 입장 안내 -->
+  <section class="center" id="vLobby" hidden>
+    <div class="lobby">
+      <div class="cert join">
+        <h2>노트북으로 입장하세요</h2>
+        <div class="short" id="short" hidden></div>
+        <div class="qr" id="qr"></div>
+        <div class="url" id="url"></div>
+        <div class="gcode" id="gBox"><span>게임 코드</span><b class="num" id="lCode"></b></div>
+        <div class="joined" id="joined" hidden><div class="jc"><b class="num" id="jCount">0</b><span>조 입장</span></div><div class="chips" id="jChips"></div></div>
+      </div>
+      <div class="lt" id="lTeaser"></div>
+      <div class="how">
+        <h2 class="disp">게임 방법</h2>
+        <p class="meta" id="lMeta"></p>
+        <div id="lSteps"></div>
+        <p class="lrule" id="lLast"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 시세판 -->
+  <section class="stage" id="vBoard" hidden>
+    <div class="left" id="leftCol">
+      <div class="meetbar" id="meetBar" hidden></div>
+      <div class="cards" id="cards"></div>
+      <div class="cert livep" id="livePanel" hidden>
+        <div class="lv-h"><h2>실시간 객장</h2><span id="lvCount"></span></div>
+        <div class="lv-grid"><div><h3>자산 순위</h3><ol class="lvr" id="lvRank"></ol></div><div><h3>거래 소식</h3><ul class="lvf" id="lvFeed"></ul></div></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="cert chartbox"><h2>가격 흐름</h2><p id="chartSub"></p><div class="fig" id="fig"><svg id="chart" role="img" aria-label="종목별 가격 흐름 차트"></svg></div><div class="legend" id="legend"></div><div class="hints" id="hintList" hidden></div></div>
+    </div>
+  </section>
+
+  <!-- 4. 규칙 공개 -->
+  <section class="reveal" id="vReveal" hidden>
+    <div class="rv-head"><h2 class="disp">숨은 규칙 공개</h2><p>증서를 눌러 한 장씩 뒤집어 보세요. 학생들의 추리와 맞는지 확인!</p></div>
+    <div class="rv-grid" id="rvGrid"></div>
+  </section>
+
+  <nav class="ctrl" id="ctrl" hidden></nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" hidden><div class="cert mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+
+<script>
+/* ===== 미스터리 거래소 공통 엔진 (교사용·학생용이 같은 코드를 씁니다) ===== */
+const MX = (() => {
+  const ALPH = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const ROUNDS = [8, 10, 12, 15];
+  const COUNTS = [4, 5, 6, 8];
+  const DIFFS = ['쉬움', '보통', '어려움', '입문'];
+  const DIFF_ORDER = [3, 0, 1, 2]; // 화면에 보이는 순서 (입문은 코드 호환을 위해 3번)
+  const BONUSES = [0, 10000, 20000, 30000];
+  const START_CASH = 100000, START_PRICE = 10000, HINT_COST = 10000;
+
+  const STOCKS = [
+    { name: '바이트전자', tk: 'BYTE', mono: '바', color: '#b4532a' },
+    { name: '픽셀게임즈', tk: 'PIXL', mono: '픽', color: '#7a3fb0' },
+    { name: '방화벽보안', tk: 'WALL', mono: '방', color: '#2f6f5e' },
+    { name: '구름클라우드', tk: 'CLOU', mono: '구', color: '#1f8a8a' },
+    { name: '라면코딩식품', tk: 'RAMN', mono: '라', color: '#c0841a' },
+    { name: '로봇물산', tk: 'ROBO', mono: '로', color: '#5b6b2e' },
+    { name: '와이파이통신', tk: 'WIFI', mono: '와', color: '#b03a6a' },
+    { name: '버그제로소프트', tk: 'BUGZ', mono: '버', color: '#5a4636' },
+  ];
+
+  function hash(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+  function rng(a) {
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function enc(n, len) { let b = BigInt(n), s = ''; for (let i = 0; i < len; i++) { s = ALPH[Number(b & 31n)] + s; b >>= 5n; } return s; }
+  function dec(s) { let b = 0n; for (const c of s) { const i = ALPH.indexOf(c); if (i < 0) return null; b = (b << 5n) | BigInt(i); } return b; }
+  const clean = s => String(s || '').toUpperCase().replace(/[\s\-]/g, '');
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const normName = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+
+  /* ---------- 게임 코드: 시드16 + 설정8 + 검사6 = 6글자 ---------- */
+  function makeCode(o) {
+    const p = (o.seed & 0xffff) | (o.r << 16) | (o.c << 18) | (o.d << 20) | (o.b << 22);
+    return enc(BigInt(p) * 64n + BigInt(hash('G' + p) % 64), 6);
+  }
+  function parseCode(s) {
+    s = clean(s); if (s.length !== 6) return null;
+    const v = dec(s); if (v === null) return null;
+    const chk = Number(v % 64n), p = Number(v / 64n);
+    if (hash('G' + p) % 64 !== chk) return null;
+    const o = { seed: p & 0xffff, r: (p >> 16) & 3, c: (p >> 18) & 3, d: (p >> 20) & 3, b: (p >> 22) & 3 };
+    return o;
+  }
+
+  /* ---------- 숨은 규칙(메커니즘) ---------- */
+  const pct = (p, x) => p * (1 + x / 100);
+  const mul = x => (1 + x / 100).toFixed(2);
+  const other = (rand, i, N) => { let j = Math.floor(rand() * (N - 1)); if (j >= i) j++; return j; };
+  const up = x => ({ set: `가격 ← 가격 × ${mul(x)}` });
+  const dn = x => ({ set: `가격 ← 가격 × ${mul(-x)}` });
+  const nm = (g, j) => g.stocks[j].name;
+
+  const MECH = {
+    steady: {
+      cat: '매 라운드 같은 금액만큼 오른다', hint: '이 종목은 변덕이 없어요. 언제나 같은 보폭으로 걸어요.',
+      make: pick => ({ a: pick([500, 600, 700, 800]) }),
+      step: c => c.p + c.s.p.a,
+      code: s => [{ set: `가격 ← 가격 + ${fmt(s.p.a)}` }],
+    },
+    parity: {
+      cat: '라운드가 홀수인지 짝수인지에 따라 달라진다', hint: '이 종목은 숫자 2와 사이가 각별해요.',
+      make: pick => ({ odd: pick([1, 0]), u: pick([15, 18, 20]), d: pick([10, 12]) }),
+      step: c => pct(c.p, c.t % 2 === c.s.p.odd ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: `라운드 % 2 == ${s.p.odd}`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    cycle: {
+      cat: '몇 라운드마다 한 번씩 크게 오른다', hint: '참고 기다리면 큰 날이 와요. 라운드 번호를 잘 세어 보세요.',
+      make: pick => ({ k: pick([3, 4]), u: pick([30, 35, 40]), d: pick([5, 6]) }),
+      step: c => pct(c.p, c.t % c.s.p.k === 0 ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: `라운드 % ${s.p.k} == 0`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    ceiling: {
+      cat: '가격이 기준보다 높으면 떨어지고, 낮으면 오른다', hint: '이 종목 머리 위에는 보이지 않는 천장이 있어요.',
+      make: pick => ({ th: pick([11000, 12000, 13000]), u: pick([8, 10]), d: pick([18, 20, 25]) }),
+      step: c => pct(c.p, c.p >= c.s.p.th ? -c.s.p.d : c.s.p.u),
+      code: s => [{ if: `가격 ≥ ${fmt(s.p.th)}`, then: [dn(s.p.d)], else: [up(s.p.u)] }],
+    },
+    follow: {
+      cat: '다른 종목 하나를 한 박자 늦게 따라간다', hint: '이 종목은 다른 종목 하나를 몰래 지켜봐요. 그 종목이 웃으면 다음 라운드에 따라 웃어요.',
+      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([12, 15]), d: pick([8, 10]) }),
+      step: c => pct(c.p, c.ch[c.s.p.j] > 0 ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: `지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    rival: {
+      cat: '다른 종목 하나와 반대로 움직인다', hint: '이 종목에게는 라이벌이 있어요. 라이벌이 웃으면 다음 라운드에 울어요.',
+      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([12, 15]), d: pick([8, 10]) }),
+      step: c => pct(c.p, c.ch[c.s.p.j] > 0 ? -c.s.p.d : c.s.p.u),
+      code: (s, g) => [{ if: `지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다`, then: [dn(s.p.d)], else: [up(s.p.u)] }],
+    },
+    mood: {
+      cat: '시장 분위기(오른 종목 수)를 따라간다', hint: '이 종목은 눈치가 빨라요. 다들 오르면 슬쩍 따라 올라요.',
+      make: pick => ({ u: pick([10, 12]), d: pick([8, 10]) }),
+      step: c => pct(c.p, c.ch.filter(x => x > 0).length >= Math.ceil(c.N / 2) ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: `지난 라운드에 오른 종목 수 ≥ ${Math.ceil(g.N / 2)}`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    tired: {
+      cat: '연속으로 오르면 그다음엔 떨어진다', hint: '이 종목은 금방 지쳐요. 너무 오래 달리면 꼭 쉬어 가요.',
+      make: pick => ({ n: pick([2, 3]), u: pick([7, 8]), d: pick([15, 20]) }),
+      step: c => {
+        let all = c.t - 1 >= c.s.p.n;
+        for (let q = 1; q <= c.s.p.n && all; q++) if (!(c.CH[c.t - q][c.i] > 0)) all = false;
+        return pct(c.p, all ? -c.s.p.d : c.s.p.u);
+      },
+      code: s => [{ if: `최근 ${s.p.n}라운드 연속으로 올랐다`, then: [dn(s.p.d)], else: [up(s.p.u)] }],
+    },
+    dice: {
+      cat: '정해진 규칙 없이 무작위로 움직인다', hint: '이 종목은 매 라운드 주사위를 던져서 가격을 정해요.',
+      make: () => ({}),
+      step: c => pct(c.p, (hash('D' + c.code + '|' + c.i + '|' + c.t) % 31) - 15),
+      code: () => [{ set: '가격 ← 가격 × (1 + 무작위 수(-0.15 ~ 0.15))' }],
+    },
+    underdog: {
+      cat: '모든 종목 중 가장 쌀 때 크게 반등한다', hint: '이 종목은 꼴찌가 되면 이를 악물어요.',
+      make: pick => ({ u: pick([25, 30]), d: pick([4, 5]) }),
+      step: c => pct(c.p, c.p <= Math.min(...c.P) ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: '가격이 모든 종목 중 가장 낮다', then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    and: {
+      cat: '두 조건이 모두 맞을 때만 오른다 (그리고)', hint: '이 종목은 까다로워요. 조건 하나로는 절대 만족하지 않아요.',
+      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([25, 30]), d: pick([5, 6]) }),
+      step: c => pct(c.p, (c.t % 2 === 0 && c.ch[c.s.p.j] > 0) ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: `(라운드 % 2 == 0) 그리고 (지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+    or: {
+      cat: '두 조건 중 하나만 맞아도 오른다 (또는)', hint: '이 종목은 너그러워요. 두 조건 중 하나만 맞으면 돼요.',
+      make: pick => ({ th: pick([9000, 9500]), k: pick([3, 4]), u: pick([12, 15]), d: pick([10, 12]) }),
+      step: c => pct(c.p, (c.p < c.s.p.th || c.t % c.s.p.k === 0) ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: `(가격 < ${fmt(s.p.th)}) 또는 (라운드 % ${s.p.k} == 0)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+    },
+  };
+  const POOLS = [
+    ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival'],
+    ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival', 'mood', 'tired', 'dice'],
+    ['parity', 'cycle', 'ceiling', 'follow', 'rival', 'mood', 'tired', 'dice', 'underdog', 'and', 'or'],
+    ['steady', 'parity', 'cycle', 'ceiling'],
+  ];
+  const DIFF_NOTE = [
+    '입문 규칙에 다른 종목과 비교하는 규칙 2가지가 더해져요 · 두 번째 게임에 추천',
+    '시장 분위기·연속 상승·무작위 규칙이 섞여요',
+    '"그리고/또는" 복합 조건, 꼴찌 반등까지 등장해요',
+    '종목마다 자기 가격만 보면 풀리는 규칙 4가지 · 첫 게임·규칙 설명하는 날에 추천',
+  ];
+
+  const clampP = x => Math.max(100, Math.round(x / 100) * 100);
+
+  function build(code) {
+    const o = parseCode(code); if (!o) return null;
+    const R = ROUNDS[o.r], N = COUNTS[o.c], D = o.d, BONUS = BONUSES[o.b];
+    const rand = rng(hash('S' + o.seed));
+    const pick = a => a[Math.floor(rand() * a.length)];
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const stocks = shuffle(STOCKS).slice(0, N).map(s => ({ ...s }));
+    let order = shuffle(POOLS[D]);
+    while (order.length < N) order = order.concat(shuffle(POOLS[D]));
+    stocks.forEach((s, i) => { s.mech = order[i]; s.p = MECH[s.mech].make(pick, rand, i, N); });
+    const g = { code: clean(code), o, R, N, D, BONUS, stocks };
+    const P = [stocks.map(() => START_PRICE)], CH = [stocks.map(() => 0)];
+    for (let t = 1; t <= R; t++) {
+      const prev = P[t - 1], ch = CH[t - 1];
+      const next = stocks.map((s, i) => clampP(MECH[s.mech].step({ t, i, p: prev[i], P: prev, ch, CH, N, s, code: g.code })));
+      P.push(next); CH.push(next.map((v, i) => v - prev[i]));
+    }
+    g.P = P; g.CH = CH;
+    return g;
+  }
+
+  /* ---------- 라운드 개장 코드 (3글자) ---------- */
+  function roundCode(g, r) {
+    if (!g.codes) {
+      g.codes = [null]; const used = new Set();
+      for (let q = 1; q <= g.R + 1; q++) {
+        let k = 0, c;
+        do { c = enc(hash('R' + g.code + '|' + q + '|' + k++) % 32768, 3); } while (used.has(c));
+        used.add(c); g.codes.push(c);
+      }
+    }
+    return g.codes[r];
+  }
+  function findRound(g, s, from) {
+    s = clean(s); if (s.length !== 3) return 0;
+    for (let r = from; r <= g.R + 1; r++) if (roundCode(g, r) === s) return r;
+    return 0;
+  }
+
+  /* ---------- 비밀 거래 코드 (12글자, 받는 계좌에서만 열림) ---------- */
+  function makeTransfer(g, from, to, item, amount, nonce) {
+    const chk = hash(['T', g.code, item, amount, nonce, from, to].join('|')) % 8192;
+    let v = BigInt(item);
+    v = (v << 14n) | BigInt(amount); v = (v << 9n) | BigInt(nonce % 512);
+    v = (v << 20n) | dec(from); v = (v << 13n) | BigInt(chk);
+    return enc(v, 12);
+  }
+  function readTransfer(g, code, me) {
+    code = clean(code); if (code.length !== 12) return null;
+    let v = dec(code); if (v === null) return null;
+    const chk = Number(v & 8191n); v >>= 13n;
+    const from = enc(v & 0xFFFFFn, 4); v >>= 20n;
+    const nonce = Number(v & 511n); v >>= 9n;
+    const amount = Number(v & 16383n); v >>= 14n;
+    const item = Number(v & 15n);
+    if (hash(['T', g.code, item, amount, nonce, from, me].join('|')) % 8192 !== chk) return null;
+    if (item > g.N || amount <= 0) return null;
+    return { item, amount, nonce, from, key: code };
+  }
+
+  /* ---------- 정산 인증 코드 (4글자) ---------- */
+  const proof = (g, name, asset) => enc(hash(['F', g.code, normName(name), Math.round(asset)].join('|')) % 1048576, 4);
+  const newAcct = () => enc(Math.floor(Math.random() * 1048576), 4);
+
+  /* ---------- 규칙을 블록 코드로 그리기 ---------- */
+  function blocks(list) {
+    return list.map(b => b.set
+      ? `<div class="blk calc">${esc(b.set)}</div>`
+      : `<div class="blk flow"><div class="blk-h">만약 <span class="cond">${esc(b.if)}</span> 이라면</div><div class="slot">${blocks(b.then)}</div><div class="blk-h">아니면</div><div class="slot">${blocks(b.else)}</div><div class="blk-f"></div></div>`).join('');
+  }
+  const codeHTML = (g, i) => `<div class="code"><div class="blk hat">라운드가 끝날 때마다</div>${blocks(MECH[g.stocks[i].mech].code(g.stocks[i], g))}</div>`;
+  const cats = g => POOLS[g.D].map(k => ({ k, label: MECH[k].cat }));
+
+  return { STOCKS, ALPH, ROUNDS, COUNTS, DIFFS, DIFF_ORDER, BONUSES, DIFF_NOTE, START_CASH, START_PRICE, HINT_COST, MECH, POOLS,
+    hash, enc, dec, clean, fmt, esc, normName, makeCode, parseCode, build, roundCode, findRound,
+    makeTransfer, readTransfer, proof, newAcct, codeHTML, cats };
+})();
+if (typeof module !== 'undefined') module.exports = MX;
+
+/* ===== 공용: 실시간 연결 + 시작 화면 그림 ===== */
+const NET = (() => {
+  // 구글 서버로 보낼 값은 JSON으로 한 번 걸러서(undefined 등 제거) 보냅니다
+  const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  const gs = typeof google !== 'undefined' && google.script && google.script.run;
+  if (gs) {
+    const call = (fn, ...a) => new Promise((res, rej) => google.script.run
+      .withSuccessHandler(res)
+      .withFailureHandler(e => rej(e && e.message ? e : new Error(String(e))))[fn](...a.map(clean)));
+    return { call, gh: false };
+  }
+  // 깃허브 페이지에서 열었을 때: 같은 구글 스크립트(기록 시트)에 직접 요청해요
+  const API = 'https://script.google.com/macros/s/AKfycbwx2ilEzMuGaM28leWHN33JAryVlkgPrPsvpjIdS4Lh_AVvafqSFNkyr9z8ghXAv-fw-g/exec';
+  if (API.indexOf('http') !== 0) return null;
+  const call = async (fn, ...a) => {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args: a.map(clean) }) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    return j.ok === undefined ? null : j.ok;
+  };
+  const base = location.origin + location.pathname.replace('teacher.html', '').replace('index.html', '');
+  return { call, gh: true, base };
+})();
+
+/* ---------- 실시간 연결 (Firebase) ----------
+   게임 상태·비밀 거래·조 현황을 Firebase로 즉시 주고받습니다.
+   Firebase에 연결하지 못하면 구글 스크립트 확인(예비 연결)만으로도 게임은 그대로 돌아가요. */
+const RT = (() => {
+  const CFG = {
+    apiKey: 'AIzaSyCsc7aysG5iSPLAm5jw54ALbZcx2VKdzTQ',
+    authDomain: 'mystery-exchange-6e87e.firebaseapp.com',
+    databaseURL: 'https://mystery-exchange-6e87e-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'mystery-exchange-6e87e',
+    appId: '1:294515031005:web:ab169c93ff334a70225434',
+  };
+  const SDK = 'https://www.gstatic.com/firebasejs/10.12.5/';
+  let db = null, ready = null, up = false, offset = 0;
+  const subs = [];
+  const watchers = [];
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  function start() {
+    if (ready) return ready;
+    ready = new Promise(res => {
+      const t = setTimeout(() => res(false), 12000);
+      (async () => {
+        try {
+          if (!window.firebase) { await load(SDK + 'firebase-app-compat.js'); await Promise.all([load(SDK + 'firebase-auth-compat.js'), load(SDK + 'firebase-database-compat.js')]); }
+          const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CFG);
+          const cred = app.auth().currentUser || (await app.auth().signInAnonymously()).user;
+          RT.uid = cred.uid;
+          db = app.database();
+          db.ref('.info/connected').on('value', s => { up = !!s.val(); watchers.forEach(f => f(up)); });
+          db.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+          clearTimeout(t); res(true);
+        } catch (e) { clearTimeout(t); res(false); }
+      })();
+    });
+    return ready;
+  }
+  const clean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+  const ok = () => !!db;
+  return {
+    uid: '', start, ok,
+    live: () => !!db && up,
+    now: () => Date.now() + offset,
+    onStatus: f => watchers.push(f),
+    on(path, cb) { if (!db) return () => {}; const r = db.ref(path), h = s => cb(s.val()); r.on('value', h, () => {}); subs.push([r, h]); return () => r.off('value', h); },
+    onAdd(path, cb) { if (!db) return () => {}; const r = db.ref(path), h = s => cb(s.val(), s.key); r.on('child_added', h, () => {}); subs.push([r, h, 'child_added']); return () => r.off('child_added', h); },
+    set: (path, v) => db ? db.ref(path).set(clean(v)).then(() => true, () => false) : Promise.resolve(false),
+    update: (path, v) => db ? db.ref(path).update(clean(v)).then(() => true, () => false) : Promise.resolve(false),
+    push: (path, v) => db ? db.ref(path).push(clean(v)).then(() => true, () => false) : Promise.resolve(false),
+    remove: path => db ? db.ref(path).remove().then(() => true, () => false) : Promise.resolve(false),
+    offAll() { subs.splice(0).forEach(([r, h, ev]) => r.off(ev || 'value', h)); },
+  };
+})();
+
+const HERO = (() => {
+  const ic = {
+    trade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>',
+    find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8.5 9a2 2 0 1 1 2.5 1.9c-.6.2-1 .7-1 1.3v.3"/></svg>',
+    deal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  };
+  const board = () => {
+    const rows = MX.STOCKS.slice(0, 4).map((s, k) => `<div class="tb-row"><span class="seal" style="--c:${s.color}">${s.mono}</span><b>${s.name}</b>
+      <span class="flaps"><i>?</i><i>?</i><span class="c">,</span><i>?</i><i>?</i><i>?</i></span><em class="${k % 2 ? 'dn' : 'up'}">${k % 2 ? '▼' : '▲'}</em></div>`).join('');
+    const tape = MX.STOCKS.map(s => `${s.tk} ?,??? `).join('· ') + '· 가격은 우연히 움직이지 않는다 · 규칙을 찾는 사람이 이긴다 ·';
+    return `<div class="tboard" aria-hidden="true"><div class="tb-h"><b>오늘의 시세</b><span class="tb-live">거래 중</span></div>${rows}<div class="tb-tape"><span>${tape}</span></div></div>`;
+  };
+  const steps = (light, bonus) => `<ol class="hsteps${light ? ' light' : ''}">
+    <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 종목을 사고팔아 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
+    <li><span class="ic">${ic.find}</span><div><b>2. 숨은 규칙 추리</b><p>종목마다 가격을 움직이는 비밀 규칙이 있어요. 가격 기록에서 패턴을 찾아 맞히면 ${bonus ? '보너스!' : '승리에 가까워져요.'}</p></div></li>
+    <li><span class="ic">${ic.deal}</span><div><b>3. 비밀 거래</b><p>다른 조와 몰래 현금이나 주식을 주고받을 수 있어요. 믿을지 말지는 여러분의 선택.</p></div></li></ol>`;
+  const teaser = () => `<div class="teaser"><div class="tz-h"><span class="wax">기밀</span><b>예를 들면, 이런 규칙이 숨어 있어요</b></div>
+    <div class="code"><div class="blk hat">라운드가 끝날 때마다</div><div class="blk flow"><div class="blk-h">만약 <span class="cond q">???</span> 이라면</div><div class="slot"><div class="blk calc">가격 ← 가격 × <span class="q">?.??</span></div></div><div class="blk-h">아니면</div><div class="slot"><div class="blk calc">가격 ← 가격 × <span class="q">?.??</span></div></div><div class="blk-f"></div></div></div>
+    <p>조건과 숫자는 비밀이에요. 라운드마다 바뀌는 가격을 보고 알아내야 해요.</p></div>`;
+  function animate(root) {
+    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cells = [...root.querySelectorAll('.flaps i')];
+    if (!cells.length) return;
+    setInterval(() => {
+      if (!root.offsetParent) return;
+      const c = cells[Math.floor(Math.random() * cells.length)];
+      c.classList.remove('f'); void c.offsetWidth; c.classList.add('f');
+      setTimeout(() => { c.textContent = Math.random() < .5 ? '?' : String(Math.floor(Math.random() * 10)); }, 170);
+      if (Math.random() < .25) {
+        const em = c.closest('.tb-row').querySelector('em'), u = Math.random() < .5;
+        em.className = u ? 'up' : 'dn'; em.textContent = u ? '▲' : '▼';
+      }
+    }, 240);
+  }
+  return { board, steps, teaser, animate };
+})();
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const { fmt, esc } = MX;
+const LIVE = !!NET;
+const STUDENT_URL = 'https://claude.ai/artifact/XGJdrcSsTJktBd38gbfv3j';
+const ls = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+let S = ls.get('mx-t') || {};
+let G = S.code ? MX.build(S.code) : null;
+if (G && S.end) G.R = S.end;
+if (!G) S = { view: 'setup', sound: S.sound !== false };
+let PIN = ls.get('mx-t-pin') || '', srv = { url: '', sheetUrl: '' }, LD = { players: [], feed: [] }, pollT = null, pBusy = false;
+const TSEC = [0, 60, 90, 120, 180];
+const MSEC = [0, 240, 300];
+const SLIDES = 'https://docs.google.com/presentation/d/1bwrJDAHl0KjAuEDf61pn3rZcYl9n2kbPIxF0iRzcxww/edit';
+$('#slideBtn').href = SLIDES;
+const save = () => ls.set('mx-t', S);
+const cls = d => d > 0 ? 'up' : d < 0 ? 'dn' : 'fl';
+const arrow = d => d > 0 ? '▲' : d < 0 ? '▼' : '—';
+const seal = s => `<span class="seal" style="--c:${s.color}">${s.mono}</span>`;
+const shown = () => S.round <= 0 ? 0 : Math.min(S.round - 1, G.R);
+const studentUrl = () => LIVE ? srv.url : STUDENT_URL;
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3000); }
+
+/* ---------- 시작 화면 그림 ---------- */
+$('#sBoard').innerHTML = HERO.board();
+$('#sTeaser').innerHTML = HERO.teaser();
+$('#sSteps').innerHTML = HERO.steps(false, true);
+HERO.animate($('#sBoard'));
+$('#modeChip').className = 'mode' + (LIVE ? ' live' : '');
+$('#modeChip').textContent = LIVE ? '실시간 연결 모드 · 학생 화면이 자동으로 따라오고, 기록은 구글 시트에 저장돼요' : '코드 모드 · 학생들이 선생님 화면의 코드를 입력해 따라와요';
+$('#orBox').hidden = LIVE;
+
+/* ---------- 서버 연결 (실시간 모드) ---------- */
+const statusOf = () => S.view === 'lobby' ? 'lobby' : S.view === 'reveal' ? 'reveal' : S.round > G.R ? 'final' : 'play';
+function push(extra, status) {
+  if (!LIVE || !G) return;
+  const st = { code: G.code, round: S.round, end: S.end || 0, hints: S.hints, rev: S.rev, status: status || statusOf(), timerEnd: S.timerEnd || 0, brk: S.brk ? 1 : 0 };
+  if (rtHost) {
+    // Firebase 서버 시계 기준 마감 시각을 함께 보내서 모든 조의 타이머가 같은 시각에 끝나요
+    RT.set(`mx/${G.code}/live`, Object.assign({}, st, { tEnd: S.timerEnd ? S.timerEnd - Date.now() + RT.now() : 0, t: RT.now() }));
+    RT.set('current', { code: G.code, status: st.status, t: RT.now() });
+  }
+  NET.call('tSetGame', PIN, st, extra || null)
+    .catch(e => toast('서버에 저장하지 못했어요 · ' + (e.message || '')));
+}
+
+/* ---------- 실시간(Firebase): 진행판이 방장 ---------- */
+let rtHost = false, rtP = {}, rtFeed = {}, rtFor = '';
+const hostKey = code => 'K' + MX.hash('MXK|' + PIN + '|' + code);
+function rtStart() {
+  if (!LIVE || !G || rtFor === G.code) return;
+  const code = G.code; rtFor = code; rtHost = false; rtP = {}; rtFeed = {};
+  RT.start().then(async ok => {
+    if (!ok || rtFor !== code) return;
+    RT.offAll();
+    const key = hostKey(code);
+    await RT.set(`mx/${code}/key`, key);               // 처음 한 번만 저장돼요 (이미 있으면 무시)
+    rtHost = await RT.set(`mx/${code}/hosts/${RT.uid}`, key);
+    RT.on(`mx/${code}/p`, v => { rtP = v || {}; liveSoon(); });
+    RT.on(`mx/${code}/feed`, v => { rtFeed = v || {}; liveSoon(); });
+    if (rtHost) push(null);
+    renderTop();
+  });
+}
+let liveRaf = 0;
+const liveSoon = () => { if (!liveRaf) liveRaf = requestAnimationFrame(() => { liveRaf = 0; renderLive(); }); };
+function liveData() {
+  const map = {};
+  (LD.players || []).forEach(p => { map[p.acct] = Object.assign({}, p); });
+  Object.keys(rtP).forEach(a => { const r = rtP[a] || {}; if (!map[a] || (r.t || 0) >= (map[a].t || 0)) map[a] = Object.assign(map[a] || {}, r, { acct: a, name: (map[a] && map[a].name) || r.name }); });
+  const seen = new Set(), feed = [];
+  (LD.feed || []).concat(Object.values(rtFeed)).sort((a, b) => b.t - a.t).forEach(f => { const k = f.t + '|' + f.text; if (!seen.has(k)) { seen.add(k); feed.push(f); } });
+  return { players: Object.values(map), feed };
+}
+const priceRows = k => ({ round: k, list: G.stocks.map((s, i) => [s.name, G.P[k][i], G.CH[k][i]]) });
+function startPoll() {
+  clearTimeout(pollT); rtStart();
+  const loop = async () => { await poll(); pollT = setTimeout(loop, RT.live() && rtHost ? 6000 : 2500); };
+  loop();
+}
+async function poll() {
+  if (pBusy || !G || !LIVE) return; pBusy = true;
+  try { LD = await NET.call('tPoll', PIN, G.code); renderLive(); } catch (e) {}
+  finally { pBusy = false; }
+}
+$('#pinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pin = $('#pin').value.trim();
+  if (pin.length < 4) { $('#pinErr').textContent = 'PIN은 4자리 이상이에요.'; return; }
+  $('#pinErr').textContent = '확인하는 중…';
+  try { const r = await NET.call('tHello', pin); PIN = pin; ls.set('mx-t-pin', pin); $('#pinErr').textContent = ''; afterAuth(r); }
+  catch (err) { $('#pinErr').textContent = err.message || '연결하지 못했어요.'; }
+});
+async function auth() {
+  if (PIN) { try { return afterAuth(await NET.call('tHello', PIN)); } catch (e) { PIN = ''; } }
+  show('pin'); $('#pin').focus();
+}
+function afterAuth(r) {
+  srv = r;
+  if (NET.gh) srv.url = NET.base;
+  const g = r.game, gg = g && g.status !== 'closed' && MX.build(g.code);
+  if (gg) {
+    const same = S.code === g.code;
+    G = gg; if (g.end) G.R = g.end;
+    S = { code: g.code, round: g.round, end: g.end || 0, hints: g.hints || [], rev: g.rev || [], board: same ? S.board || [] : [], sound: S.sound !== false,
+      timerEnd: same ? S.timerEnd || 0 : 0, roundSec: same && S.roundSec != null ? S.roundSec : roundSec(), meetSec: same && S.meetSec != null ? S.meetSec : meetSec(), brk: !!g.brk, view: { lobby: 'lobby', reveal: 'reveal' }[g.status] || 'board' };
+    save(); startPoll();
+  } else { G = null; S = { view: 'setup', sound: S.sound !== false }; }
+  go(S.view, null, true);
+}
+
+/* ---------- 소리 ---------- */
+let ac;
+function bell(times = 2) {
+  if (!S.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    for (let k = 0; k < times; k++) [880, 1320].forEach((f, j) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + k * 0.32 + j * 0.02;
+      o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22 / (j + 1), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1);
+    });
+  } catch (e) {}
+}
+
+/* ---------- 모달 ---------- */
+function modal(html, wide) { const b = $('#mbox'); b.className = 'cert mbox' + (wide ? ' wide' : ''); b.innerHTML = `<button class="mx" data-close>닫기</button>` + html; $('#modal').hidden = false; }
+const closeModal = () => { $('#modal').hidden = true; $('#mbox').innerHTML = ''; };
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ---------- 1. 게임 만들기 ---------- */
+const OPTS = {
+  r: { list: MX.ROUNDS.map(v => v + '라운드'), def: 1 },
+  c: { list: MX.COUNTS.map(v => v + '종목'), def: 0 },
+  d: { list: MX.DIFFS, def: 3, order: MX.DIFF_ORDER },
+  b: { list: MX.BONUSES.map(v => v ? (v / 10000) + '만 원' : '없음'), def: 2 },
+  t: { list: TSEC.map(v => v ? (v >= 60 ? Math.floor(v / 60) + '분' : '') + (v % 60 ? ' ' + v % 60 + '초' : '') : '자동 없음'), def: 2 },
+  m: { list: MSEC.map(v => v ? v / 60 + '분' : '없음'), def: 2 },
+};
+document.querySelectorAll('.segs').forEach(el => {
+  const n = el.dataset.n;
+  const order = OPTS[n].order || OPTS[n].list.map((_, i) => i);
+  el.innerHTML = order.map(i => `<label><input type="radio" name="${n}" value="${i}" ${i === OPTS[n].def ? 'checked' : ''}><span>${OPTS[n].list[i]}</span></label>`).join('');
+});
+// 난이도별 추천 설정: [라운드, 종목, 보너스, 라운드 시간, 회의 시간] 버튼 번호 (엔진 순서: 0 쉬움 · 1 보통 · 2 어려움 · 3 입문)
+const PRESET = { 3: [1, 0, 1, 3, 2], 0: [1, 1, 2, 3, 2], 1: [2, 2, 2, 3, 2], 2: [3, 3, 3, 3, 2] };
+const pick = (n, i) => { const r = document.querySelector(`input[name=${n}][value="${i}"]`); if (r) r.checked = true; };
+function dNote() {
+  const d = +document.querySelector('input[name=d]:checked').value;
+  $('#dNote').textContent = MX.DIFF_NOTE[d];
+  const ord = MX.DIFF_ORDER, prev = ord.indexOf(d) > 0 ? MX.POOLS[ord[ord.indexOf(d) - 1]] : [];
+  $('#rList').innerHTML = `<b>이 난이도에 숨을 수 있는 규칙 ${MX.POOLS[d].length}가지</b><ul>${MX.POOLS[d].map(k => `<li>${esc(MX.MECH[k].cat)}${prev.length && !prev.includes(k) ? '<i>NEW</i>' : ''}</li>`).join('')}</ul>`;
+}
+function applyPreset() { const p = PRESET[+document.querySelector('input[name=d]:checked').value]; ['r', 'c', 'b', 't', 'm'].forEach((n, k) => pick(n, p[k])); }
+document.querySelectorAll('input[name=d]').forEach(r => r.addEventListener('change', () => { applyPreset(); dNote(); }));
+applyPreset(); dNote();
+$('#setupForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = n => +document.querySelector(`input[name=${n}]:checked`).value;
+  ls.set('mx-t-roundsec', String(TSEC[v('t')]));
+  ls.set('mx-t-meet', String(MSEC[v('m')]));
+  begin(MX.makeCode({ seed: Math.floor(Math.random() * 65536), r: v('r'), c: v('c'), d: v('d'), b: v('b') }));
+});
+$('#resumeBtn').onclick = () => {
+  const g = MX.build($('#resumeCode').value);
+  if (!g) { $('#sErr').textContent = '게임 코드가 맞지 않아요.'; return; }
+  begin(g.code); hostMenu();
+};
+function begin(code) {
+  G = MX.build(code);
+  S = { code: G.code, round: 0, view: 'lobby', hints: [], board: [], rev: [], sound: S.sound !== false, timerEnd: 0, roundSec: roundSec(), meetSec: meetSec(), brk: false };
+  LD = { players: [], feed: [] }; rtFor = ''; rtP = {}; rtFeed = {};
+  save();
+  go('lobby', { meta: { rounds: G.R, n: G.N, diff: MX.DIFFS[G.D], bonus: G.BONUS, rules: G.stocks.map(s => `${s.name}: ${MX.MECH[s.mech].cat}`).join(' / ') } });
+  if (LIVE) startPoll();
+}
+
+/* ---------- 화면 전환 ---------- */
+function show(view) {
+  ['Pin', 'Setup', 'Lobby', 'Board', 'Reveal'].forEach(v => $('#v' + v).hidden = v.toLowerCase() !== view);
+  const inGame = !['setup', 'pin'].includes(view);
+  $('#top').hidden = $('#ctrl').hidden = !inGame;
+  $('#tape').hidden = view !== 'board';
+}
+function go(view, extra, quiet) {
+  S.view = view; save(); show(view);
+  document.body.classList.toggle('fit', view === 'board');
+  if (view === 'setup' || view === 'pin') return;
+  if (!quiet) push(extra);
+  document.body.classList.toggle('live-on', LIVE);
+  renderTop(); renderCtrl();
+  if (view === 'lobby') renderLobby();
+  if (view === 'board') renderBoard();
+  if (view === 'reveal') renderReveal();
+  renderLive();
+  window.scrollTo(0, 0);
+}
+function renderTop() {
+  $('#subT').textContent = `${MX.DIFFS[G.D]} · ${G.N}종목 · 시작 자금 ${fmt(MX.START_CASH)}원`;
+  $('#tRound').textContent = S.round <= 0 ? '대기' : S.round > G.R ? '정산' : `${S.round} / ${G.R}`;
+  $('#tCode').textContent = G.code;
+  $('#tLiveBox').hidden = !LIVE;
+  $('#plate').hidden = LIVE || S.round <= 0;
+  $('#pLabel').textContent = S.round > G.R ? '최종 정산 코드' : `${S.round}라운드 개장 코드`;
+  $('#pCode').textContent = S.round > 0 ? MX.roundCode(G, S.round) : '';
+}
+function renderCtrl() {
+  const ic = {
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    time: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
+    hint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>',
+    rank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>',
+  };
+  let h = `<button class="btn" data-a="menu">${ic.menu}진행자 메뉴</button>`;
+  if (S.view === 'lobby') h += `<span class="sp"></span>` + (S.round > 0 ? `<button class="btn gold" data-a="board">시세판으로 돌아가기 ▶</button>` : `<button class="btn gold" data-a="open">1라운드 개장 ▶</button>`);
+  if (S.view === 'board') {
+    h += `<button class="btn" data-a="timer">${ic.time}타이머</button><button class="btn" data-a="hint">${ic.hint}힌트 공개</button><button class="btn" data-a="rank">${ic.rank}순위표</button><span class="sp"></span>`;
+    if (S.round >= 1 && S.round < G.R) h += `<button class="btn" data-a="end">여기서 끝내기</button>`;
+    h += S.round <= G.R ? `<button class="btn gold" data-a="close">${S.round < G.R ? `${S.round}라운드 마감 → ${S.round + 1}라운드 개장` : `${G.R}라운드 마감 → 최종 정산`} ▶</button>` : `<button class="btn gold" data-a="reveal">숨은 규칙 공개 ▶</button>`;
+  }
+  if (S.view === 'reveal') h += `<button class="btn" data-a="rank">${ic.rank}순위표</button><span class="sp"></span><button class="btn" data-a="board">시세판으로</button><button class="btn" data-a="all">모두 공개</button><button class="btn gold" data-a="next">다음 증서 뒤집기 ▶</button>`;
+  $('#ctrl').innerHTML = h;
+}
+$('#ctrl').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  ({
+    menu: hostMenu, timer: timerModal, hint: hintModal, rank: rankModal,
+    open: () => { S.round = 1; autoTimer(); bell(1); go('board', { prices: priceRows(0) }); popPlate(); },
+    close: closeRound,
+    end: endEarly,
+    reveal: () => {
+      const waiting = LIVE ? liveData().players.filter(p => !p.final).length : 0;
+      if (!waiting) return go('reveal');
+      modal(`<h2>규칙을 공개할까요?</h2><p>아직 정산하지 않은 조가 <b>${waiting}개</b> 있어요. 공개하면 그 조는 지금 고른 추리 그대로 자동 정산돼요.</p><div style="display:flex;gap:10px"><button class="btn ghost-d" data-close>조금 더 기다리기</button><button class="btn dark" id="rvYes">지금 공개</button></div>`);
+      $('#rvYes').onclick = () => { closeModal(); go('reveal'); };
+    },
+    board: () => go('board'),
+    next: () => { const i = G.stocks.findIndex((s, k) => !S.rev.includes(k)); if (i >= 0) flip(i); else rankModal(); },
+    all: () => { G.stocks.forEach((s, i) => { if (!S.rev.includes(i)) S.rev.push(i); }); save(); renderReveal(); renderLive(); },
+  })[b.dataset.a]();
+});
+
+/* ---------- 2. 입장 안내 ---------- */
+function renderLobby() {
+  $('#lCode').textContent = G.code;
+  $('#lMeta').textContent = `${G.R}라운드 · ${G.N}개 종목 · 난이도 ${MX.DIFFS[G.D]} · 시작 자금 ${fmt(MX.START_CASH)}원${G.BONUS ? ` · 규칙 맞히면 종목당 ${fmt(G.BONUS)}원` : ''}`;
+  $('#lSteps').innerHTML = HERO.steps(false, !!G.BONUS);
+  $('#lTeaser').innerHTML = HERO.teaser();
+  $('#lLast').innerHTML = LIVE ? '라운드는 선생님이 넘기면 여러분 화면도 <b>자동으로</b> 넘어가요. 마지막에 총자산이 가장 큰 사람이 우승!'
+    : '라운드마다 화면 위쪽 금색 명판의 <b>개장 코드</b>를 입력해 따라오세요. 마지막에 총자산이 가장 큰 사람이 우승!';
+  $('#gBox').hidden = LIVE; $('#joined').hidden = !LIVE;
+  const url = studentUrl(), hasUrl = String(url).indexOf('https:') === 0;
+  const short = ls.get('mx-t-short') || '';
+  $('#short').hidden = !short;
+  if (short) $('#short').innerHTML = `<small>주소창에 입력하세요</small>${esc(short)}`;
+  $('#url').textContent = short ? '' : hasUrl ? url : '학생용 페이지 주소를 공유해 주세요';
+  $('#qr').hidden = !hasUrl || !!short;
+  if (hasUrl && !short) drawQR(url);
+}
+function drawQR(url) {
+  const box = $('#qr');
+  const make = () => { try { const q = window.qrcode(0, 'M'); q.addData(url); q.make(); box.innerHTML = `<img alt="학생용 페이지 QR 코드" src="${q.createDataURL(8, 2)}">`; } catch (e) { box.hidden = true; } };
+  if (window.qrcode) return make();
+  box.innerHTML = '<span style="color:var(--mute);font-size:14px">QR 불러오는 중…</span>';
+  const sc = document.createElement('script');
+  sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+  sc.onload = make; sc.onerror = () => { box.hidden = true; };
+  document.head.appendChild(sc);
+}
+
+/* ---------- 실시간 화면 갱신 ---------- */
+const val = p => p.final ? p.final.total : (p.asset || 0);
+function ago(t) { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 20 ? '방금' : s < 60 ? `${s}초 전` : `${Math.floor(s / 60)}분 전`; }
+function renderLive() {
+  if (!LIVE || !G) return;
+  const L = liveData(), ps = L.players;
+  $('#tLive').textContent = ps.length + '조';
+  if (S.view === 'lobby') {
+    $('#jCount').textContent = ps.length;
+    $('#jChips').innerHTML = ps.map(p => `<span>${esc(p.name)}</span>`).join('') || '<span style="opacity:.7;animation:none">아직 아무도 없어요</span>';
+  }
+  const panel = $('#livePanel'); panel.hidden = false;
+  if (S.view === 'board') {
+    const traded = ps.filter(p => p.tr === S.round).length, settled = ps.filter(p => p.final).length;
+    $('#lvCount').textContent = (rtHost && RT.live() ? '⚡ 실시간 · ' : '') + (S.round > G.R ? `참가 ${ps.length}조 · 정산 ${settled}조` : `참가 ${ps.length}조 · 이번 라운드 거래 ${traded}조`);
+    const top = ps.slice().sort((a, b) => val(b) - val(a)).slice(0, 8);
+    $('#lvRank').innerHTML = top.map((p, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(p.name)}</span><b class="num">${fmt(val(p))}</b></li>`).join('') || '<li class="empty">아직 기록이 없어요</li>';
+    $('#lvFeed').innerHTML = L.feed.slice(0, 10).map(f => `<li><span class="ago">${ago(f.t)}</span>${esc(f.text)}</li>`).join('') || '<li class="empty">거래가 시작되면 여기에 떠요</li>';
+  }
+  if (S.view === 'reveal') G.stocks.forEach((s, i) => {
+    const el = document.querySelector(`[data-hit="${i}"]`); if (!el) return;
+    const tried = ps.filter(p => p.guesses && p.guesses[i]).length, hit = ps.filter(p => p.guesses && p.guesses[i] === s.mech).length;
+    el.textContent = ps.length ? `맞힌 조 ${hit} / 추리한 조 ${tried}` : '';
+  });
+  if ($('#lbList')) renderRank();
+}
+
+/* ---------- 3. 시세판 ---------- */
+function renderBoard(from) {
+  const k = shown(), cur = G.P[k], prev = k > 0 ? G.P[k - 1] : cur;
+  $('#cards').innerHTML = G.stocks.map((s, i) => {
+    const d = cur[i] - prev[i];
+    return `<article class="cert card" data-i="${i}"><div class="c-top">${seal(s)}<div class="c-n"><b>${esc(s.name)}${S.hints.includes(i) ? '<span class="c-badge">힌트</span>' : ''}</b><span class="num">${s.tk}</span></div></div>
+      <div class="c-px num"><b data-v="${cur[i]}">${fmt(from ? from[i] : cur[i])}</b><small>원</small></div>
+      <div class="c-ch num ${cls(d)}">${k ? `${arrow(d)} ${fmt(Math.abs(d))} · ${(Math.abs(d) / prev[i] * 100).toFixed(1)}%` : '시작 가격'}</div>
+      ${spark(G.P.slice(0, k + 1).map(r => r[i]), s.color)}</article>`;
+  }).join('');
+  const mb = $('#meetBar'); mb.hidden = !S.brk;
+  if (S.brk) mb.innerHTML = `<b>${S.round}라운드 · 작전 회의 라운드</b><span class="num" id="meetLeft"></span><p>절반이 지났어요! 이번 라운드는 시간이 길어요. 조끼리 지금까지의 가격을 같이 보며 규칙을 의논하고, 사고팔기·비밀 거래도 그대로 할 수 있어요.</p>`;
+  $('#cards').style.setProperty('--cols', G.N <= 4 ? 2 : G.N <= 6 ? 3 : 4);
+  $('#vBoard').classList.toggle('wide-l', G.N > 6);
+  $('#leftCol').classList.toggle('has-live', LIVE);
+  const hl = $('#hintList'); hl.hidden = !S.hints.length;
+  hl.innerHTML = S.hints.map(i => `<div><b>힌트 · ${esc(G.stocks[i].name)}</b> ${esc(MX.MECH[G.stocks[i].mech].hint)}</div>`).join('');
+  $('#tapeIn').innerHTML = (G.stocks.map((s, i) => { const d = cur[i] - prev[i]; return `<span><span class="t num">${s.tk}</span> ${esc(s.name)} <b class="num">${fmt(cur[i])}</b> <span class="num ${cls(d)}">${arrow(d)}${k ? (Math.abs(d) / prev[i] * 100).toFixed(1) + '%' : ''}</span></span>`; }).join('')).repeat(4);
+  $('#chartSub').textContent = k ? `시작부터 ${k}라운드 종료까지 · 단위 천 원` : '1라운드가 끝나면 선이 그려지기 시작해요 · 단위 천 원';
+  $('#legend').innerHTML = G.stocks.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('');
+  drawChart();
+  if (from) rollNumbers(from, cur);
+}
+function spark(vals, color) {
+  const w = 240, h = 38;
+  if (vals.length < 2) return `<svg class="c-sp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="2" y1="${h / 2}" x2="${w - 2}" y2="${h / 2}" stroke="${color}" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/></svg>`;
+  const mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
+  const pts = vals.map((v, i) => `${(3 + i * (w - 6) / (vals.length - 1)).toFixed(1)},${(h - 4 - (v - mn) / rg * (h - 8)).toFixed(1)}`).join(' ');
+  return `<svg class="c-sp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function rollNumbers(from, to) {
+  const els = [...document.querySelectorAll('#cards .c-px b')];
+  document.querySelectorAll('#cards .card').forEach((c, i) => { const d = to[i] - from[i]; if (d) c.classList.add(d > 0 ? 'fu' : 'fd'); });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach((e, i) => e.textContent = fmt(to[i])); return; }
+  const t0 = performance.now(), dur = 1400;
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    els.forEach((el, i) => el.textContent = fmt(Math.round((from[i] + (to[i] - from[i]) * e) / 100) * 100));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function closeRound() {
+  if (S.round < 1 || S.round > G.R) return;
+  const from = G.P[S.round - 1], k = S.round;
+  S.round++; S.timerEnd = 0; S.brk = false;
+  if (S.round <= G.R && meetAfter() === k) { S.brk = true; S.timerEnd = Date.now() + S.meetSec * 1000; rang = false; }
+  else if (S.round <= G.R) autoTimer();
+  save(); bell(2);
+  push({ prices: priceRows(k) });
+  renderTop(); renderCtrl(); renderBoard(from); renderLive(); popPlate(); tick();
+}
+function endEarly() {
+  if (S.round < 1 || S.round >= G.R) return;
+  modal(`<h2>${S.round}라운드에서 끝낼까요?</h2><p>지금 ${S.round}라운드 거래를 마감하고 바로 <b>최종 정산</b>으로 넘어가요. 학생 화면도 정산 단계로 바뀌고, 이 게임은 ${S.round}라운드 게임으로 기록돼요.</p><div style="display:flex;gap:10px"><button class="btn ghost-d" data-close>계속 진행</button><button class="btn dark" id="endYes">${S.round}라운드에서 끝내기</button></div>`);
+  $('#endYes').onclick = () => { closeModal(); S.end = S.round; G.R = S.round; save(); push({ ended: S.round }); closeRound(); };
+}
+// 중간 작전 회의: 절반이 끝난 다음 라운드 하나만 길게 (10라운드 → 6라운드가 5분, 거래 포함)
+const meetAfter = () => (S.meetSec && G.R >= 6) ? Math.floor(G.R / 2) : -1;
+function popPlate() { const p = $('#plate'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
+
+function nice(x) { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function drawChart() {
+  const svg = $('#chart'), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H || !G) return;
+  const k = shown(), narrow = W < 520;
+  const pad = { l: 44, r: 44, t: 12, b: 28 };
+  const vals = []; for (let t = 0; t <= k; t++) vals.push(...G.P[t]);
+  let mn = Math.min(...vals), mx = Math.max(...vals);
+  if (mx - mn < 4000) { mn -= 2000; mx += 2000; }
+  const st = nice((mx - mn) / 4); mn = Math.max(0, Math.floor(mn / st) * st); mx = Math.ceil(mx / st) * st;
+  const X = t => pad.l + t / G.R * (W - pad.l - pad.r), Y = v => pad.t + (1 - (v - mn) / (mx - mn)) * (H - pad.t - pad.b);
+  let h = '';
+  for (let v = mn; v <= mx + 1; v += st) h += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#c7d6e0" stroke-width="1"/><text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#5a6b80" font-family="Share Tech Mono,IBM Plex Mono,monospace">${v / 1000}</text>`;
+  const every = narrow ? Math.ceil(G.R / 5) : 1;
+  for (let t = 0; t <= G.R; t += every) h += `<text x="${X(t)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="${t <= k ? '#0b1a3a' : '#9fb1c2'}" font-family="Share Tech Mono,IBM Plex Mono,monospace">${t === 0 ? '시작' : t}</text>`;
+  h += `<line x1="${X(k)}" x2="${X(k)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#0f8a4f" stroke-dasharray="3 4"/>`;
+  const ends = [];
+  G.stocks.forEach((s, i) => {
+    const pts = []; for (let t = 0; t <= k; t++) pts.push(`${X(t).toFixed(1)},${Y(G.P[t][i]).toFixed(1)}`);
+    h += `<polyline points="${pts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    h += `<circle cx="${X(k)}" cy="${Y(G.P[k][i])}" r="4" fill="${s.color}"/>`;
+    ends.push({ y: Y(G.P[k][i]), s });
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let j = 1; j < ends.length; j++) if (ends[j].y - ends[j - 1].y < 20) ends[j].y = ends[j - 1].y + 20;
+  const over = ends.length ? ends[ends.length - 1].y - (H - pad.b) : 0;
+  if (over > 0) ends.forEach(e => e.y -= over);
+  ends.forEach(e => { const x = Math.min(X(k) + 18, W - 12); h += `<circle cx="${x}" cy="${e.y}" r="10" fill="${e.s.color}"/><text x="${x}" y="${e.y + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${e.s.mono}</text>`; });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = h;
+}
+const chartRO = new ResizeObserver(() => { if (S.view === 'board') drawChart(); });
+chartRO.observe($('#fig'));
+
+/* ---------- 타이머 ---------- */
+let rang = false;
+function timerModal() {
+  modal(`<h2>거래 타이머</h2><p>정해진 시간이 끝나면 종이 울려요. 고른 시간은 <b>다음 라운드부터 자동으로</b> 시작되고, 학생 화면에도 남은 시간이 보여요.</p><div class="tset">${[60, 90, 120, 180, 300].map(s => `<button class="btn" data-sec="${s}">${Math.floor(s / 60)}분${s % 60 ? ' ' + s % 60 + '초' : ''}</button>`).join('')}<button class="btn" data-sec="0">멈추기</button></div>`);
+  $('#mbox').querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { const s = +b.dataset.sec; S.timerEnd = s ? Date.now() + s * 1000 : 0; if (s) { S.roundSec = s; ls.set('mx-t-roundsec', String(s)); } rang = false; save(); push(); closeModal(); tick(); });
+}
+function meetSec() { const v = ls.get('mx-t-meet'); return v === null || v === undefined || v === '' ? 300 : +v; }
+function roundSec() { const v = ls.get('mx-t-roundsec'); return v === null || v === undefined || v === '' ? 120 : +v; }
+function autoTimer() { const sec = S.roundSec != null ? S.roundSec : roundSec(); S.timerEnd = sec ? Date.now() + sec * 1000 : 0; rang = false; }
+function tick() {
+  const el = $('#timer'), t = $('#tTime');
+  el.querySelector('span').textContent = S.brk ? '작전 회의' : '타이머';
+  if (!S.timerEnd) { t.textContent = '--:--'; el.className = 'stat timer'; return; }
+  const left = Math.max(0, Math.ceil((S.timerEnd - Date.now()) / 1000));
+  t.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '마감';
+  el.className = 'stat timer' + (left === 0 ? ' over' : left <= 10 ? ' low' : '');
+  if (left === 0 && !rang) { rang = true; bell(3); }
+  const cb = document.querySelector('[data-a=close]'); if (cb) cb.classList.toggle('pulse', left === 0 && !!G && S.round >= 1 && S.round <= G.R);
+  const mt = $('#meetLeft'); if (mt) mt.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '끝!';
+}
+setInterval(tick, 250);
+
+/* ---------- 힌트 ---------- */
+function hintModal() {
+  modal(`<h2>힌트 공개</h2><p>공개할 종목을 고르세요. 공개한 힌트는 시세판 증서에 남고${LIVE ? ', 학생 추리 노트에도 바로 적혀요' : '요'}.</p>
+    <div class="pick">${G.stocks.map((s, i) => `<button data-h="${i}">${seal(s)}<span><b>${esc(s.name)}</b><small>${S.hints.includes(i) ? '이미 공개함' : '아직 비공개'}</small></span></button>`).join('')}</div>`);
+  $('#mbox').querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.h, s = G.stocks[i];
+    if (!S.hints.includes(i)) { S.hints.push(i); save(); push(); renderBoard(); }
+    modal(`<div class="hint-big">${seal(s)}<h3>${esc(s.name)}</h3><p>힌트</p><blockquote>${esc(MX.MECH[s.mech].hint)}</blockquote></div>`);
+  });
+}
+
+/* ---------- 순위표 ---------- */
+function rankModal() {
+  if (LIVE) {
+    modal(`<h2>순위표</h2><p>학생 화면에서 자동으로 올라와요. 모든 기록은 구글 시트 '최종 결과'·'라운드별 자산'에 저장돼요.</p><ol class="lbl" id="lbList"></ol>`, true);
+    return renderRank();
+  }
+  modal(`<h2>순위표</h2><p>학생 정산서의 이름·총자산·인증 코드를 입력하면 진짜 기록인지 확인해요.</p>
+    <div class="lb"><form class="lbf" id="lbForm" autocomplete="off">
+      <input id="lbName" placeholder="이름 (정산서와 똑같이)" maxlength="12">
+      <input id="lbAsset" class="num" type="number" inputmode="numeric" placeholder="총자산 (원)">
+      <input id="lbCode" class="num" maxlength="4" placeholder="인증 코드 4글자" style="text-transform:uppercase;letter-spacing:.15em">
+      <button class="btn dark">순위표에 올리기</button><p class="err" id="lbMsg"></p></form>
+      <ol class="lbl" id="lbList"></ol></div>`, true);
+  $('#lbForm').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#lbName').value.trim(), asset = Math.round(+$('#lbAsset').value), code = MX.clean($('#lbCode').value);
+    if (!name || !asset) { $('#lbMsg').textContent = '이름과 총자산을 적어 주세요.'; return; }
+    const ok = code === MX.proof(G, name, asset);
+    S.board = S.board.filter(r => MX.normName(r.name) !== MX.normName(name));
+    S.board.push({ name, asset, ok }); save();
+    $('#lbMsg').textContent = ok ? '인증 완료!' : '인증 코드가 맞지 않아요. 미인증으로 올렸어요.';
+    $('#lbName').value = $('#lbAsset').value = $('#lbCode').value = ''; $('#lbName').focus();
+    renderRank();
+  };
+  renderRank();
+}
+function renderRank() {
+  if (LIVE) {
+    const list = liveData().players.sort((a, b) => val(b) - val(a));
+    $('#lbList').innerHTML = list.length ? list.map((p, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(p.name)} <span class="v ${p.final ? 'y' : 'n'}">${p.final ? `정산 · 추리 ${p.final.correct}/${G.N}` : p.round > G.R ? '정산 전' : p.round ? p.round + '라운드' : '대기'}</span></span><b class="num">${fmt(val(p))}원</b></li>`).join('') : '<li class="empty">아직 입장한 학생이 없어요.</li>';
+    return;
+  }
+  const list = S.board.slice().sort((a, b) => b.asset - a.asset);
+  $('#lbList').innerHTML = list.length ? list.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)} <span class="v ${r.ok ? 'y' : 'n'}">${r.ok ? '인증' : '미인증'}</span></span><b class="num">${fmt(r.asset)}원</b><button class="del" data-del="${esc(r.name)}" aria-label="삭제">×</button></li>`).join('') : '<li class="empty">아직 올라온 기록이 없어요.</li>';
+  $('#lbList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { S.board = S.board.filter(r => r.name !== b.dataset.del); save(); renderRank(); });
+}
+
+/* ---------- 4. 규칙 공개 ---------- */
+function renderReveal() {
+  const P0 = G.P[0], PR = G.P[G.R];
+  $('#rvGrid').innerHTML = G.stocks.map((s, i) => {
+    const d = PR[i] - P0[i];
+    return `<div class="flip ${S.rev.includes(i) ? 'on' : ''}" data-i="${i}"><div class="flip-in">
+      <div class="cert face front"><div class="c-top">${seal(s)}<div class="c-n"><b>${esc(s.name)}</b><span class="num">${s.tk}</span></div></div>
+        <div class="c-px num"><b>${fmt(PR[i])}</b><small>원</small></div><div class="c-ch num ${cls(d)}">시작 대비 ${arrow(d)} ${(Math.abs(d) / P0[i] * 100).toFixed(1)}%</div>
+        ${spark(G.P.map(r => r[i]), s.color)}<div class="tap">눌러서 규칙 공개</div></div>
+      <div class="cert face back"><span class="stamp">규칙 공개</span><div class="c-top">${seal(s)}<div class="c-n"><b>${esc(s.name)}</b></div></div>
+        <span class="cat">${esc(MX.MECH[s.mech].cat)}</span>${MX.codeHTML(G, i)}<p class="hit" data-hit="${i}"></p></div>
+    </div></div>`;
+  }).join('');
+}
+function flip(i) {
+  if (!S.rev.includes(i)) { S.rev.push(i); save(); bell(1); }
+  const el = document.querySelector(`.flip[data-i="${i}"]`); if (el) { el.classList.add('on'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+$('#rvGrid').addEventListener('click', e => { const f = e.target.closest('.flip'); if (f) flip(+f.dataset.i); });
+
+/* ---------- 진행자 메뉴 ---------- */
+function hostMenu() {
+  const opts = []; for (let r = 0; r <= G.R + 1; r++) opts.push(`<option value="${r}" ${r === S.round ? 'selected' : ''}>${r === 0 ? '개장 전 (입장 안내)' : r > G.R ? '최종 정산' : r + '라운드'}</option>`);
+  const link = (u, t) => String(u).indexOf('https:') === 0 ? `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : '';
+  modal(`<h2>진행자 메뉴</h2><p>게임 코드 <b class="num">${G.code}</b> · ${G.R}라운드 · ${G.N}종목 · ${MX.DIFFS[G.D]}</p>
+    <div class="menu">
+      <button class="btn" id="mLobby">학생 입장 안내 화면 띄우기</button>
+      ${link(SLIDES, '📑 규칙 슬라이드 열기')}
+      ${LIVE ? link(srv.sheetUrl, '게임 기록 열기 (구글 시트)') : ''}
+      ${LIVE && srv.url ? `<p style="margin:0;font-size:13px;word-break:break-all">학생 주소 · ${esc(srv.url)}<br>진행판 주소 · ${esc(NET.gh ? srv.url + 'teacher.html' : srv.url + '?p=teacher')}</p>` : ''}
+      <label style="color:var(--mute);font-size:14px">입장 안내에 크게 띄울 단축 주소 (예: bit.ly/…)</label>
+      <div style="display:flex;gap:8px"><input id="mShort" style="flex:1" placeholder="비워 두면 QR과 긴 주소가 떠요" value="${esc(ls.get('mx-t-short') || '')}"><button class="btn dark" id="mShortSave">저장</button></div>
+      <label style="color:var(--mute);font-size:14px">라운드 옮기기 (잘못 눌렀을 때)</label>
+      <div style="display:flex;gap:8px"><select id="mRound" style="flex:1">${opts.join('')}</select><button class="btn dark" id="mGo">이동</button></div>
+      ${S.round >= 1 && S.round < G.R ? `<button class="btn" id="mEnd">${S.round}라운드에서 게임 끝내기 → 최종 정산</button>` : ''}
+      <button class="btn" id="mSound">소리 ${S.sound ? '끄기' : '켜기'}</button>
+      <details><summary>규칙 미리보기 (학생에게 보이지 않게!)</summary>${G.stocks.map((s, i) => `<div class="pv"><b>${esc(s.name)} — ${esc(MX.MECH[s.mech].cat)}</b>${MX.codeHTML(G, i)}</div>`).join('')}</details>
+      <button class="btn" id="mNew" style="color:var(--up)">게임 끝내고 새 게임 만들기</button>
+    </div>`);
+  $('#mShortSave').onclick = () => { ls.set('mx-t-short', $('#mShort').value.trim().replace(/^https?:[\/]{2}/, '')); toast('단축 주소를 저장했어요'); closeModal(); if (S.view === 'lobby') renderLobby(); };
+  $('#mLobby').onclick = () => { closeModal(); go('lobby'); };
+  $('#mGo').onclick = () => { S.round = +$('#mRound').value; S.brk = false; save(); closeModal(); go(S.round === 0 ? 'lobby' : 'board'); };
+  if ($('#mEnd')) $('#mEnd').onclick = () => { closeModal(); endEarly(); };
+  $('#mSound').onclick = () => { S.sound = !S.sound; save(); closeModal(); };
+  $('#mNew').onclick = () => {
+    modal(`<h2>새 게임을 만들까요?</h2><p>지금 게임의 진행 상황이 닫혀요. ${LIVE ? '지금까지의 기록은 구글 시트에 그대로 남아 있어요.' : '학생들의 기록은 학생 기기에 남아 있어요.'}</p><div style="display:flex;gap:10px"><button class="btn ghost-d" data-close>취소</button><button class="btn dark" id="mYes">새 게임</button></div>`);
+    $('#mYes').onclick = () => { closeModal(); push(null, 'closed'); clearInterval(pollT); S = { view: 'setup', sound: S.sound }; G = null; save(); go('setup'); };
+  };
+}
+
+if (LIVE) auth();
+else go(G ? (S.view === 'setup' ? 'lobby' : S.view) : 'setup', null, true);
+tick();
+}
+</script>
+</body>
+</html>
