@@ -933,7 +933,7 @@ $('#againBtn').onclick = start;
 $('#nameBtn').onclick = () => { show('#vIntro'); $('#fN').focus(); };
 
 /* ---------- 기록 (Firebase) — 오늘 수업 방에 들어온 사람만 읽고 쓸 수 있어요 ---------- */
-let access = 'unknown';
+let access = 'unknown', me = null;
 async function checkAccess() { access = (await RT.start()) ? 'ok' : 'off'; }
 // 순위표에는 가운데 글자를 가린 이름만 올라가요 (전체 이름은 선생님만 볼 수 있는 곳에 따로 저장)
 const mask = n => { const a = [...String(n)]; return a.length <= 1 ? a.join('') : a.length === 2 ? a[0] + '*' : a[0] + '*'.repeat(a.length - 2) + a[a.length - 1]; };
