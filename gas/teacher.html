@@ -153,7 +153,8 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .meetbar b{font-family:'Black Han Sans','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-weight:400;font-size:28px;color:var(--gold2)}
 .meetbar span{font-family:'Share Tech Mono','IBM Plex Mono','IBM Plex Sans KR','Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:44px;color:var(--gold2);text-shadow:0 0 12px rgba(62,240,138,.6);justify-self:end}
 .meetbar p{grid-column:1/-1;margin:0;font-size:15px;color:rgba(222,236,244,.88)}
-.songrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px}
+.songlist{max-height:52vh;overflow:auto;padding-right:4px}
+.songrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:6px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px}
 .songrow.on{border-color:var(--gold);background:rgba(62,240,138,.08)}
 .songrow b{display:block}.songrow small{color:var(--mute);font-size:13px}
 .songrow .btn{min-width:116px;min-height:42px;justify-content:center}
@@ -1009,15 +1010,34 @@ const SND = (() => {
       mel: [[79, 0, 79, 0, 74, 0, 74, 0, 71, 0, 74, 0, 79, 0, 0, 0], [76, 0, 76, 0, 72, 0, 72, 0, 76, 0, 79, 0, 84, 0, 0, 0],
             [81, 0, 79, 0, 78, 0, 76, 0, 74, 0, 76, 0, 78, 0, 81, 0], [79, 0, 74, 0, 71, 0, 74, 0, 67, 0, 0, 0, 0, 0, 0, 0]],
       kick: [0, 8], snare: [4, 12], hat: 'off' },
+    { name: '테트리스 (코로베이니키)', desc: '테트리스 그 곡 · 러시아 민요', bpm: 144, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[52, 56, 59], [57, 60, 64], [52, 56, 59], [57, 60, 64], [50, 53, 57], [48, 52, 55], [52, 56, 59], [57, 60, 64]],
+      bass: [40, 45, 40, 45, 38, 36, 40, 45],
+      mel: [[76, 0, 0, 0, 71, 0, 72, 0, 74, 0, 0, 0, 72, 0, 71, 0], [69, 0, 0, 0, 69, 0, 72, 0, 76, 0, 0, 0, 74, 0, 72, 0],
+            [71, 0, 0, 0, 0, 0, 72, 0, 74, 0, 0, 0, 76, 0, 0, 0], [72, 0, 0, 0, 69, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 74, 0, 0, 0, 77, 0, 81, 0, 0, 0, 79, 0, 77, 0], [76, 0, 0, 0, 0, 0, 72, 0, 76, 0, 0, 0, 74, 0, 72, 0],
+            [71, 0, 0, 0, 71, 0, 72, 0, 74, 0, 0, 0, 76, 0, 0, 0], [72, 0, 0, 0, 69, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0]],
+      kick: [0, 8], snare: [4, 12], hat: 'off' },
+    { name: '산속 마왕의 동굴', desc: '살금살금 점점 긴박해지는 클래식 · 그리그', bpm: 132, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[57, 60, 64], [47, 51, 54], [57, 60, 64], [48, 52, 55]], bass: [45, 47, 45, 36],
+      mel: [[69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 76, 0, 0, 0], [75, 0, 71, 0, 75, 0, 0, 0, 74, 0, 70, 0, 74, 0, 0, 0],
+            [69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 76, 0, 81, 0], [79, 0, 76, 0, 72, 0, 76, 0, 79, 0, 0, 0, 0, 0, 0, 0]],
+      kick: [0, 4, 8, 12], snare: [], hat: 'off', walk: false },
   ];
   const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
   let song = Math.min(SONGS.length - 1, Math.max(0, +(ls('mx-song') || 0) || 0));
   let level = -1, timer = null, step = 0, nextT = 0, cur = SONGS[song], prevT = null;
   function sched(t, s) {
-    const S2 = cur, bar = Math.floor(s / 16) % 4, k = s % 16, ch = S2.ch[bar], hi = level >= 2 ? 12 : 0;
+    const S2 = cur, nb = S2.mel.length, bar = Math.floor(s / 16) % nb, k = s % 16, ch = S2.ch[bar], hi = level >= 2 ? 12 : 0;
+    const dt = 60 / (S2.bpm * (level >= 2 ? 1.25 : 1)) / 4;
     if (k % 2 === 0) note(mBus, S2.bass[bar] + (S2.walk ? [0, 7, 12, 7][(k / 2) % 4] : (k % 4 === 2 ? 12 : 0)), t, 0.16, 'triangle', 0.32);
     note(mBus, ch[ARP[k % 8]] + 12 + hi, t, 0.07, S2.aw, S2.aw === 'square' ? 0.035 : 0.06);
-    const m = S2.mel[bar][k]; if (m) note(mBus, m + hi, t, 0.14, S2.mw, S2.mw === 'square' ? 0.06 : 0.11);
+    const m = S2.mel[bar][k];
+    if (m) {
+      let len = 1;
+      if (S2.legato) { while (len < 8) { const q = s + len, b2 = Math.floor(q / 16) % nb; if (S2.mel[b2][q % 16]) break; len++; } }
+      note(mBus, m + hi, t, S2.legato ? Math.max(0.12, len * dt * 0.9) : 0.14, S2.mw, S2.mw === 'square' ? 0.06 : 0.11);
+    }
     if (S2.kick.includes(k)) kick(t, 0.5);
     if (S2.snare.includes(k)) hiss(mBus, t, 0.1, 0.14, 1500);
     if (S2.hat === 'all' || k % 2 === 1 || level >= 2) hiss(mBus, t, 0.04, 0.04, 7000);
@@ -1081,7 +1101,7 @@ $('#songBtn').onclick = () => songModal();
 function songModal() {
   const row = (s, i) => `<div class="songrow${SND.song === i ? ' on' : ''}"><button type="button" class="btn ghost-d" data-play="${i}">▶ 미리듣기</button><div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small></div><button type="button" class="btn ${SND.song === i ? 'dark' : 'ghost-d'}" data-pick="${i}">${SND.song === i ? '✅ 사용 중' : '이 곡 쓰기'}</button></div>`;
   const draw = () => { $('#songList').innerHTML = SND.songs.map(row).join(''); };
-  modal(`<h2>배경음악 고르기</h2><p>라운드 타이머가 돌 때 교사용 화면에서만 나와요. 마지막 10초에는 빨라져요. 미리듣기는 8초예요.</p><div id="songList"></div>
+  modal(`<h2>배경음악 고르기</h2><p>라운드 타이머가 돌 때 교사용 화면에서만 나와요. 마지막 10초에는 빨라져요. 미리듣기는 8초예요.</p><div id="songList" class="songlist"></div>
     <label class="songon"><input type="checkbox" id="songOn" ${SND.musicOn ? 'checked' : ''}> 배경음악 켜기</label><button class="btn dark wide" data-close>닫기</button>`);
   draw();
   $('#songList').onclick = e => {
