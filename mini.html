@@ -47,6 +47,7 @@ button{cursor:pointer}
 .form .btn{height:48px}
 .ruleList{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px;color:#cfe0ee}
 .ruleList li::before{content:'▸ ';color:var(--gold2)}
+.privacy{margin:10px 0 0;font-size:13px;color:var(--mute)}
 .pinrow{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:end;margin-top:12px}.pinrow p{margin:0;font-size:13px;color:var(--mute)}.pinrow label{font-size:13px;color:var(--mute);display:block}
 .err{color:#ffb547;font-size:14px;margin-top:8px;min-height:20px}
 
@@ -139,10 +140,7 @@ button{cursor:pointer}
         <div><label for="fN">이름 또는 별명 (순위표에 보여요)</label><input class="field" id="fN" maxlength="8" autocomplete="off" placeholder="예: 김정보"></div>
         <button class="btn" id="goBtn" type="button">▶ 시작하기</button>
       </div>
-      <div class="pinrow" id="pinRow" hidden>
-        <div><label for="fP">방 PIN (선생님 화면의 4자리)</label><input class="field num" id="fP" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="0000"></div>
-        <p>기록은 우리 수업 방에 들어온 사람만 볼 수 있어요. 오늘 게임에 이미 입장한 노트북이면 PIN을 안 넣어도 돼요.</p>
-      </div>
+      <p class="privacy">🔒 순위표에는 이름 가운데 글자가 가려져서 보여요 (예: 김*보). 전체 이름은 선생님만 볼 수 있어요.</p>
       <div class="err" id="err" role="alert"></div>
       <ul class="ruleList" id="ruleList"></ul>
     </div>
@@ -476,7 +474,9 @@ const RT = (() => {
         try {
           if (!window.firebase) { await load(SDK + 'firebase-app-compat.js'); await Promise.all([load(SDK + 'firebase-auth-compat.js'), load(SDK + 'firebase-database-compat.js')]); }
           const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CFG);
-          const cred = app.auth().currentUser || (await app.auth().signInAnonymously()).user;
+          // 저장된 로그인(선생님 구글 계정 등)이 복원될 때까지 기다렸다가, 없을 때만 익명으로 들어가요
+          const restored = typeof app.auth().onAuthStateChanged !== 'function' ? app.auth().currentUser : await new Promise(r => { const off = app.auth().onAuthStateChanged(u => { off(); r(u); }); setTimeout(() => r(app.auth().currentUser), 4000); });
+          const cred = restored || (await app.auth().signInAnonymously()).user;
           RT.uid = cred.uid;
           db = app.database();
           db.ref('.info/connected').on('value', s => { up = !!s.val(); watchers.forEach(f => f(up)); });
@@ -557,7 +557,6 @@ const HERO = (() => {
     const clock = root.querySelector('.tb-clock');
     const tickClock = () => { if (clock) { const d = new Date(); clock.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, '0')).join(':'); } };
     tickClock(); setInterval(tickClock, 1000);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const setPrice = (o, v, big) => {
       const old = pad5(o.p), nw = pad5(v), cells = o.r.querySelectorAll('.flaps i');
       const pct = (v / o.p - 1) * 100, u = pct >= 0;
@@ -672,7 +671,7 @@ const SND = (() => {
   };
   function sfx(name) { if (!st.sfx || !init() || !FX[name]) return; try { FX[name](ac.currentTime + 0.01); } catch (e) {} }
 
-  /* 배경음악: 파일 없이 직접 연주하는 8비트 곡들 — level 0 보통 · 2 마지막 10초(빨라져요) */
+  /* 배경음악: 파일 없이 직접 연주하는 8비트 곡들 — level 0 보통 · 1 30초 남음(빨라짐) · 2 10초 남음(더 빨라짐) */
   const SONGS = [
     { name: '비밀 객장', desc: '귀엽지만 긴박한 기본 곡', bpm: 138, mw: 'square', aw: 'square',
       ch: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]], bass: [45, 41, 38, 40],
@@ -714,11 +713,12 @@ const SND = (() => {
       kick: [0, 4, 8, 12], snare: [], hat: 'off', walk: false },
   ];
   const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
+  const SPEED = [1, 1.12, 1.25]; // 보통 · 30초 남음 · 10초 남음
   let song = Math.min(SONGS.length - 1, Math.max(0, +(ls('mx-song') || 0) || 0));
   let level = -1, timer = null, step = 0, nextT = 0, cur = SONGS[song], prevT = null;
   function sched(t, s) {
     const S2 = cur, nb = S2.mel.length, bar = Math.floor(s / 16) % nb, k = s % 16, ch = S2.ch[bar], hi = level >= 2 ? 12 : 0;
-    const dt = 60 / (S2.bpm * (level >= 2 ? 1.25 : 1)) / 4;
+    const dt = 60 / (S2.bpm * SPEED[Math.max(0, level)]) / 4;
     if (k % 2 === 0) note(mBus, S2.bass[bar] + (S2.walk ? [0, 7, 12, 7][(k / 2) % 4] : (k % 4 === 2 ? 12 : 0)), t, 0.16, 'triangle', 0.32);
     note(mBus, ch[ARP[k % 8]] + 12 + hi, t, 0.07, S2.aw, S2.aw === 'square' ? 0.035 : 0.06);
     const m = S2.mel[bar][k];
@@ -729,19 +729,19 @@ const SND = (() => {
     }
     if (S2.kick.includes(k)) kick(t, 0.5);
     if (S2.snare.includes(k)) hiss(mBus, t, 0.1, 0.14, 1500);
-    if (S2.hat === 'all' || k % 2 === 1 || level >= 2) hiss(mBus, t, 0.04, 0.04, 7000);
+    if (S2.hat === 'all' || k % 2 === 1 || level >= 1) hiss(mBus, t, 0.04, 0.04, 7000);
     if (level >= 2 && k % 2 === 0) note(mBus, 93, t, 0.03, 'square', 0.03);
   }
   function loop() {
-    const dt = 60 / (cur.bpm * (level >= 2 ? 1.25 : 1)) / 4;
+    const dt = 60 / (cur.bpm * SPEED[Math.max(0, level)]) / 4;
     while (nextT < ac.currentTime + 0.15) { sched(nextT, step); step++; nextT += dt; }
   }
   function music(lv) {
-    if (lv == null || lv < 0 || !st.music) { if (timer) { clearInterval(timer); timer = null; } level = -1; return; }
+    if (lv == null || lv < 0 || !st.music) { if (prevT) return; if (timer) { clearInterval(timer); timer = null; } level = -1; return; }
     if (!init()) return;
-    if (prevT) { clearTimeout(prevT); prevT = null; }
+    if (prevT) { clearTimeout(prevT); prevT = null; cur = SONGS[song]; step = 0; nextT = ac.currentTime + 0.05; }
     if (level < 0) { step = 0; nextT = ac.currentTime + 0.05; cur = SONGS[song]; }
-    level = lv >= 2 ? 2 : 0;
+    level = lv >= 2 ? 2 : lv >= 1 ? 1 : 0;
     if (!timer) timer = setInterval(loop, 25);
   }
   // 미리듣기: 8초 동안 들려주고 멈춰요
@@ -894,14 +894,6 @@ async function start() {
   const n = $('#fN').value.trim().replace(/\s+/g, ' ');
   if (!n) { $('#err').textContent = '이름이나 별명을 써 주세요'; $('#fN').focus(); return; }
   $('#err').textContent = '';
-  if (access === 'need') {
-    const pin = $('#fP').value.trim();
-    if (!/^\d{4}$/.test(pin)) { $('#err').textContent = '방 PIN 4자리를 넣어 주세요'; $('#fP').focus(); return; }
-    $('#goBtn').disabled = true;
-    const ok = await enterRoom(pin);
-    $('#goBtn').disabled = false;
-    if (!ok) { $('#err').textContent = '방 PIN이 맞지 않아요. 선생님 화면의 4자리를 확인해 주세요'; return; }
-  }
   ls.set('mx-mini-n', n); ls.set('mx-mini-c', $('#fC').value);
   Object.assign(G, { score: 0, wrong: 0, log: [], lastSec: 99 }); qn = 0;
   $('#score').textContent = 0;
@@ -930,7 +922,7 @@ async function finish() {
   $('#review').innerHTML = G.log.map((l, i) => `<div>${l.ok ? '⭕' : '❌'} ${i + 1}. ${esc(l.name)} — ${esc(MECH[l.k].cat)}</div>`).join('');
   $('#rRank').textContent = '기록을 저장하는 중…';
   const rec = await save();
-  if (!rec) { $('#rRank').textContent = access === 'closed' ? '선생님이 게임 방을 열었을 때만 기록이 저장돼요' : '기록을 저장하지 못했어요 (인터넷·방 PIN 확인)'; return; }
+  if (!rec) { $('#rRank').textContent = '인터넷 연결을 확인해 주세요. 기록을 저장하지 못했어요 (인터넷·방 PIN 확인)'; return; }
   await loadBoard();
   const list = cache.d || [];
   const i = list.findIndex(r => r.id === rec.id);
@@ -941,29 +933,17 @@ $('#againBtn').onclick = start;
 $('#nameBtn').onclick = () => { show('#vIntro'); $('#fN').focus(); };
 
 /* ---------- 기록 (Firebase) — 오늘 수업 방에 들어온 사람만 읽고 쓸 수 있어요 ---------- */
-let access = 'unknown', roomCode = '';
-async function checkAccess() {
-  if (!(await RT.start())) { access = 'off'; return; }
-  try { const c = await RT.get('current'); roomCode = c && c.code || ''; } catch (e) { roomCode = ''; }
-  try { await firebase.database().ref('mini/a').limitToLast(1).once('value'); access = 'ok'; }
-  catch (e) { access = roomCode ? 'need' : 'closed'; }
-  $('#pinRow').hidden = access !== 'need';
-}
-async function enterRoom(pin) {
-  if (!roomCode) return false;
-  const ok = await RT.set(`mx/${roomCode}/m/${RT.uid}`, roomKey(pin, roomCode));
-  if (!ok) return false;
-  await checkAccess();
-  if (access === 'ok') loadBoard();
-  return access === 'ok';
-}
-let me = null;
+let access = 'unknown';
+async function checkAccess() { access = (await RT.start()) ? 'ok' : 'off'; }
+// 순위표에는 가운데 글자를 가린 이름만 올라가요 (전체 이름은 선생님만 볼 수 있는 곳에 따로 저장)
+const mask = n => { const a = [...String(n)]; return a.length <= 1 ? a.join('') : a.length === 2 ? a[0] + '*' : a[0] + '*'.repeat(a.length - 2) + a[a.length - 1]; };
 async function save() {
   if (!(await RT.start()) || access !== 'ok') return null;
   const at = RT.now(), k = keys(at), id = at.toString(36) + Math.random().toString(36).slice(2, 7);
-  const rec = { n: ls.get('mx-mini-n'), c: +ls.get('mx-mini-c') || 0, s: G.score, w: Math.min(G.wrong, 60), at: Math.round(at), d: k.d, wk: k.w };
+  const full = ls.get('mx-mini-n');
+  const rec = { n: mask(full), c: +ls.get('mx-mini-c') || 0, s: G.score, w: Math.min(G.wrong, 60), at: Math.round(at), d: k.d, wk: k.w };
   rec.k = rec.s * 100 + 60 - rec.w;
-  const ok = await RT.update('mini', { [`d/${k.d}/${id}`]: rec, [`w/${k.w}/${id}`]: rec, [`a/${id}`]: rec });
+  const ok = await RT.update('mini', { [`d/${k.d}/${id}`]: rec, [`w/${k.w}/${id}`]: rec, [`a/${id}`]: rec, [`full/${id}`]: full });
   if (!ok) return null;
   me = { ...rec, id };
   return me;
@@ -976,6 +956,7 @@ async function fetchTop(t) {
   const path = t === 'd' ? `mini/d/${k.d}` : t === 'w' ? `mini/w/${k.w}` : 'mini/a';
   const snap = await firebase.database().ref(path).orderByChild('k').limitToLast(80).once('value');
   const all = []; snap.forEach(c => { all.push({ ...c.val(), id: c.key }); });
+  if (admin) { try { const f = (await firebase.database().ref('mini/full').once('value')).val() || {}; all.forEach(r => { if (f[r.id]) r.n = f[r.id]; }); } catch (e) {} }
   all.sort((a, b) => b.k - a.k || a.at - b.at);
   const seen = new Set(), out = [];
   for (const r of all) { const who = r.c + '|' + r.n; if (admin || !seen.has(who)) { seen.add(who); out.push(r); } }
@@ -984,8 +965,6 @@ async function fetchTop(t) {
 async function loadBoard() {
   const ol = $('#rank');
   if (!(await RT.start())) { ol.innerHTML = '<li class="empty">인터넷에 연결되면 순위가 보여요</li>'; return; }
-  if (access === 'need') { ol.innerHTML = '<li class="empty">🔒 방 PIN을 넣고 시작하면 순위가 보여요</li>'; return; }
-  if (access === 'closed') { ol.innerHTML = '<li class="empty">🔒 선생님이 게임 방을 열면 순위가 보여요</li>'; return; }
   try {
     const t = tab, list = await fetchTop(t); cache[t] = list;
     if (t !== tab) return;
@@ -1028,7 +1007,7 @@ $('#rank').addEventListener('click', async e => {
   const b = e.target.closest('.del'); if (!b) return;
   if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '지우기'; return; }
   const { id, d, w } = b.dataset;
-  await RT.update('mini', { [`d/${d}/${id}`]: null, [`w/${w}/${id}`]: null, [`a/${id}`]: null });
+  await RT.update('mini', { [`d/${d}/${id}`]: null, [`w/${w}/${id}`]: null, [`a/${id}`]: null, [`full/${id}`]: null });
   loadBoard();
 });
 
