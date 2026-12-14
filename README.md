@@ -2,6 +2,7 @@
 
 데블스플랜3 '미스터리 거래소'를 정보 수업용으로 옮긴 게임이에요.
 
+- 학생용(단축 주소): url.kr/qt4yjv
 - 학생용: https://jyc0333-cloud.github.io/mystery-exchange/
 - 교사용(진행판): https://jyc0333-cloud.github.io/mystery-exchange/teacher.html
 

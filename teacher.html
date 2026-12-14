@@ -846,6 +846,8 @@ const HERO = (() => {
 /* ---------- 소리: 배경음악(칩튠) + 효과음 · 파일 없이 브라우저에서 직접 만들어요 ---------- */
 // 수업 링크: 규칙 슬라이드 · 학생용 · 교사용 주소
 const LINKS = {
+  short: 'url.kr/qt4yjv',
+  shortUrl: 'https://url.kr/qt4yjv',
   slides: 'https://docs.google.com/presentation/d/1XjwbtTO5diPdhe7iRn0H2SId48f_-Ho6q6t_vnPBnLc/present',
   student: () => !NET ? location.href : NET.gh ? NET.base : NET.api,
   teacher: () => !NET ? location.href : NET.gh ? NET.base + 'teacher.html' : NET.api + '?p=teacher'
@@ -1257,12 +1259,13 @@ function renderLobby() {
   $('#gBox').hidden = LIVE; $('#joined').hidden = !LIVE;
   $('#rpBox').hidden = !LIVE; $('#lRpin').textContent = S.rpin || '----';
   const url = studentUrl(), hasUrl = String(url).indexOf('https:') === 0;
-  const short = ls.get('mx-t-short') || '';
+  const short = ls.get('mx-t-short') || LINKS.short;
   $('#short').hidden = !short;
   if (short) $('#short').innerHTML = `<small>주소창에 입력하세요</small>${esc(short)}`;
   $('#url').textContent = short ? '' : hasUrl ? url : '학생용 페이지 주소를 공유해 주세요';
-  $('#qr').hidden = !hasUrl || !!short;
-  if (hasUrl && !short) drawQR(url);
+  const qrUrl = short === LINKS.short ? LINKS.shortUrl : url;
+  $('#qr').hidden = !hasUrl;
+  if (hasUrl) drawQR(qrUrl);
 }
 function drawQR(url) {
   const box = $('#qr');
@@ -1508,7 +1511,7 @@ function hostMenu() {
       ${LIVE ? link(srv.sheetUrl, '게임 기록 열기 (구글 시트)') : ''}
       ${LIVE && srv.url ? `<p style="margin:0;font-size:13px;word-break:break-all">학생 주소 · ${esc(srv.url)}<br>진행판 주소 · ${esc(NET.gh ? srv.url + 'teacher.html' : srv.url + '?p=teacher')}</p>` : ''}
       <label style="color:var(--mute);font-size:14px">입장 안내에 크게 띄울 단축 주소 (예: bit.ly/…)</label>
-      <div style="display:flex;gap:8px"><input id="mShort" style="flex:1" placeholder="비워 두면 QR과 긴 주소가 떠요" value="${esc(ls.get('mx-t-short') || '')}"><button class="btn dark" id="mShortSave">저장</button></div>
+      <div style="display:flex;gap:8px"><input id="mShort" style="flex:1" placeholder="${LINKS.short}" value="${esc(ls.get('mx-t-short') || LINKS.short)}"><button class="btn dark" id="mShortSave">저장</button></div>
       <label style="color:var(--mute);font-size:14px">라운드 옮기기 (잘못 눌렀을 때)</label>
       <div style="display:flex;gap:8px"><select id="mRound" style="flex:1">${opts.join('')}</select><button class="btn dark" id="mGo">이동</button></div>
       ${S.round >= 1 && S.round < G.R ? `<button class="btn" id="mEnd">${S.round}라운드에서 게임 끝내기 → 최종 정산</button>` : ''}
