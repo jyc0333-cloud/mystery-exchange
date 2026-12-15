@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>1분 규칙 탐정 · 미스터리 거래소</title>
+<title>미니 게임 · 미스터리 거래소</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Share+Tech+Mono&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -113,28 +113,87 @@ button{cursor:pointer}
 .rank li.empty{display:block;height:auto;background:none;color:var(--mute);font-size:14px;padding:16px 4px;text-align:center}
 .note{font-size:12px;color:var(--mute);margin-top:12px}
 .admin{margin-top:10px;background:none;border:0;color:var(--mute);font-size:12px;text-decoration:underline;padding:0}
+
+/* 엔트리 블록 색: 시작(초록) · 흐름(하늘) · 자료(분홍) */
+.code{display:flex;flex-direction:column;gap:3px;font-size:15px;line-height:1.35}
+.blk{border-radius:10px;padding:8px 13px;color:#fff;font-weight:700;width:fit-content;max-width:100%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+.blk.hat{background:#00b400;border:1.5px solid #008f00;border-radius:22px 22px 10px 10px;padding-top:11px}
+.blk.calc{background:#dd47d8;border:1.5px solid #b4339f}
+.blk.flow{background:#19baea;border:1.5px solid #0e9bc6;padding:0;min-width:min(100%,260px)}
+.blk-h{padding:8px 13px}
+.blk-f{height:14px}
+.slot{margin-left:16px;padding:6px;background:#fff;border-radius:8px 0 0 8px;display:flex;flex-direction:column;gap:4px}
+.cond{background:#fff;color:#1a3a4a;border-radius:999px;padding:1px 11px;display:inline-block;word-break:keep-all;text-wrap:balance;font-weight:700}
+.code .q,.teaser .code .q{background:#fff;color:#1a3a4a;border-radius:999px;padding:0 10px;letter-spacing:.15em;display:inline-block;min-width:4em;text-align:center}
+
+/* ---- 미니 게임 v2 ---- */
+.jlinks{display:flex;gap:8px;flex-wrap:wrap}
+.jl{height:40px;padding:0 14px;border-radius:10px;border:1.5px solid rgba(62,240,138,.55);color:var(--gold2);background:rgba(62,240,138,.06);display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.jl svg{width:18px;height:18px}.jl:hover{background:rgba(62,240,138,.16)}
+.jl.on{background:var(--gold2);color:var(--wine);border-color:var(--gold2)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 12px}
+.mode{display:flex;gap:12px;align-items:center;min-height:84px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.03);text-align:left}
+.mode b{display:block;font-size:20px}.mode small{display:block;color:#cfe0ee;font-size:13px;line-height:1.4}
+.mode i{font-style:normal;font-size:34px;flex:none}
+.mode[aria-pressed="true"]{border-color:var(--gold2);background:rgba(62,240,138,.12)}
+.lvl{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:6px;margin-bottom:6px}
+.lvl button{height:44px;border-radius:11px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:14px}
+.lvl button[aria-pressed="true"]{background:var(--gold2);color:var(--wine);border-color:var(--gold2)}
+.lvtip{font-size:13px;color:var(--mute);margin:0 0 12px}
+.lvchip{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(62,240,138,.14);color:var(--gold2);font-weight:700}
+.qgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+.mkt{width:100%;border-collapse:separate;border-spacing:0 3px;font-size:12px;margin-top:6px}
+.mkt th{font-weight:500;color:var(--mute);font-size:11px;padding:0 2px}
+.mkt td{text-align:center;padding:2px 1px;background:rgba(255,255,255,.04)}
+.mkt td:first-child{text-align:left;padding-left:6px;border-radius:8px 0 0 8px;white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.mkt td:last-child{border-radius:0 8px 8px 0}
+.mkt tr.me td{background:rgba(62,240,138,.16);font-weight:700}
+.mkt td b{display:block;font-size:12px;line-height:1.1}.mkt td small{display:block;font-size:10px;color:#cfe0ee;line-height:1.1}
+.mkt tr.cnt td{background:none;color:var(--mute)}
+.ask{font-size:15px;color:#cfe0ee;margin:0 0 8px}
+.ask b{color:var(--gold2)}
+.qcode{background:var(--paper);border-radius:14px;padding:12px;margin-bottom:10px}
+.qcode .code{font-size:14px}
+.blank{display:inline-block;min-width:76px;padding:0 10px;border-radius:999px;background:#ffd54a;color:#3b2a00;border:2px dashed #b08400;text-align:center;animation:bl 1.2s ease-in-out infinite}
+@keyframes bl{50%{box-shadow:0 0 0 4px rgba(255,213,74,.35)}}
+.opts.v{grid-template-columns:1fr}
+.opts.v .opt{height:auto;min-height:48px;padding:8px 12px}
+.opt code{font:700 15px 'IBM Plex Sans KR','Malgun Gothic',sans-serif;background:rgba(255,255,255,.1);padding:2px 8px;border-radius:8px}
+.bmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.bmode button{height:36px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:13px}
+.bmode button[aria-pressed="true"]{background:rgba(62,240,138,.18);border-color:var(--gold2);color:var(--gold2)}
+.practice{font-size:13px;color:#ffb547;margin:6px 0 0}
+@media (max-width:1100px){.qgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header class="top">
   <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M8 12l2-2 2 2 2-3"/></svg></span>
-  <h1 class="disp">1분 규칙 탐정<small>미스터리 거래소 미니게임 · 그래프를 보고 숨은 규칙을 맞혀요</small></h1>
+  <h1 class="disp">미니 게임 · 규칙 탐정<small>미스터리 거래소 · 1분 동안 숨은 규칙을 찾아요</small></h1>
   <span class="sp"></span>
+  <nav class="jlinks" aria-label="바로가기">
+    <a class="jl" id="lkRule" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8 5 2.5-5 2.5z"/><path d="M8 21h8"/></svg>규칙</a>
+    <a class="jl" id="lkStu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 21v-3"/></svg>학생용</a>
+    <a class="jl" id="lkT"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>교사용</a>
+    <a class="jl on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>미니 게임</a>
+  </nav>
   <button class="btn ghost" id="sndBtn" type="button" aria-pressed="true">🔊 소리</button>
-  <a class="btn ghost" id="backBtn" href="./">← 거래소로</a>
 </header>
 
 <main class="wrap">
   <section class="panel" id="stage">
-    <!-- 시작 -->
     <div class="intro" id="vIntro">
-      <h2 class="disp">1분 안에 규칙을 몇 개나 맞힐까?</h2>
-      <p>종목 하나가 8라운드 동안 움직인 그래프를 보고, 숨은 규칙을 4개 중에서 골라요.</p>
-      <div class="rules">
-        <div><b class="num">60초</b><span>시간 안에 최대한 많이</span></div>
-        <div><b class="num">+1점</b><span>맞히면 바로 다음 문제</span></div>
-        <div><b class="num">-3초</b><span>틀리면 시간이 줄어요</span></div>
+      <h2 class="disp">1분 동안 규칙을 몇 개나 찾을까?</h2>
+      <p>8라운드 동안의 시세를 보고 숨은 규칙을 찾아요. 맞히면 +1점, 틀리면 3초가 줄어요.</p>
+      <div class="modes" role="group" aria-label="게임 종류">
+        <button class="mode" type="button" data-mode="r" aria-pressed="true"><i>🔎</i><span><b>규칙 맞히기</b><small>그래프를 보고 숨은 규칙을 4개 중에서 골라요</small></span></button>
+        <button class="mode" type="button" data-mode="b" aria-pressed="false"><i>🧩</i><span><b>빈칸 코딩</b><small>블록 코드의 빈칸(조건·숫자·배수)을 채워요</small></span></button>
       </div>
+      <div class="lvl" role="group" aria-label="난이도">
+        <button type="button" data-lv="-1" aria-pressed="true">🏆 단계별 도전</button>
+        <button type="button" data-lv="3" aria-pressed="false">입문</button><button type="button" data-lv="0" aria-pressed="false">쉬움</button><button type="button" data-lv="1" aria-pressed="false">보통</button><button type="button" data-lv="2" aria-pressed="false">어려움</button>
+      </div>
+      <p class="lvtip" id="lvTip"></p>
       <div class="form">
         <div><label for="fC">반</label><select class="field" id="fC"></select></div>
         <div><label for="fN">이름 또는 별명 (순위표에 보여요)</label><input class="field" id="fN" maxlength="8" autocomplete="off" placeholder="예: 김정보"></div>
@@ -142,49 +201,57 @@ button{cursor:pointer}
       </div>
       <p class="privacy">🔒 순위표에는 이름 가운데 글자가 가려져서 보여요 (예: 김*보). 전체 이름은 선생님만 볼 수 있어요.</p>
       <div class="err" id="err" role="alert"></div>
-      <ul class="ruleList" id="ruleList"></ul>
     </div>
 
     <div class="count disp num" id="vCount" hidden>3</div>
 
-    <!-- 게임 -->
     <div id="vGame" hidden>
       <div class="hud">
         <div class="score disp">점수<b class="num" id="score">0</b></div>
+        <span class="lvchip" id="lvChip"></span>
         <span class="pen" id="pen">-3초</span>
         <span class="sp"></span>
         <div class="timer num" id="timer">60</div>
       </div>
       <div class="bar"><i id="bar" style="width:100%"></i></div>
       <div class="q">
-        <div class="qhead"><span class="seal" id="qSeal"></span><b id="qName"></b><span id="qNo"></span></div>
-        <svg class="chart" id="chart" viewBox="0 0 720 200" role="img" aria-label="가격 그래프"></svg>
-        <div class="chg num" id="chg"></div>
-        <div class="opts" id="opts"></div>
+        <div class="qgrid">
+          <div>
+            <div class="qhead"><span class="seal" id="qSeal"></span><b id="qName"></b><span id="qNo"></span></div>
+            <svg class="chart" id="chart" viewBox="0 0 720 210" role="img" aria-label="가격 그래프"></svg>
+            <div class="chg num" id="chg"></div>
+            <table class="mkt num" id="mkt"></table>
+          </div>
+          <div>
+            <p class="ask" id="ask"></p>
+            <div class="qcode" id="qcode" hidden></div>
+            <div class="opts v" id="opts"></div>
+          </div>
+        </div>
         <div class="flash" id="flash" aria-hidden="true"></div>
       </div>
     </div>
 
-    <!-- 결과 -->
     <div class="res" id="vRes" hidden>
       <p class="disp" style="font-size:22px">시간 끝!</p>
       <div class="big disp num" id="rScore">0</div>
       <p id="rSub"></p>
       <div class="rk disp" id="rRank"></div>
-      <div class="row"><button class="btn" id="againBtn" type="button">↻ 다시 하기</button><button class="btn ghost" id="nameBtn" type="button">이름 바꾸기</button></div>
+      <div class="row"><button class="btn" id="againBtn" type="button">↻ 다시 하기</button><button class="btn ghost" id="nameBtn" type="button">처음 화면</button></div>
       <div class="review" id="review"></div>
     </div>
   </section>
 
   <aside class="panel board">
     <h2 class="disp">🏆 명예의 전당</h2>
+    <div class="bmode" role="group" aria-label="순위 종류"><button type="button" data-bm="r" aria-pressed="true">🔎 규칙 맞히기</button><button type="button" data-bm="b" aria-pressed="false">🧩 빈칸 코딩</button></div>
     <div class="tabs" role="tablist">
       <button role="tab" data-t="d" aria-selected="true">오늘</button>
       <button role="tab" data-t="w" aria-selected="false">이번 주</button>
       <button role="tab" data-t="a" aria-selected="false">지금까지</button>
     </div>
     <ol class="rank" id="rank"><li class="empty">순위를 불러오는 중…</li></ol>
-    <p class="note" id="bNote">같은 사람은 가장 높은 기록 하나만 보여요 · 점수가 같으면 오답이 적은 순서</p>
+    <p class="note" id="bNote">🏆 단계별 도전 기록만 올라가요 · 같은 사람은 가장 높은 기록 하나만 · 점수가 같으면 오답이 적은 순서</p>
     <button class="admin" id="adminBtn" type="button">선생님 기록 관리</button>
   </aside>
 </main>
@@ -536,7 +603,7 @@ const HERO = (() => {
     return `<div class="tboard" aria-hidden="true"><div class="tb-h"><b>오늘의 시세</b><span class="tb-live"><span class="tb-clock num"></span>거래 중</span></div>${rows}<div class="tb-tape"><span>${tape}</span></div></div>`;
   };
   const steps = (light, bonus) => `<ol class="hsteps${light ? ' light' : ''}">
-    <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 종목을 사고팔아 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
+    <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 주식을 사고(<b class="term">매수</b>) 팔아(<b class="term">매도</b>) 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
     <li><span class="ic">${ic.find}</span><div><b>2. 숨은 규칙 추리</b><p>종목마다 가격을 움직이는 비밀 규칙이 있어요. 가격 기록에서 패턴을 찾아 맞히면 ${bonus ? '보너스!' : '승리에 가까워져요.'}</p></div></li>
     <li><span class="ic">${ic.deal}</span><div><b>3. 비밀 거래</b><p>다른 조와 몰래 주고받을 수 있어요. 주는 건 한 판에 현금 1만 원 또는 주식 1주까지. 믿을지 말지는 여러분의 선택.</p></div></li></ol>`;
   const teaser = () => `<div class="teaser"><div class="tz-h"><span class="wax">기밀</span><b>예를 들면, 이런 규칙이 숨어 있어요</b></div>
@@ -711,10 +778,31 @@ const SND = (() => {
       mel: [[69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 76, 0, 0, 0], [75, 0, 71, 0, 75, 0, 0, 0, 74, 0, 70, 0, 74, 0, 0, 0],
             [69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 76, 0, 81, 0], [79, 0, 76, 0, 72, 0, 76, 0, 79, 0, 0, 0, 0, 0, 0, 0]],
       kick: [0, 4, 8, 12], snare: [], hat: 'off', walk: false },
+    { name: '터키 행진곡', desc: '모차르트 · 통통 튀는 빠른 행진', bpm: 120, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[57, 60, 64], [57, 60, 64], [57, 60, 64], [52, 56, 59]], bass: [45, 45, 45, 40],
+      mel: [[71, 69, 68, 69, 72, 0, 0, 0, 74, 72, 71, 72, 76, 0, 0, 0], [77, 76, 75, 76, 83, 81, 80, 81, 83, 81, 80, 81, 84, 0, 0, 0],
+            [81, 0, 84, 0, 83, 0, 81, 0, 79, 0, 81, 0, 83, 0, 81, 0], [79, 0, 81, 0, 83, 0, 81, 0, 79, 0, 78, 0, 76, 0, 0, 0]],
+      kick: [0, 8], snare: [4, 12], hat: 'off' },
+    { name: '윌리엄 텔 서곡', desc: '로시니 · 말 달리는 긴박한 질주', bpm: 150, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[52, 56, 59], [47, 51, 54], [52, 56, 59], [47, 51, 54]], bass: [40, 47, 40, 47],
+      mel: [[71, 71, 71, 0, 71, 71, 71, 0, 71, 71, 76, 0, 78, 0, 80, 0], [71, 71, 71, 0, 71, 71, 71, 0, 71, 71, 80, 0, 76, 0, 71, 0],
+            [71, 71, 71, 0, 71, 71, 71, 0, 71, 71, 76, 0, 78, 0, 80, 0], [76, 0, 80, 0, 78, 0, 75, 0, 76, 0, 0, 0, 0, 0, 0, 0]],
+      kick: [0, 4, 8, 12], snare: [], hat: 'all' },
+    { name: '캉캉', desc: '오펜바흐 · 신나고 정신없는 춤곡', bpm: 150, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[60, 64, 67], [55, 59, 62], [55, 59, 62], [60, 64, 67]], bass: [48, 43, 43, 48],
+      mel: [[72, 0, 0, 0, 74, 0, 77, 0, 76, 0, 74, 0, 79, 0, 0, 0], [79, 0, 0, 0, 79, 0, 81, 0, 76, 0, 77, 0, 74, 0, 0, 0],
+            [74, 0, 0, 0, 74, 0, 77, 0, 76, 0, 74, 0, 72, 0, 84, 0], [83, 0, 81, 0, 79, 0, 77, 0, 76, 0, 74, 0, 72, 0, 0, 0]],
+      kick: [0, 4, 8, 12], snare: [4, 12], hat: 'off' },
+    { name: '왕벌의 비행', desc: '림스키코르사코프 · 윙윙 아주 급한 곡', bpm: 112, mw: 'square', aw: 'triangle', legato: false,
+      ch: [[57, 60, 64], [57, 60, 64], [57, 60, 64], [52, 56, 59]], bass: [45, 45, 45, 40],
+      mel: [[88, 87, 86, 85, 86, 85, 84, 83, 84, 83, 82, 81, 80, 79, 78, 77], [76, 77, 76, 75, 74, 73, 72, 71, 72, 73, 74, 73, 72, 71, 70, 69],
+            [76, 75, 74, 73, 74, 73, 72, 71, 72, 71, 70, 69, 70, 71, 72, 73], [76, 75, 74, 73, 74, 73, 72, 71, 72, 71, 70, 69, 68, 69, 70, 71]],
+      kick: [0, 8], snare: [4, 12], hat: 'off' },
   ];
   const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
   const SPEED = [1, 1.12, 1.25]; // 보통 · 30초 남음 · 10초 남음
-  let song = Math.min(SONGS.length - 1, Math.max(0, +(ls('mx-song') || 0) || 0));
+  const DEFAULT_SONG = SONGS.findIndex(x => x.name.indexOf('테트리스') === 0);
+  let song = ls('mx-song2') == null ? DEFAULT_SONG : Math.min(SONGS.length - 1, Math.max(0, +ls('mx-song2') || 0));
   let level = -1, timer = null, step = 0, nextT = 0, cur = SONGS[song], prevT = null;
   function sched(t, s) {
     const S2 = cur, nb = S2.mel.length, bar = Math.floor(s / 16) % nb, k = s % 16, ch = S2.ch[bar], hi = level >= 2 ? 12 : 0;
@@ -755,7 +843,7 @@ const SND = (() => {
     prevT = setTimeout(() => { prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; }, 8000);
   }
   function stopPreview() { if (prevT) { clearTimeout(prevT); prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; } }
-  function setSong(i) { song = i; lsSet('mx-song', String(i)); if (!prevT) { cur = SONGS[i]; } }
+  function setSong(i) { song = i; lsSet('mx-song2', String(i)); if (!prevT) { cur = SONGS[i]; } }
   return {
     sfx, music, preview, stopPreview, setSong, songs: SONGS.map(x => ({ name: x.name, desc: x.desc })), get song() { return song; },
     get on() { return st.sfx; }, get musicOn() { return st.music; }, get playing() { return level >= 0; },
@@ -768,12 +856,12 @@ const SND = (() => {
 <script>
 (() => {
 const $ = s => document.querySelector(s);
-const { MECH, STOCKS, hash, fmt, esc } = MX;
+const { MECH, POOLS, STOCKS, fmt, esc } = MX;
 const OWNER = 'jyc0333@gmail.com';
-const KEYS = ['steady', 'parity', 'cycle', 'ceiling', 'tired', 'dice'];
-const CLASH = { ceiling: ['tired'], tired: ['ceiling'] }; // 그래프 모양이 비슷해서 같은 문제에 같이 내지 않아요
 const TIME = 60, PEN = 3, R = 8;
+const DN = { 3: '입문', 0: '쉬움', 1: '보통', 2: '어려움' };
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+let MODE = ls.get('mx-mini-mode') === 'b' ? 'b' : 'r', LV = -1;
 
 /* ---------- 날짜 열쇠 (한국 시간) ---------- */
 function keys(ms) {
@@ -786,92 +874,212 @@ function keys(ms) {
   return { d: `${y}${String(m).padStart(2, '0')}${String(day).padStart(2, '0')}`, w: `${t.getUTCFullYear()}W${String(wk).padStart(2, '0')}` };
 }
 
-/* ---------- 문제 만들기 (본게임과 같은 규칙 엔진) ---------- */
-const clampP = x => Math.max(100, Math.round(x / 100) * 100);
-function sim(k, p, code) {
-  const P = [10000], CH = [[0]], s = { p };
-  for (let t = 1; t <= R; t++) {
-    const prev = P[t - 1];
-    const nx = clampP(MECH[k].step({ t, i: 0, p: prev, P: [prev], ch: CH[t - 1], CH, N: 1, s, code }));
-    P.push(nx); CH.push([nx - prev]);
-  }
-  return P;
-}
-const dirs = P => P.slice(1).map((v, i) => Math.sign(v - P[i]));
-const same = (a, f) => a.every((d, i) => d === f(i + 1));
-// 이 그래프가 그 규칙으로도 설명되는지 (오답 보기에서 빼려고)
-const FITS = {
-  steady: (P, D) => { const c = P[1] - P[0]; return c > 0 && P.every((v, i) => !i || v - P[i - 1] === c); },
-  parity: (P, D) => [0, 1].some(o => same(D, t => t % 2 === o ? 1 : -1)),
-  cycle: (P, D) => [3, 4].some(k => same(D, t => t % k === 0 ? 1 : -1)),
-  ceiling: (P, D) => [11000, 12000, 13000].some(th => same(D, t => P[t - 1] >= th ? -1 : 1)),
-  tired: (P, D) => [2, 3].some(n => same(D, t => { if (t - 1 < n) return 1; for (let q = 1; q <= n; q++) if (D[t - 1 - q] !== 1) return 1; return -1; })),
-  dice: () => false,
+/* ---------- 조건 템플릿: 문장 + 라운드마다 참/거짓 ---------- */
+// h = { P, CH, N, i } (실제 시세). 반환: t(1..R)마다 조건이 참인지
+const nmOf = (g, j) => g.stocks[j].name;
+const COND = {
+  parity: (g, p) => ({ text: `라운드 % 2 == ${p.odd}`, f: (t) => t % 2 === p.odd }),
+  cycle: (g, p) => ({ text: `라운드 % ${p.k} == 0`, f: (t) => t % p.k === 0 }),
+  ceiling: (g, p) => ({ text: `가격 ≥ ${fmt(p.th)}`, f: (t, h) => h.P[t - 1][h.i] >= p.th }),
+  follow: (g, p) => ({ text: `지난 라운드에 [${nmOf(g, p.j)}] 이(가) 올랐다`, f: (t, h) => h.CH[t - 1][p.j] > 0 }),
+  mood: (g, p) => ({ text: `지난 라운드에 오른 종목 수 ≥ ${p.m}`, f: (t, h) => h.CH[t - 1].filter(x => x > 0).length >= p.m }),
+  tired: (g, p) => ({ text: `최근 ${p.n}라운드 연속으로 올랐다`, f: (t, h) => { if (t - 1 < p.n) return false; for (let q = 1; q <= p.n; q++) if (!(h.CH[t - q][h.i] > 0)) return false; return true; } }),
+  underdog: () => ({ text: '가격이 모든 종목 중 가장 낮다', f: (t, h) => h.P[t - 1][h.i] <= Math.min(...h.P[t - 1]) }),
+  and: (g, p) => ({ text: `(라운드 % 2 == 0) 그리고 (지난 라운드에 [${nmOf(g, p.j)}] 이(가) 올랐다)`, f: (t, h) => t % 2 === 0 && h.CH[t - 1][p.j] > 0 }),
+  or: (g, p) => ({ text: `(가격 < ${fmt(p.th)}) 또는 (라운드 % ${p.k} == 0)`, f: (t, h) => h.P[t - 1][h.i] < p.th || t % p.k === 0 }),
 };
+// 각 규칙이 '참일 때' 오르는지(+1) 내리는지(-1)
+const THEN = { parity: 1, cycle: 1, ceiling: -1, follow: 1, rival: -1, mood: 1, tired: -1, underdog: 1, and: 1, or: 1 };
+// 규칙마다 가능한 조건 변형 (빈칸·헷갈림 검사용)
+function variants(k, g, i) {
+  const others = g.stocks.map((s, j) => j).filter(j => j !== i), out = [];
+  const add = (kk, p) => out.push({ k: kk, p, ...COND[kk === 'rival' ? 'follow' : kk](g, p) });
+  if (k === 'parity') [0, 1].forEach(odd => add(k, { odd }));
+  if (k === 'cycle') [2, 3, 4, 5].forEach(kk => add(k, { k: kk }));
+  if (k === 'ceiling') for (let th = 9000; th <= 15000; th += 500) add(k, { th });
+  if (k === 'follow' || k === 'rival' || k === 'and') others.forEach(j => add(k, { j }));
+  if (k === 'mood') for (let m = 1; m <= g.N; m++) add(k, { m });
+  if (k === 'tired') [1, 2, 3, 4].forEach(n => add(k, { n }));
+  if (k === 'underdog') add(k, {});
+  if (k === 'or') for (let th = 8000; th <= 11000; th += 500) [2, 3, 4, 5].forEach(kk => add(k, { th, k: kk }));
+  return out;
+}
+const truthSeq = (v, h) => Array.from({ length: R }, (_, q) => v.f(q + 1, h));
+const same = (a, b) => a.every((x, q) => x === b[q]);
+
+/* ---------- 문제 만들기: 실제 게임 엔진으로 시장을 하나 만들어요 ---------- */
 let qn = 0;
-function makeQ() {
-  for (let tries = 0; tries < 60; tries++) {
-    const k = KEYS[Math.floor(Math.random() * KEYS.length)];
-    const pick = a => a[Math.floor(Math.random() * a.length)];
-    const p = MECH[k].make(pick, Math.random, 0, 1);
-    const P = sim(k, p, 'MINI' + Math.random().toString(36).slice(2, 8));
-    const D = dirs(P);
-    if (D.includes(0)) continue;
-    const fits = KEYS.filter(x => x !== k && FITS[x](P, D));
-    if (k === 'dice' && fits.length) continue; // 무작위인데 우연히 규칙처럼 보이면 다시
-    let pool = KEYS.filter(x => x !== k && !fits.includes(x) && !(CLASH[k] || []).includes(x));
-    pool.sort(() => Math.random() - .5);
-    const opts = [k, ...pool.slice(0, 3)].sort(() => Math.random() - .5);
-    if (opts.length < 4) continue;
-    const st = STOCKS[Math.floor(Math.random() * STOCKS.length)];
-    return { k, P, opts, st };
+function levelNow() { return LV >= 0 ? LV : G.score < 3 ? 3 : G.score < 6 ? 0 : G.score < 10 ? 1 : 2; }
+function market(D) {
+  const c = D === 3 ? 0 : D === 0 ? (Math.random() < .5 ? 0 : 1) : D === 1 ? 1 : 2;
+  for (let k = 0; k < 20; k++) {
+    const code = MX.makeCode({ seed: Math.floor(Math.random() * 65536), r: 0, c, d: D, b: 0 });
+    const g = MX.build(code);
+    if (g && g.P[R].every(v => v > 100)) return g;
   }
   return null;
+}
+function dirs(g, i) { return Array.from({ length: R }, (_, q) => Math.sign(g.P[q + 1][i] - g.P[q][i])); }
+// 다른 규칙(어떤 숫자를 넣어도)이 같은 오르내림을 만들 수 있으면 헷갈리는 보기라서 빼요
+function fits(k, g, i, D0) {
+  const h = { P: g.P, CH: g.CH, N: g.N, i };
+  if (k === 'dice') return false;
+  if (k === 'steady') return D0.every(d => d > 0);
+  return variants(k, g, i).some(v => same(truthSeq(v, h).map(x => x ? THEN[k] : -THEN[k]), D0));
+}
+function makeRuleQ(D) {
+  for (let tries = 0; tries < 40; tries++) {
+    const g = market(D); if (!g) continue;
+    const i = Math.floor(Math.random() * g.N), k = g.stocks[i].mech, D0 = dirs(g, i);
+    if (D0.includes(0)) continue;
+    const all = Object.keys(MECH).filter(x => x !== k);
+    const bad = all.filter(x => fits(x, g, i, D0));
+    if (k === 'dice' && bad.length) continue;           // 무작위인데 규칙처럼 보이면 다시
+    let pool = all.filter(x => !bad.includes(x));
+    // 같은 난이도에 나오는 규칙을 먼저 보기로 써요
+    const near = pool.filter(x => POOLS[D].includes(x)); pool = near.length >= 3 ? near.concat(pool.filter(x => !near.includes(x))) : pool;
+    const pick = shuffle(pool.slice(0, Math.max(3, near.length))).slice(0, 3);
+    if (pick.length < 3) continue;
+    return { g, i, D, kind: 'rule', ans: k, opts: shuffle([k, ...pick]).map(x => ({ v: x, label: MECH[x].cat })) };
+  }
+  return null;
+}
+const shuffle = a => { a = a.slice(); for (let q = a.length - 1; q > 0; q--) { const j = Math.floor(Math.random() * (q + 1)); [a[q], a[j]] = [a[j], a[q]]; } return a; };
+const mulTxt = x => (1 + x / 100).toFixed(2);
+function makeBlankQ(D) {
+  for (let tries = 0; tries < 60; tries++) {
+    const g = market(D); if (!g) continue;
+    const i = Math.floor(Math.random() * g.N), s = g.stocks[i], k = s.mech, p = s.p;
+    if (k === 'dice') continue;
+    const D0 = dirs(g, i); if (D0.includes(0)) continue;
+    const h = { P: g.P, CH: g.CH, N: g.N, i };
+    const pp = { ...p }; if (k === 'mood') pp.m = Math.ceil(g.N / 2);
+    const lines = MECH[k].code(s, g);
+    let target = '', ans = '', opts = [], what = '';
+    const kinds = k === 'steady' ? ['amt'] : shuffle(['cond', 'cond', 'num', 'mul']);
+    for (const kind of kinds) {
+      if (kind === 'amt') {
+        target = `+ ${fmt(p.a)}`; ans = target; what = '매 라운드 더하는 금액';
+        opts = shuffle([500, 600, 700, 800, 900].filter(x => x !== p.a)).slice(0, 3).map(x => `+ ${fmt(x)}`).concat(ans);
+        break;
+      }
+      if (kind === 'mul') {
+        // 참일 때/거짓일 때 중 실제로 한 번 이상 일어난 쪽의 배수를 빈칸으로
+        const condV = variants(k, g, i).find(v => Object.keys(v.p).every(key => v.p[key] === pp[key]));
+        if (!condV) continue;
+        const T = truthSeq(condV, h), thenUp = THEN[k] > 0;
+        const useThen = T.some(x => x) && (Math.random() < .5 || !T.some(x => !x));
+        if (!(useThen ? T.some(x => x) : T.some(x => !x))) continue;
+        const upSide = useThen ? thenUp : !thenUp, x = upSide ? (k === 'cycle' || k === 'underdog' || k === 'and' ? p.u : p.u) : p.d;
+        const val = upSide ? mulTxt(x) : mulTxt(-x);
+        target = `× ${val}`; ans = target; what = (useThen ? '조건이 참일 때' : '조건이 거짓일 때') + ' 곱하는 수';
+        const cand = upSide ? [1.05, 1.07, 1.08, 1.10, 1.12, 1.15, 1.18, 1.20, 1.25, 1.30, 1.35, 1.40, 1.45] : [0.75, 0.80, 0.82, 0.85, 0.88, 0.90, 0.92, 0.94, 0.95];
+        opts = shuffle(cand.filter(c => Math.abs(c - +val) >= 0.03)).slice(0, 3).map(c => `× ${c.toFixed(2)}`).concat(target);
+        break;
+      }
+      if (kind === 'num' || kind === 'cond') {
+        const me = variants(k, g, i).find(v => Object.keys(v.p).every(key => v.p[key] === pp[key]));
+        if (!me) continue;
+        const T = truthSeq(me, h);
+        if (kind === 'num') {
+          // 조건 안의 숫자(또는 종목 이름) 하나만 빈칸
+          const key = ['th', 'k', 'n', 'j', 'm'].find(x => me.p[x] != null);
+          if (key == null) continue;
+          const alts = variants(k, g, i).filter(v => v.p[key] !== me.p[key] && Object.keys(v.p).every(x => x === key || v.p[x] === me.p[x]) && !same(truthSeq(v, h), T));
+          if (alts.length < 3) continue;
+          const show = v => key === 'j' ? `[${nmOf(g, v.p.j)}]` : key === 'th' ? fmt(v.p.th) : String(v.p[key]);
+          const full = me.text, piece = show(me);
+          if (!full.includes(piece)) continue;
+          target = piece; ans = piece; what = '조건 안의 ' + (key === 'j' ? '종목' : '숫자');
+          opts = shuffle(alts).slice(0, 3).map(show).concat(piece);
+          if (new Set(opts).size < 4) continue;
+          break;
+        }
+        // 조건 전체를 빈칸으로: 다른 규칙들의 조건 문장 중 이 시세와 맞지 않는 것만 보기로
+        const pool = [];
+        Object.keys(COND).forEach(kk => { if (kk === 'and' && D < 2) return; if (kk === 'or' && D < 2) return; variants(kk, g, i).forEach(v => { if (v.text !== me.text && !same(truthSeq(v, h), T)) pool.push(v.text); }); });
+        const uniq = shuffle([...new Set(pool)]);
+        if (uniq.length < 3) continue;
+        target = me.text; ans = me.text; what = '조건';
+        opts = uniq.slice(0, 3).concat(me.text);
+        break;
+      }
+    }
+    if (!target) continue;
+    // 코드에서 빈칸 자리 바꾸기
+    const mark = list => list.map(b => b.set ? { set: b.set.includes(target) && !b.done ? b.set.replace(target, '⟦⟧') : b.set } : { if: b.if.includes(target) ? b.if.replace(target, '⟦⟧') : b.if, then: mark(b.then), else: mark(b.else) });
+    let marked = mark(lines);
+    // 같은 배수가 두 군데 있으면 하나만 빈칸
+    let html = blocksHTML(marked); const cnt = (html.match(/⟦⟧/g) || []).length;
+    if (cnt !== 1) continue;
+    html = `<div class="code"><div class="blk hat">라운드가 끝날 때마다</div>${html}</div>`.replace('⟦⟧', '<span class="blank">?</span>');
+    return { g, i, D, kind: 'blank', ans, what, html, opts: shuffle([...new Set(opts)]).map(v => ({ v, label: v })) };
+  }
+  return null;
+}
+function blocksHTML(list) {
+  return list.map(b => b.set ? `<div class="blk calc">${esc(b.set)}</div>`
+    : `<div class="blk flow"><div class="blk-h">만약 <span class="cond">${esc(b.if)}</span> 이라면</div><div class="slot">${blocksHTML(b.then)}</div><div class="blk-h">아니면</div><div class="slot">${blocksHTML(b.else)}</div><div class="blk-f"></div></div>`).join('');
 }
 
 /* ---------- 화면 ---------- */
 function drawChart(P) {
-  const W = 720, H = 200, L = 64, Rm = 20, T = 30, B = 34;
+  const W = 720, H = 210, L = 64, Rm = 20, T = 30, B = 34;
   const mn = Math.min(...P), mx = Math.max(...P), rg = (mx - mn) || 1;
   const X = i => L + i * (W - L - Rm) / R, Y = v => T + (1 - (v - mn) / rg) * (H - T - B);
   let s = '';
-  [mn, (mn + mx) / 2, mx].forEach(v => { s += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#9fb2c8" font-size="12" font-family="Share Tech Mono,IBM Plex Sans KR,Malgun Gothic,sans-serif">${fmt(clampP(v))}</text>`; });
-  P.forEach((v, i) => { s += `<text x="${X(i)}" y="${H - 10}" text-anchor="middle" fill="#9fb2c8" font-size="13" font-family="Share Tech Mono,IBM Plex Sans KR,Malgun Gothic,sans-serif">${i ? i + 'R' : '시작'}</text>`; });
+  [mn, (mn + mx) / 2, mx].forEach(v => { s += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#9fb2c8" font-size="12" font-family="Share Tech Mono,IBM Plex Sans KR,Malgun Gothic,sans-serif">${fmt(Math.round(v / 100) * 100)}</text>`; });
+  P.forEach((v, i) => { s += `<text x="${X(i)}" y="${H - 10}" text-anchor="middle" fill="#9fb2c8" font-size="13" font-family="IBM Plex Sans KR,Malgun Gothic,sans-serif">${i ? i + 'R' : '시작'}</text>`; });
   for (let i = 1; i < P.length; i++) s += `<line x1="${X(i - 1)}" y1="${Y(P[i - 1])}" x2="${X(i)}" y2="${Y(P[i])}" stroke="${P[i] > P[i - 1] ? '#ff5c5c' : '#4f9bff'}" stroke-width="3.5" stroke-linecap="round"/>`;
   P.forEach((v, i) => { s += `<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="#f5f9fb" stroke="#0b1a3a" stroke-width="2"/><text x="${X(i)}" y="${Y(v) - 11}" text-anchor="middle" fill="#f5f9fb" font-size="12" font-family="Share Tech Mono,IBM Plex Sans KR,Malgun Gothic,sans-serif">${fmt(v)}</text>`; });
   $('#chart').innerHTML = s;
-  $('#chg').innerHTML = P.slice(1).map((v, i) => { const c = v - P[i]; return `<div class="${c > 0 ? 'up' : 'dn'}"><small>${i + 1}R</small>${c > 0 ? '▲' : '▼'}${fmt(Math.abs(c))}</div>`; }).join('');
+  $('#chg').innerHTML = P.slice(1).map((v, i) => { const c = v - P[i], pc = c / P[i] * 100; return `<div class="${c > 0 ? 'up' : 'dn'}"><small>${i + 1}R</small>${c > 0 ? '▲' : '▼'}${Math.abs(pc).toFixed(1)}%<small>${c > 0 ? '+' : '-'}${fmt(Math.abs(c))}</small></div>`; }).join('');
+}
+function drawMarket(g, i) {
+  const head = `<tr><th></th>${Array.from({ length: R }, (_, q) => `<th>${q + 1}R</th>`).join('')}</tr>`;
+  const rows = g.stocks.map((s, j) => `<tr class="${j === i ? 'me' : ''}"><td>${j === i ? '▶ ' : ''}${esc(s.name)}</td>${Array.from({ length: R }, (_, q) => { const c = g.CH[q + 1][j]; return `<td><b class="${c > 0 ? 'up' : 'dn'}">${c > 0 ? '▲' : '▼'}</b><small>${(g.P[q + 1][j] / 1000).toFixed(1)}</small></td>`; }).join('')}</tr>`).join('');
+  const cnt = `<tr class="cnt"><td>오른 종목 수</td>${Array.from({ length: R }, (_, q) => `<td>${g.CH[q + 1].filter(x => x > 0).length}</td>`).join('')}</tr>`;
+  $('#mkt').innerHTML = head + rows + cnt;
 }
 
 const G = { on: false, score: 0, wrong: 0, end: 0, q: null, lock: false, log: [], timer: 0, lastSec: 99 };
 const show = v => ['#vIntro', '#vCount', '#vGame', '#vRes'].forEach(id => $(id).hidden = id !== v);
 
 function nextQ() {
-  G.q = makeQ(); qn++;
-  const q = G.q;
-  $('#qSeal').textContent = q.st.mono; $('#qSeal').style.background = q.st.color;
-  $('#qName').textContent = q.st.name; $('#qNo').textContent = `${qn}번째 문제`;
-  drawChart(q.P);
-  $('#opts').innerHTML = q.opts.map((k, i) => `<button class="opt" type="button" data-k="${k}"><kbd>${i + 1}</kbd>${esc(MECH[k].cat)}</button>`).join('');
+  const D = levelNow();
+  G.q = (MODE === 'b' ? makeBlankQ(D) : makeRuleQ(D)) || makeRuleQ(D); qn++;
+  const q = G.q, s = q.g.stocks[q.i];
+  $('#qSeal').textContent = s.mono; $('#qSeal').style.background = s.color;
+  $('#qName').textContent = s.name; $('#qNo').textContent = `${qn}번째 문제 · ${q.g.N}개 종목`;
+  $('#lvChip').textContent = 'Lv. ' + DN[q.D];
+  drawChart(q.g.P.map(r => r[q.i])); drawMarket(q.g, q.i);
+  if (q.kind === 'blank') {
+    $('#ask').innerHTML = `<b>${esc(s.name)}</b>의 숨은 규칙이에요. 빈칸에 들어갈 <b>${esc(q.what)}</b>은(는)?`;
+    $('#qcode').hidden = false; $('#qcode').innerHTML = q.html;
+  } else {
+    $('#ask').innerHTML = `<b>${esc(s.name)}</b>의 숨은 규칙은? <small style="color:var(--mute)">아래 표에서 다른 종목도 함께 보세요</small>`;
+    $('#qcode').hidden = true;
+  }
+  $('#opts').innerHTML = q.opts.map((o, n) => `<button class="opt" type="button" data-v="${esc(o.v)}"><kbd>${n + 1}</kbd>${q.kind === 'blank' ? `<code>${esc(o.label)}</code>` : esc(o.label)}</button>`).join('');
   G.lock = false;
 }
 function answer(btn) {
   if (!G.on || G.lock || !btn) return;
   G.lock = true;
-  const ok = btn.dataset.k === G.q.k;
-  G.log.push({ name: G.q.st.name, k: G.q.k, ok });
+  const ok = btn.dataset.v === G.q.ans, s = G.q.g.stocks[G.q.i];
+  G.log.push({ name: s.name, k: s.mech, D: G.q.D, ok, kind: G.q.kind, ans: G.q.ans });
   const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth;
   if (ok) {
     G.score++; $('#score').textContent = G.score; btn.classList.add('right');
     fl.textContent = '⭕'; fl.classList.add('go'); SND.sfx('coin');
-    setTimeout(() => G.on && nextQ(), 350);
+    setTimeout(() => G.on && nextQ(), 400);
   } else {
     G.wrong++; G.end -= PEN * 1000; btn.classList.add('wrong');
-    $(`.opt[data-k="${G.q.k}"]`).classList.add('right');
-    document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+    document.querySelectorAll('.opt').forEach(b => { if (b.dataset.v === G.q.ans) b.classList.add('right'); b.disabled = true; });
+    if (G.q.kind === 'blank') { const bl = $('#qcode .blank'); if (bl) bl.textContent = G.q.ans; }
     fl.textContent = '❌'; fl.classList.add('go'); SND.sfx('no');
     const pn = $('#pen'); pn.classList.remove('go'); void pn.offsetWidth; pn.classList.add('go');
-    setTimeout(() => G.on && nextQ(), 1100);
+    setTimeout(() => G.on && nextQ(), 1500);
   }
 }
 $('#opts').addEventListener('click', e => answer(e.target.closest('.opt')));
@@ -895,7 +1103,7 @@ async function start() {
   if (!n) { $('#err').textContent = '이름이나 별명을 써 주세요'; $('#fN').focus(); return; }
   $('#err').textContent = '';
   ls.set('mx-mini-n', n); ls.set('mx-mini-c', $('#fC').value);
-  Object.assign(G, { score: 0, wrong: 0, log: [], lastSec: 99 }); qn = 0;
+  Object.assign(G, { score: 0, wrong: 0, log: [], lastSec: 99, mode: MODE, lv: LV }); qn = 0;
   $('#score').textContent = 0;
   show('#vCount'); SND.sfx('click');
   let c = 3; $('#vCount').textContent = c;
@@ -918,13 +1126,15 @@ async function finish() {
   show('#vRes');
   $('#rScore').textContent = G.score;
   const tot = G.score + G.wrong;
-  $('#rSub').textContent = `맞힌 문제 ${G.score}개 · 틀린 문제 ${G.wrong}개` + (tot ? ` · 정답률 ${Math.round(G.score / tot * 100)}%` : '');
-  $('#review').innerHTML = G.log.map((l, i) => `<div>${l.ok ? '⭕' : '❌'} ${i + 1}. ${esc(l.name)} — ${esc(MECH[l.k].cat)}</div>`).join('');
+  $('#rSub').textContent = `${G.mode === 'b' ? '🧩 빈칸 코딩' : '🔎 규칙 맞히기'} · ${G.lv >= 0 ? DN[G.lv] + ' 연습' : '단계별 도전'} · 맞힌 문제 ${G.score}개 · 틀린 문제 ${G.wrong}개` + (tot ? ` · 정답률 ${Math.round(G.score / tot * 100)}%` : '');
+  $('#review').innerHTML = G.log.map((l, i) => `<div>${l.ok ? '⭕' : '❌'} ${i + 1}. [${DN[l.D]}] ${esc(l.name)} — ${esc(MECH[l.k].cat)}${l.kind === 'blank' ? ` · 빈칸: <b>${esc(l.ans)}</b>` : ''}</div>`).join('');
+  if (G.lv >= 0) { $('#rRank').textContent = '연습 모드는 순위에 올라가지 않아요. 🏆 단계별 도전으로 기록을 남겨 보세요!'; return; }
   $('#rRank').textContent = '기록을 저장하는 중…';
   const rec = await save();
-  if (!rec) { $('#rRank').textContent = '인터넷 연결을 확인해 주세요. 기록을 저장하지 못했어요 (인터넷·방 PIN 확인)'; return; }
+  if (!rec) { $('#rRank').textContent = '인터넷 연결을 확인해 주세요. 기록을 저장하지 못했어요'; return; }
+  setBoardMode(G.mode); tab = 'd'; paintTabs();
   await loadBoard();
-  const list = cache.d || [];
+  const list = cache[cKey()] || [];
   const i = list.findIndex(r => r.id === rec.id);
   const best = list.find(r => r.c === rec.c && r.n === rec.n);
   $('#rRank').innerHTML = i >= 0 ? `🏅 오늘 <b class="num">${i + 1}</b>위!` : best ? `오늘 최고 기록은 ${best.s}점이에요` : '기록을 저장했어요';
@@ -932,32 +1142,33 @@ async function finish() {
 $('#againBtn').onclick = start;
 $('#nameBtn').onclick = () => { show('#vIntro'); $('#fN').focus(); };
 
-/* ---------- 기록 (Firebase) — 오늘 수업 방에 들어온 사람만 읽고 쓸 수 있어요 ---------- */
+/* ---------- 기록 (Firebase) ---------- */
 let access = 'unknown', me = null;
 async function checkAccess() { access = (await RT.start()) ? 'ok' : 'off'; }
-// 순위표에는 가운데 글자를 가린 이름만 올라가요 (전체 이름은 선생님만 볼 수 있는 곳에 따로 저장)
 const mask = n => { const a = [...String(n)]; return a.length <= 1 ? a.join('') : a.length === 2 ? a[0] + '*' : a[0] + '*'.repeat(a.length - 2) + a[a.length - 1]; };
+const base = m => m === 'b' ? 'b/' : '';
 async function save() {
   if (!(await RT.start()) || access !== 'ok') return null;
   const at = RT.now(), k = keys(at), id = at.toString(36) + Math.random().toString(36).slice(2, 7);
   const full = ls.get('mx-mini-n');
-  const rec = { n: mask(full), c: +ls.get('mx-mini-c') || 0, s: G.score, w: Math.min(G.wrong, 60), at: Math.round(at), d: k.d, wk: k.w };
+  const rec = { n: mask(full), c: +ls.get('mx-mini-c') || 0, s: Math.min(G.score, 40), w: Math.min(G.wrong, 60), at: Math.round(at), d: k.d, wk: k.w };
   rec.k = rec.s * 100 + 60 - rec.w;
-  const ok = await RT.update('mini', { [`d/${k.d}/${id}`]: rec, [`w/${k.w}/${id}`]: rec, [`a/${id}`]: rec, [`full/${id}`]: full });
+  const b = base(G.mode);
+  const ok = await RT.update('mini', { [`${b}d/${k.d}/${id}`]: rec, [`${b}w/${k.w}/${id}`]: rec, [`${b}a/${id}`]: rec, [`full/${id}`]: full });
   if (!ok) return null;
   me = { ...rec, id };
   return me;
 }
 
-let tab = 'd', admin = false;
-const cache = {};
-async function fetchTop(t) {
-  const k = keys(RT.now());
-  const path = t === 'd' ? `mini/d/${k.d}` : t === 'w' ? `mini/w/${k.w}` : 'mini/a';
+let tab = 'd', admin = false, BM = MODE;
+const cache = {}, cKey = () => BM + tab;
+async function fetchTop(t, bm) {
+  const k = keys(RT.now()), b = base(bm);
+  const path = t === 'd' ? `mini/${b}d/${k.d}` : t === 'w' ? `mini/${b}w/${k.w}` : `mini/${b}a`;
   const snap = await firebase.database().ref(path).orderByChild('k').limitToLast(80).once('value');
   const all = []; snap.forEach(c => { all.push({ ...c.val(), id: c.key }); });
   if (admin) { try { const f = (await firebase.database().ref('mini/full').once('value')).val() || {}; all.forEach(r => { if (f[r.id]) r.n = f[r.id]; }); } catch (e) {} }
-  all.sort((a, b) => b.k - a.k || a.at - b.at);
+  all.sort((a, b2) => b2.k - a.k || a.at - b2.at);
   const seen = new Set(), out = [];
   for (const r of all) { const who = r.c + '|' + r.n; if (admin || !seen.has(who)) { seen.add(who); out.push(r); } }
   return out;
@@ -966,17 +1177,13 @@ async function loadBoard() {
   const ol = $('#rank');
   if (!(await RT.start())) { ol.innerHTML = '<li class="empty">인터넷에 연결되면 순위가 보여요</li>'; return; }
   try {
-    const t = tab, list = await fetchTop(t); cache[t] = list;
-    if (t !== tab) return;
+    const t = tab, bm = BM, list = await fetchTop(t, bm); cache[bm + t] = list;
+    if (t !== tab || bm !== BM) return;
     renderBoard();
-  } catch (e) {
-    const was = access; await checkAccess();
-    if (access !== 'ok' && was === 'ok') return loadBoard();
-    ol.innerHTML = '<li class="empty">순위를 불러오지 못했어요</li>';
-  }
+  } catch (e) { ol.innerHTML = '<li class="empty">순위를 불러오지 못했어요</li>'; }
 }
 function renderBoard() {
-  const list = (cache[tab] || []).slice(0, admin ? 80 : 10);
+  const list = (cache[cKey()] || []).slice(0, admin ? 80 : 10);
   $('#rank').innerHTML = list.length ? list.map((r, i) => `<li class="${me && r.id === me.id ? 'me' : ''}">
     <span class="n num">${i + 1}</span>
     <span class="who">${r.c ? `<small>${r.c}반</small>` : ''}${esc(admin ? r.n : (String(r.n).includes('*') ? r.n : mask(r.n)))}</span>
@@ -984,21 +1191,20 @@ function renderBoard() {
     ${admin ? `<button class="del" data-id="${r.id}" data-d="${r.d}" data-w="${r.wk}" aria-label="${esc(r.n)} 기록 지우기">✕</button>` : `<span class="w">오답 ${r.w}</span>`}
   </li>`).join('') : `<li class="empty">${tab === 'd' ? '오늘' : tab === 'w' ? '이번 주' : '아직'} 기록이 없어요. 첫 기록의 주인공이 되어 보세요!</li>`;
 }
-document.querySelector('.tabs').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  tab = b.dataset.t;
-  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
-  if (cache[tab]) renderBoard();
-  loadBoard();
-});
+function paintTabs() { document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.t === tab)); }
+function setBoardMode(m) { BM = m; document.querySelectorAll('.bmode button').forEach(x => x.setAttribute('aria-pressed', x.dataset.bm === m)); }
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; paintTabs(); if (cache[cKey()]) renderBoard(); loadBoard(); });
+document.querySelector('.bmode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setBoardMode(b.dataset.bm); if (cache[cKey()]) renderBoard(); loadBoard(); });
 setInterval(() => { if (!G.on) loadBoard(); }, 20000);
 
 /* ---------- 선생님 기록 관리 (구글 계정) ---------- */
-// 이름 가리기 전에 저장된 기록: 선생님이 로그인하면 공개 기록의 이름을 가리고 전체 이름은 선생님 전용 칸으로 옮겨요
 async function migrateNames() {
   try {
-    const db = firebase.database(), all = (await db.ref('mini/a').once('value')).val() || {}, up = {};
-    Object.entries(all).forEach(([id, r]) => { if (!r || String(r.n).includes('*') || [...String(r.n)].length < 2) return; const m = mask(r.n); up[`full/${id}`] = r.n; up[`a/${id}/n`] = m; if (r.d) up[`d/${r.d}/${id}/n`] = m; if (r.wk) up[`w/${r.wk}/${id}/n`] = m; });
+    const db = firebase.database(), up = {};
+    for (const b of ['', 'b/']) {
+      const all = (await db.ref('mini/' + b + 'a').once('value')).val() || {};
+      Object.entries(all).forEach(([id, r]) => { if (!r || String(r.n).includes('*') || [...String(r.n)].length < 2) return; const m = mask(r.n); up[`full/${id}`] = r.n; up[`${b}a/${id}/n`] = m; if (r.d) up[`${b}d/${r.d}/${id}/n`] = m; if (r.wk) up[`${b}w/${r.wk}/${id}/n`] = m; });
+    }
     if (Object.keys(up).length) { await db.ref('mini').update(up); alertNote('예전 기록의 이름도 가렸어요'); }
   } catch (e) {}
 }
@@ -1015,20 +1221,29 @@ function alertNote(t) { $('#bNote').hidden = false; $('#bNote').textContent = t;
 $('#rank').addEventListener('click', async e => {
   const b = e.target.closest('.del'); if (!b) return;
   if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '지우기'; return; }
-  const { id, d, w } = b.dataset;
-  await RT.update('mini', { [`d/${d}/${id}`]: null, [`w/${w}/${id}`]: null, [`a/${id}`]: null, [`full/${id}`]: null });
+  const { id, d, w } = b.dataset, p = base(BM);
+  await RT.update('mini', { [`${p}d/${d}/${id}`]: null, [`${p}w/${w}/${id}`]: null, [`${p}a/${id}`]: null, [`full/${id}`]: null });
   loadBoard();
 });
 
 /* ---------- 처음 ---------- */
+const TIPS = { '-1': '처음엔 입문 규칙부터, 맞힐수록 쉬움 → 보통 → 어려움(그리고·또는) 규칙이 나와요. 순위표에 기록돼요.', 3: '입문 규칙만 나와요 (연습 · 순위에는 안 올라가요)', 0: '쉬움 규칙까지 나와요 (연습)', 1: '보통 규칙까지 나와요 (연습)', 2: '어려움 규칙까지 모두 나와요 (연습)' };
+function paintMode() {
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === MODE));
+  document.querySelectorAll('.lvl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === LV));
+  $('#lvTip').textContent = TIPS[LV];
+}
+document.querySelector('.modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (!b) return; MODE = b.dataset.mode; ls.set('mx-mini-mode', MODE); paintMode(); setBoardMode(MODE); if (cache[cKey()]) renderBoard(); loadBoard(); });
+document.querySelector('.lvl').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; LV = +b.dataset.lv; paintMode(); });
 $('#fC').innerHTML = '<option value="0">-</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}반</option>`).join('');
 $('#fC').value = ls.get('mx-mini-c') || '0';
 $('#fN').value = ls.get('mx-mini-n') || '';
-$('#ruleList').innerHTML = KEYS.map(k => `<li>${esc(MECH[k].cat)}</li>`).join('');
 const sb = $('#sndBtn');
 const paintSnd = () => { sb.textContent = SND.on ? '🔊 소리' : '🔇 소리'; sb.setAttribute('aria-pressed', SND.on); };
 sb.onclick = () => { SND.setSfx(!SND.on); paintSnd(); }; paintSnd();
-if (typeof NET !== 'undefined' && NET && !NET.gh) $('#backBtn').href = LINKS.student();
+$('#lkRule').href = LINKS.slides; $('#lkStu').href = LINKS.student(); $('#lkT').href = LINKS.teacher();
+paintMode(); setBoardMode(MODE);
+window.__mini = { makeRuleQ, makeBlankQ, G };
 checkAccess().then(loadBoard);
 })();
 </script>
