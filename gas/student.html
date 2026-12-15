@@ -370,6 +370,9 @@ main h3{color:var(--gold2)}
 
 @container (max-width:440px){.tb-sp{display:none}.flaps i{width:16px;height:24px;font-size:14px}.tb-row em{width:56px;font-size:12px}.tb-row{gap:8px}}
 
+.hsteps p b.term{display:inline;white-space:nowrap;font-size:inherit;color:#ffd54a}
+.hsteps.light p b.term{color:#b45309}
+
 </style>
 </head>
 <body>
@@ -377,8 +380,8 @@ main h3{color:var(--gold2)}
   <nav class="jlinks" aria-label="수업 링크">
     <a class="jl" id="lkRule" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M10 8l4 2-4 2z"/></svg>규칙</a>
     <button class="jl" id="lkStu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 21v-3"/></svg>학생용</button>
-    <a class="jl" id="lkMini" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>1분 게임</a>
     <a class="jl" id="lkT" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>교사용</a>
+    <a class="jl" id="lkMini" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>미니 게임</a>
   </nav>
   <div class="join-in">
     <div class="j-title">
@@ -795,7 +798,7 @@ const HERO = (() => {
     return `<div class="tboard" aria-hidden="true"><div class="tb-h"><b>오늘의 시세</b><span class="tb-live"><span class="tb-clock num"></span>거래 중</span></div>${rows}<div class="tb-tape"><span>${tape}</span></div></div>`;
   };
   const steps = (light, bonus) => `<ol class="hsteps${light ? ' light' : ''}">
-    <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 종목을 사고팔아 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
+    <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 주식을 사고(<b class="term">매수</b>) 팔아(<b class="term">매도</b>) 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
     <li><span class="ic">${ic.find}</span><div><b>2. 숨은 규칙 추리</b><p>종목마다 가격을 움직이는 비밀 규칙이 있어요. 가격 기록에서 패턴을 찾아 맞히면 ${bonus ? '보너스!' : '승리에 가까워져요.'}</p></div></li>
     <li><span class="ic">${ic.deal}</span><div><b>3. 비밀 거래</b><p>다른 조와 몰래 주고받을 수 있어요. 주는 건 한 판에 현금 1만 원 또는 주식 1주까지. 믿을지 말지는 여러분의 선택.</p></div></li></ol>`;
   const teaser = () => `<div class="teaser"><div class="tz-h"><span class="wax">기밀</span><b>예를 들면, 이런 규칙이 숨어 있어요</b></div>
@@ -970,10 +973,31 @@ const SND = (() => {
       mel: [[69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 76, 0, 0, 0], [75, 0, 71, 0, 75, 0, 0, 0, 74, 0, 70, 0, 74, 0, 0, 0],
             [69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 76, 0, 81, 0], [79, 0, 76, 0, 72, 0, 76, 0, 79, 0, 0, 0, 0, 0, 0, 0]],
       kick: [0, 4, 8, 12], snare: [], hat: 'off', walk: false },
+    { name: '터키 행진곡', desc: '모차르트 · 통통 튀는 빠른 행진', bpm: 120, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[57, 60, 64], [57, 60, 64], [57, 60, 64], [52, 56, 59]], bass: [45, 45, 45, 40],
+      mel: [[71, 69, 68, 69, 72, 0, 0, 0, 74, 72, 71, 72, 76, 0, 0, 0], [77, 76, 75, 76, 83, 81, 80, 81, 83, 81, 80, 81, 84, 0, 0, 0],
+            [81, 0, 84, 0, 83, 0, 81, 0, 79, 0, 81, 0, 83, 0, 81, 0], [79, 0, 81, 0, 83, 0, 81, 0, 79, 0, 78, 0, 76, 0, 0, 0]],
+      kick: [0, 8], snare: [4, 12], hat: 'off' },
+    { name: '윌리엄 텔 서곡', desc: '로시니 · 말 달리는 긴박한 질주', bpm: 150, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[52, 56, 59], [47, 51, 54], [52, 56, 59], [47, 51, 54]], bass: [40, 47, 40, 47],
+      mel: [[71, 71, 71, 0, 71, 71, 71, 0, 71, 71, 76, 0, 78, 0, 80, 0], [71, 71, 71, 0, 71, 71, 71, 0, 71, 71, 80, 0, 76, 0, 71, 0],
+            [71, 71, 71, 0, 71, 71, 71, 0, 71, 71, 76, 0, 78, 0, 80, 0], [76, 0, 80, 0, 78, 0, 75, 0, 76, 0, 0, 0, 0, 0, 0, 0]],
+      kick: [0, 4, 8, 12], snare: [], hat: 'all' },
+    { name: '캉캉', desc: '오펜바흐 · 신나고 정신없는 춤곡', bpm: 150, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[60, 64, 67], [55, 59, 62], [55, 59, 62], [60, 64, 67]], bass: [48, 43, 43, 48],
+      mel: [[72, 0, 0, 0, 74, 0, 77, 0, 76, 0, 74, 0, 79, 0, 0, 0], [79, 0, 0, 0, 79, 0, 81, 0, 76, 0, 77, 0, 74, 0, 0, 0],
+            [74, 0, 0, 0, 74, 0, 77, 0, 76, 0, 74, 0, 72, 0, 84, 0], [83, 0, 81, 0, 79, 0, 77, 0, 76, 0, 74, 0, 72, 0, 0, 0]],
+      kick: [0, 4, 8, 12], snare: [4, 12], hat: 'off' },
+    { name: '왕벌의 비행', desc: '림스키코르사코프 · 윙윙 아주 급한 곡', bpm: 112, mw: 'square', aw: 'triangle', legato: false,
+      ch: [[57, 60, 64], [57, 60, 64], [57, 60, 64], [52, 56, 59]], bass: [45, 45, 45, 40],
+      mel: [[88, 87, 86, 85, 86, 85, 84, 83, 84, 83, 82, 81, 80, 79, 78, 77], [76, 77, 76, 75, 74, 73, 72, 71, 72, 73, 74, 73, 72, 71, 70, 69],
+            [76, 75, 74, 73, 74, 73, 72, 71, 72, 71, 70, 69, 70, 71, 72, 73], [76, 75, 74, 73, 74, 73, 72, 71, 72, 71, 70, 69, 68, 69, 70, 71]],
+      kick: [0, 8], snare: [4, 12], hat: 'off' },
   ];
   const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
   const SPEED = [1, 1.12, 1.25]; // 보통 · 30초 남음 · 10초 남음
-  let song = Math.min(SONGS.length - 1, Math.max(0, +(ls('mx-song') || 0) || 0));
+  const DEFAULT_SONG = SONGS.findIndex(x => x.name.indexOf('테트리스') === 0);
+  let song = ls('mx-song2') == null ? DEFAULT_SONG : Math.min(SONGS.length - 1, Math.max(0, +ls('mx-song2') || 0));
   let level = -1, timer = null, step = 0, nextT = 0, cur = SONGS[song], prevT = null;
   function sched(t, s) {
     const S2 = cur, nb = S2.mel.length, bar = Math.floor(s / 16) % nb, k = s % 16, ch = S2.ch[bar], hi = level >= 2 ? 12 : 0;
@@ -1014,7 +1038,7 @@ const SND = (() => {
     prevT = setTimeout(() => { prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; }, 8000);
   }
   function stopPreview() { if (prevT) { clearTimeout(prevT); prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; } }
-  function setSong(i) { song = i; lsSet('mx-song', String(i)); if (!prevT) { cur = SONGS[i]; } }
+  function setSong(i) { song = i; lsSet('mx-song2', String(i)); if (!prevT) { cur = SONGS[i]; } }
   return {
     sfx, music, preview, stopPreview, setSong, songs: SONGS.map(x => ({ name: x.name, desc: x.desc })), get song() { return song; },
     get on() { return st.sfx; }, get musicOn() { return st.music; }, get playing() { return level >= 0; },
@@ -1405,7 +1429,7 @@ function openTrade(i) {
   };
   const draw = () => {
     sheet(`<div class="sh-h">${seal(s)}<div><b>${esc(s.name)}</b><small class="num">${fmt(price())}원 · ${S.hold[i].q}주 보유 · 현금 ${fmt(S.cash)}원</small></div><button class="x" data-close>닫기</button></div>
-      <div class="seg"><button data-m="buy" class="${mode === 'buy' ? 'on buy' : ''}">사기</button><button data-m="sell" class="${mode === 'sell' ? 'on sell' : ''}">팔기</button></div>
+      <div class="seg"><button data-m="buy" class="${mode === 'buy' ? 'on buy' : ''}">사기 (매수)</button><button data-m="sell" class="${mode === 'sell' ? 'on sell' : ''}">팔기 (매도)</button></div>
       <div class="qty"><button data-d="-1" aria-label="하나 빼기">−</button><input id="q" type="number" inputmode="numeric" min="0" value="${q}" aria-label="수량"><button data-d="1" aria-label="하나 더하기">+</button></div>
       <div class="quick"><button data-s="1">1주</button><button data-s="5">5주</button><button data-s="10">10주</button><button data-s="max" id="maxB"></button></div>
       <dl class="sum" id="sum"></dl>

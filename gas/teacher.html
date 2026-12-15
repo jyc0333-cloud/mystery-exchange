@@ -486,11 +486,36 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 
 @container (max-width:440px){.tb-sp{display:none}.flaps i{width:16px;height:24px;font-size:14px}.tb-row em{width:56px;font-size:12px}.tb-row{gap:8px}}
 
+.hsteps p b.term{display:inline;white-space:nowrap;font-size:inherit;color:#ffd54a}
+.hsteps.light p b.term{color:#b45309}
+
+.tnav{display:flex;justify-content:flex-end;gap:8px;padding:14px clamp(16px,2.4vw,32px) 0}
+.jl{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(62,240,138,.55);background:rgba(5,12,28,.55);color:var(--gold2);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.jl svg{width:18px;height:18px}.jl:hover{background:rgba(62,240,138,.12)}
+.jl.on{background:var(--gold2);color:#0b1a3a;border-color:var(--gold2)}
+#vSetup.center,#vPin.center{padding-top:10px}
+.i-title{margin-bottom:14px}.i-title svg{width:62px;height:62px}.i-title h1{font-size:clamp(34px,3.4vw,50px)}.i-title p{font-size:16px}
+.i-steps h3{margin:0 0 8px}
+.i-steps .hsteps{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.i-steps .hsteps li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 10px;padding:10px 12px}.i-steps .hsteps li>div{display:contents}.i-steps .hsteps li p{grid-column:1/-1;margin:0}
+.i-steps .hsteps .ic{width:34px;height:34px;border-radius:10px}.i-steps .hsteps .ic svg{width:19px;height:19px}
+.i-steps .hsteps b{font-size:15px}.i-steps .hsteps p{font-size:13px;line-height:1.45}
+.i-edu{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:rgba(222,236,244,.85)}
+.i-edu h3{margin:0 4px 0 0;font-size:14px;color:var(--gold2)}
+.i-edu span{height:30px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1px solid rgba(62,240,138,.35);background:rgba(62,240,138,.07)}
+.segs[data-n=m]{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.45fr)}.segs[data-n=m] label span{padding:0 2px}
+
 .code{color:#fff}
 </style>
 </head>
 <body>
 <div class="app">
+  <nav class="tnav" id="tNav" aria-label="바로가기">
+    <a class="jl" id="nRule" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M10 8l4 2-4 2z"/></svg>규칙</a>
+    <a class="jl" id="nStu" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 21v-3"/></svg>학생용</a>
+    <a class="jl on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>교사용</a>
+    <a class="jl" id="nMini" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>미니 게임</a>
+  </nav>
   <header class="top" id="top" hidden>
     <div class="brand">
       <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="none" stroke="#3ef08a" stroke-width="3"/><path d="M48 20 L72 34 V62 L48 76 L24 62 V34 Z" fill="#142a56" stroke="#3ef08a" stroke-width="3"/><path d="M40 42a8 8 0 1 1 11 7.4c-2 .9-3 2.4-3 4.6v2" fill="none" stroke="#e6eef2" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="64" r="3.2" fill="#e6eef2"/></svg>
@@ -531,17 +556,8 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
           <div id="sBoard"></div>
           <div id="sTeaser"></div>
         </div>
-        <div class="i-cols">
-          <div><h3>학생들은 이렇게 해요</h3><div id="sSteps"></div></div>
-          <div class="i-notes">
-            <h3>정보 교과와 이어지는 곳</h3>
-            <ul>
-              <li><b>패턴 찾기·추상화</b> 가격 기록에서 규칙을 추론해요.</li>
-              <li><b>조건문·나머지 연산·논리 연산</b> 숨은 규칙이 그대로 코드 블록이에요.</li>
-              <li><b>데이터 분석</b> 시세표와 그래프에서 근거를 찾아요.</li>
-            </ul>
-          </div>
-        </div>
+        <div class="i-steps"><h3>학생들은 이렇게 해요</h3><div id="sSteps"></div></div>
+        <div class="i-edu"><h3>정보 교과와 이어지는 곳</h3><span>패턴 찾기·추상화</span><span>조건문·나머지 연산·논리 연산</span><span>데이터 분석</span></div>
       </div>
       <form class="cert setup" id="setupForm">
         <div class="mode" id="modeChip"></div>
@@ -966,7 +982,7 @@ const HERO = (() => {
     return `<div class="tboard" aria-hidden="true"><div class="tb-h"><b>오늘의 시세</b><span class="tb-live"><span class="tb-clock num"></span>거래 중</span></div>${rows}<div class="tb-tape"><span>${tape}</span></div></div>`;
   };
   const steps = (light, bonus) => `<ol class="hsteps${light ? ' light' : ''}">
-    <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 종목을 사고팔아 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
+    <li><span class="ic">${ic.trade}</span><div><b>1. 사고팔기</b><p>장이 열리면 주식을 사고(<b class="term">매수</b>) 팔아(<b class="term">매도</b>) 자산을 불려요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</p></div></li>
     <li><span class="ic">${ic.find}</span><div><b>2. 숨은 규칙 추리</b><p>종목마다 가격을 움직이는 비밀 규칙이 있어요. 가격 기록에서 패턴을 찾아 맞히면 ${bonus ? '보너스!' : '승리에 가까워져요.'}</p></div></li>
     <li><span class="ic">${ic.deal}</span><div><b>3. 비밀 거래</b><p>다른 조와 몰래 주고받을 수 있어요. 주는 건 한 판에 현금 1만 원 또는 주식 1주까지. 믿을지 말지는 여러분의 선택.</p></div></li></ol>`;
   const teaser = () => `<div class="teaser"><div class="tz-h"><span class="wax">기밀</span><b>예를 들면, 이런 규칙이 숨어 있어요</b></div>
@@ -1141,10 +1157,31 @@ const SND = (() => {
       mel: [[69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 76, 0, 0, 0], [75, 0, 71, 0, 75, 0, 0, 0, 74, 0, 70, 0, 74, 0, 0, 0],
             [69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 72, 0, 76, 0, 81, 0], [79, 0, 76, 0, 72, 0, 76, 0, 79, 0, 0, 0, 0, 0, 0, 0]],
       kick: [0, 4, 8, 12], snare: [], hat: 'off', walk: false },
+    { name: '터키 행진곡', desc: '모차르트 · 통통 튀는 빠른 행진', bpm: 120, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[57, 60, 64], [57, 60, 64], [57, 60, 64], [52, 56, 59]], bass: [45, 45, 45, 40],
+      mel: [[71, 69, 68, 69, 72, 0, 0, 0, 74, 72, 71, 72, 76, 0, 0, 0], [77, 76, 75, 76, 83, 81, 80, 81, 83, 81, 80, 81, 84, 0, 0, 0],
+            [81, 0, 84, 0, 83, 0, 81, 0, 79, 0, 81, 0, 83, 0, 81, 0], [79, 0, 81, 0, 83, 0, 81, 0, 79, 0, 78, 0, 76, 0, 0, 0]],
+      kick: [0, 8], snare: [4, 12], hat: 'off' },
+    { name: '윌리엄 텔 서곡', desc: '로시니 · 말 달리는 긴박한 질주', bpm: 150, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[52, 56, 59], [47, 51, 54], [52, 56, 59], [47, 51, 54]], bass: [40, 47, 40, 47],
+      mel: [[71, 71, 71, 0, 71, 71, 71, 0, 71, 71, 76, 0, 78, 0, 80, 0], [71, 71, 71, 0, 71, 71, 71, 0, 71, 71, 80, 0, 76, 0, 71, 0],
+            [71, 71, 71, 0, 71, 71, 71, 0, 71, 71, 76, 0, 78, 0, 80, 0], [76, 0, 80, 0, 78, 0, 75, 0, 76, 0, 0, 0, 0, 0, 0, 0]],
+      kick: [0, 4, 8, 12], snare: [], hat: 'all' },
+    { name: '캉캉', desc: '오펜바흐 · 신나고 정신없는 춤곡', bpm: 150, mw: 'square', aw: 'triangle', legato: true,
+      ch: [[60, 64, 67], [55, 59, 62], [55, 59, 62], [60, 64, 67]], bass: [48, 43, 43, 48],
+      mel: [[72, 0, 0, 0, 74, 0, 77, 0, 76, 0, 74, 0, 79, 0, 0, 0], [79, 0, 0, 0, 79, 0, 81, 0, 76, 0, 77, 0, 74, 0, 0, 0],
+            [74, 0, 0, 0, 74, 0, 77, 0, 76, 0, 74, 0, 72, 0, 84, 0], [83, 0, 81, 0, 79, 0, 77, 0, 76, 0, 74, 0, 72, 0, 0, 0]],
+      kick: [0, 4, 8, 12], snare: [4, 12], hat: 'off' },
+    { name: '왕벌의 비행', desc: '림스키코르사코프 · 윙윙 아주 급한 곡', bpm: 112, mw: 'square', aw: 'triangle', legato: false,
+      ch: [[57, 60, 64], [57, 60, 64], [57, 60, 64], [52, 56, 59]], bass: [45, 45, 45, 40],
+      mel: [[88, 87, 86, 85, 86, 85, 84, 83, 84, 83, 82, 81, 80, 79, 78, 77], [76, 77, 76, 75, 74, 73, 72, 71, 72, 73, 74, 73, 72, 71, 70, 69],
+            [76, 75, 74, 73, 74, 73, 72, 71, 72, 71, 70, 69, 70, 71, 72, 73], [76, 75, 74, 73, 74, 73, 72, 71, 72, 71, 70, 69, 68, 69, 70, 71]],
+      kick: [0, 8], snare: [4, 12], hat: 'off' },
   ];
   const ARP = [0, 1, 2, 1, 0, 2, 1, 2];
   const SPEED = [1, 1.12, 1.25]; // 보통 · 30초 남음 · 10초 남음
-  let song = Math.min(SONGS.length - 1, Math.max(0, +(ls('mx-song') || 0) || 0));
+  const DEFAULT_SONG = SONGS.findIndex(x => x.name.indexOf('테트리스') === 0);
+  let song = ls('mx-song2') == null ? DEFAULT_SONG : Math.min(SONGS.length - 1, Math.max(0, +ls('mx-song2') || 0));
   let level = -1, timer = null, step = 0, nextT = 0, cur = SONGS[song], prevT = null;
   function sched(t, s) {
     const S2 = cur, nb = S2.mel.length, bar = Math.floor(s / 16) % nb, k = s % 16, ch = S2.ch[bar], hi = level >= 2 ? 12 : 0;
@@ -1185,7 +1222,7 @@ const SND = (() => {
     prevT = setTimeout(() => { prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; }, 8000);
   }
   function stopPreview() { if (prevT) { clearTimeout(prevT); prevT = null; clearInterval(timer); timer = null; level = -1; cur = SONGS[song]; } }
-  function setSong(i) { song = i; lsSet('mx-song', String(i)); if (!prevT) { cur = SONGS[i]; } }
+  function setSong(i) { song = i; lsSet('mx-song2', String(i)); if (!prevT) { cur = SONGS[i]; } }
   return {
     sfx, music, preview, stopPreview, setSong, songs: SONGS.map(x => ({ name: x.name, desc: x.desc })), get song() { return song; },
     get on() { return st.sfx; }, get musicOn() { return st.music; }, get playing() { return level >= 0; },
@@ -1240,6 +1277,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 $('#sBoard').innerHTML = HERO.board();
 $('#sTeaser').innerHTML = HERO.teaser();
 $('#sSteps').innerHTML = HERO.steps(false, true);
+$('#nRule').href = LINKS.slides; $('#nStu').href = LINKS.student(); $('#nMini').href = LINKS.mini;
 HERO.animate($('#sBoard'));
 $('#modeChip').className = 'mode' + (LIVE ? ' live' : '');
 $('#modeChip').textContent = LIVE ? '실시간 연결 모드 · 학생 화면이 자동으로 따라오고, 기록은 구글 시트에 저장돼요' : '코드 모드 · 학생들이 선생님 화면의 코드를 입력해 따라와요';
@@ -1399,8 +1437,8 @@ const OPTS = {
   d: { list: MX.DIFFS, def: 3, order: MX.DIFF_ORDER },
   b: { list: MX.BONUSES.map(v => v ? (v / 10000) + '만' : '없음'), def: 2 },
   t: { list: TSEC.map(v => v ? (v / 60) + '분' : '없음'), def: 2 },
-  m: { list: MEXTRA.map(mxLabel), def: 2 },
-  s: { list: SETTLE.map(stLabel), def: Math.max(0, SETTLE.indexOf(ls.get('mx-t-settle') == null ? 120 : +ls.get('mx-t-settle'))) },
+  m: { list: MEXTRA.map(mxLabel), def: 4 },
+  s: { list: SETTLE.map(stLabel), def: 3 },
 };
 document.querySelectorAll('.segs').forEach(el => {
   const n = el.dataset.n;
@@ -1409,8 +1447,8 @@ document.querySelectorAll('.segs').forEach(el => {
 });
 // 난이도별 추천 설정: [라운드, 종목, 보너스, 라운드 시간, 회의 시간] 버튼 번호 (엔진 순서: 0 쉬움 · 1 보통 · 2 어려움 · 3 입문)
 $('#gSel').innerHTML = Array.from({ length: 9 }, (_, i) => `<option value="${i + 2}">${i + 2}조</option>`).join('');
-$('#gSel').value = String(Math.min(10, Math.max(2, +ls.get('mx-t-groups') || 8)));
-const PRESET = { 3: [0, 0, 1, 3, 2], 0: [1, 1, 2, 3, 2], 1: [2, 2, 2, 3, 3], 2: [3, 3, 3, 3, 3] };
+$('#gSel').value = '7';
+const PRESET = { 3: [0, 0, 1, 3, 4, 3], 0: [1, 1, 2, 3, 4, 3], 1: [2, 2, 2, 3, 4, 3], 2: [3, 3, 3, 3, 4, 3] };
 const pick = (n, i) => { const r = document.querySelector(`input[name=${n}][value="${i}"]`); if (r) r.checked = true; };
 function dNote() {
   const d = +document.querySelector('input[name=d]:checked').value;
@@ -1418,7 +1456,7 @@ function dNote() {
   const ord = MX.DIFF_ORDER, prev = ord.indexOf(d) > 0 ? MX.POOLS[ord[ord.indexOf(d) - 1]] : [];
   $('#rList').innerHTML = `<b>이 난이도에 숨을 수 있는 규칙 ${MX.POOLS[d].length}가지</b><ul>${MX.POOLS[d].map(k => `<li>${esc(MX.MECH[k].cat)}${prev.length && !prev.includes(k) ? '<i>NEW</i>' : ''}</li>`).join('')}</ul>`;
 }
-function applyPreset() { const p = PRESET[+document.querySelector('input[name=d]:checked').value]; ['r', 'c', 'b', 't', 'm'].forEach((n, k) => pick(n, p[k])); }
+function applyPreset() { const p = PRESET[+document.querySelector('input[name=d]:checked').value]; ['r', 'c', 'b', 't', 'm', 's'].forEach((n, k) => pick(n, p[k])); $('#gSel').value = '7'; }
 document.querySelectorAll('input[name=d]').forEach(r => r.addEventListener('change', () => { applyPreset(); dNote(); }));
 applyPreset(); dNote();
 $('#setupForm').addEventListener('submit', e => {
@@ -1448,7 +1486,7 @@ function begin(code) {
 function show(view) {
   ['Pin', 'Setup', 'Lobby', 'Board', 'Reveal'].forEach(v => $('#v' + v).hidden = v.toLowerCase() !== view);
   const inGame = !['setup', 'pin'].includes(view);
-  $('#top').hidden = $('#ctrl').hidden = !inGame;
+  $('#top').hidden = $('#ctrl').hidden = !inGame; $('#tNav').hidden = inGame;
   $('#tape').hidden = view !== 'board';
 }
 function go(view, extra, quiet) {
@@ -1872,7 +1910,7 @@ function hostMenu(tab) {
       <div class="sgrid">
         <section class="scard"><h3>수업 링크</h3>
           ${link(SLIDES, '📑 규칙 슬라이드', '발표 모드로 열려요')}
-          ${link(LINKS.mini, '⏱ 1분 규칙 탐정', '남는 시간 미니게임')}
+          ${link(LINKS.mini, '⏱ 미니 게임', '규칙 맞히기 · 빈칸 코딩')}
           ${LIVE ? link(srv.sheetUrl, '📊 게임 기록 (구글 시트)', '선생님 계정만 열 수 있어요') : ''}
         </section>
         <section class="scard"><h3>입장 주소 <small>입장 안내 화면에 크게 떠요</small></h3>
