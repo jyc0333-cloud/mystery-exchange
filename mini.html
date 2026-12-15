@@ -144,8 +144,12 @@ button{cursor:pointer}
 .lvtip{font-size:13px;color:var(--mute);margin:0 0 12px}
 .lvchip{height:30px;display:inline-flex;align-items:center;font-size:14px;padding:0 12px;border-radius:999px;background:rgba(62,240,138,.14);color:var(--gold2);font-weight:700}
 .lvchip.pr{background:rgba(255,181,71,.16);color:#ffb547}
-body.playing .wrap{grid-template-columns:minmax(0,1fr);max-width:1500px}
+body.playing .wrap{grid-template-columns:minmax(0,1fr);max-width:1760px}
 body.playing .board{display:none}
+body.playing .top{display:none}
+body.playing .wrap{padding-top:10px}
+body.playing .panel{padding:10px 16px}
+body.playing .hud{margin-bottom:2px}
 .qgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
 .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .mc{border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:6px 8px 4px;background:rgba(0,0,0,.18)}
@@ -162,8 +166,11 @@ body.playing .board{display:none}
 .copts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .copt{position:relative;border-radius:14px;border:2px solid var(--line);background:var(--paper);padding:8px;text-align:left;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;color:var(--ink)}
 .copt kbd{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--wine);color:var(--gold2);font:600 13px 'Share Tech Mono',monospace}
-.copt .code{zoom:.8;padding:0}
-.copt:hover:not(:disabled){border-color:var(--gold2);box-shadow:0 0 0 3px rgba(62,240,138,.35)}
+.copt .code{zoom:var(--cz,.8);padding:0}
+.copt:hover:not(:disabled){border-color:#4f9bff;background:#eef6ff}
+.copt.right::after,.copt.wrong::after{position:absolute;bottom:8px;right:8px;padding:2px 10px;border-radius:999px;font-weight:700;font-size:14px;color:#fff}
+.copt.right::after{content:'⭕ 정답';background:#0f8a4f}
+.copt.wrong::after{content:'❌ 내 답';background:#c0392b}
 .copt.right{border-color:#0f8a4f;box-shadow:0 0 0 4px #3ef08a}
 .copt.wrong{border-color:#ff6b6b;box-shadow:0 0 0 4px rgba(255,107,107,.6);opacity:.8}
 .copt:disabled{cursor:default}
@@ -192,11 +199,11 @@ body.playing .board{display:none}
       <div class="howto">
         <div><b>① 그래프 보기</b>표시된 종목이 언제 오르고 언제 내렸는지 봐요. 다른 종목 그래프도 같이 비교해요.</div>
         <div><b>② 블록 코드 고르기</b>조건·숫자·배수까지 시세와 딱 맞는 코드는 하나뿐이에요. 숫자 키 1~4로도 골라요.</div>
-        <div><b>③ 점수</b>맞히면 +1점, 틀리면 시간이 3초 줄어요. 도전은 맞힐수록 어려운 규칙이 나와요.</div>
+        <div><b>③ 점수</b>맞히면 +1점, 틀리면 시간이 3초 줄어요. 도전은 맞힐수록 입문 → 쉬움 → 보통 → 어려움 규칙이 나와요.</div>
       </div>
       <div class="lvl" role="group" aria-label="난이도">
         <div class="lvbox" id="boxC"><span>🏆 도전 · 순위에 기록</span><button type="button" data-lv="-1" aria-pressed="true">도전</button></div>
-        <div class="lvbox" id="boxP"><span>📝 연습 · 순위에 안 올라가요</span><div class="row4"><button type="button" data-lv="3" aria-pressed="false">입문</button><button type="button" data-lv="0" aria-pressed="false">쉬움</button><button type="button" data-lv="1" aria-pressed="false">보통</button><button type="button" data-lv="2" aria-pressed="false">어려움</button></div></div>
+        <div class="lvbox" id="boxP"><span>📝 연습 · 규칙 난이도 고르기 · 순위에 안 올라가요</span><div class="row4"><button type="button" data-lv="3" aria-pressed="false">입문</button><button type="button" data-lv="0" aria-pressed="false">쉬움</button><button type="button" data-lv="1" aria-pressed="false">보통</button><button type="button" data-lv="2" aria-pressed="false">어려움</button></div></div>
       </div>
       <p class="lvtip" id="lvTip"></p>
       <div class="form">
@@ -863,6 +870,8 @@ const TIME = 60, PEN = 3, R = 8;
 const DN = { 3: '입문', 0: '쉬움', 1: '보통', 2: '어려움' };
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 let LV = -1;
+// 블록 코드 맞히기는 12/16(한국 시간 0시)부터 새로 시작해요. 그 전 '규칙 맞히기' 기록은 지우지 않고 순위표에서만 빼요
+const SEASON = '', SINCE = Date.UTC(2026, 11, 15, 15, 0, 0);
 
 /* ---------- 날짜 열쇠 (한국 시간) ---------- */
 function keys(ms) {
@@ -922,13 +931,15 @@ function makeQ(D) {
       (r === 'dir' ? near : other).push({ ...c, txt });
     }
     // 쉬운 단계는 오르내림부터 다른 보기만, 보통·어려움은 숫자만 다른 보기도 하나까지
-    const diffMech = other.filter(c => c.k !== s.mech), sameMech = other.filter(c => c.k === s.mech);
+    // 난이도는 '어떤 규칙이 나오는지'만 정해요. 보기 고르는 방식은 모든 난이도에서 똑같아요
+    const all = shuffle(other.concat(near));
+    const diffMech = all.filter(c => c.k !== s.mech), sameMech = all.filter(c => c.k === s.mech);
     let pick = [];
     const takeKinds = list => { const used = new Set(pick.map(c => c.k).concat(s.mech)); for (const c of list) { if (pick.length >= 3) break; if (!used.has(c.k)) { pick.push(c); used.add(c.k); } } };
-    if (D === 1 || D === 2) { if (near.length && Math.random() < .6) pick.push(near[0]); else if (sameMech.length) pick.push(sameMech[0]); }
-    else if (sameMech.length && Math.random() < .4) pick.push(sameMech[0]);
+    if (sameMech.length && Math.random() < .4) pick.push(sameMech[0]);   // 같은 규칙·다른 숫자 보기는 많아야 하나
     takeKinds(diffMech);
-    for (const c of diffMech.concat(sameMech)) { if (pick.length >= 3) break; if (!pick.includes(c)) pick.push(c); }
+    for (const c of diffMech) { if (pick.length >= 3) break; if (!pick.includes(c)) pick.push(c); }
+    if (pick.length < 3 && !pick.some(c => c.k === s.mech) && sameMech.length) pick.push(sameMech[0]);
     if (pick.length < 3) continue;
     const opts = shuffle([{ k: s.mech, p: s.p, ok: true }, ...pick.slice(0, 3)]).map(o => ({ ...o, html: codeHTML(codeOf(g, o.k, o.p)) }));
     return { g, i, D, opts };
@@ -942,8 +953,8 @@ function codeHTML(lines) {
 }
 
 /* ---------- 화면: 모든 종목 그래프 ---------- */
-function miniChart(P, me) {
-  const W = 360, H = 104, L = 6, Rm = 6, T = 16, B = 16;
+function miniChart(P, me, H = 104) {
+  const W = 360, L = 6, Rm = 6, T = 16, B = 16;
   const mn = Math.min(...P), mx = Math.max(...P), rg = (mx - mn) || 1;
   const X = i => L + i * (W - L - Rm) / R, Y = v => T + (1 - (v - mn) / rg) * (H - T - B);
   let s = '';
@@ -956,11 +967,24 @@ function miniChart(P, me) {
   for (let i = 1; i < P.length; i++) { const c = P[i] - P[i - 1], pc = Math.abs(c / P[i - 1] * 100); s += `<text x="${(X(i - 1) + X(i)) / 2}" y="${H - 3}" text-anchor="middle" fill="${c > 0 ? '#ff8b8b' : '#8fb6ff'}" font-size="10" font-family="IBM Plex Sans KR,Malgun Gothic,sans-serif">${c > 0 ? '▲' : '▼'}${pc.toFixed(0)}%</text>`; }
   return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
 }
-function drawMarket(g, i) {
-  $('#charts').innerHTML = g.stocks.map((s, j) => `<div class="mc${j === i ? ' me' : ''}"><h4><i style="background:${s.color}">${esc(s.mono)}</i>${esc(s.name)}${j === i ? '<em>▶ 이 종목!</em>' : ''}</h4>${miniChart(g.P.map(r => r[j]), j === i)}</div>`).join('');
+function drawMarket(g, i, H) {
+  $('#charts').innerHTML = g.stocks.map((s, j) => `<div class="mc${j === i ? ' me' : ''}"><h4><i style="background:${s.color}">${esc(s.mono)}</i>${esc(s.name)}${j === i ? '<em>▶ 이 종목!</em>' : ''}</h4>${miniChart(g.P.map(r => r[j]), j === i, H)}</div>`).join('');
   $('#cnt').innerHTML = `<b>오른 종목 수</b>` + Array.from({ length: R }, (_, q) => `<span>${q + 1}R ${g.CH[q + 1].filter(x => x > 0).length}</span>`).join('');
 }
 
+// 노트북 화면 높이에 맞게: 그래프는 납작하게, 코드 보기는 조금 작게 (스크롤 없이 한 화면에)
+function fit(q) {
+  const room = window.innerHeight - 10, st = document.documentElement.style;
+  let z = 1; st.setProperty('--cz', z);
+  const over = el => el.getBoundingClientRect().bottom - room;
+  const ov = over($('#cnt'));
+  if (ov > 0) {
+    const rows = Math.ceil(q.g.N / 2), card = $('#charts .mc'), w = card.querySelector('svg').getBoundingClientRect().width;
+    const h = card.querySelector('svg').getBoundingClientRect().height - ov / rows;
+    drawMarket(q.g, q.i, Math.max(64, Math.round(h * 360 / w)));
+  }
+  while (over($('#opts')) > 0 && z > 0.6) { z = +(z - 0.04).toFixed(2); st.setProperty('--cz', z); }
+}
 const G = { on: false, score: 0, wrong: 0, end: 0, q: null, lock: false, log: [], timer: 0, lastSec: 99 };
 let qn = 0;
 const show = v => { ['#vIntro', '#vCount', '#vGame', '#vRes'].forEach(id => $(id).hidden = id !== v); document.body.classList.toggle('playing', v === '#vGame' || v === '#vCount'); };
@@ -969,11 +993,12 @@ function nextQ() {
   const D = levelNow();
   G.q = makeQ(D) || makeQ(D); qn++;
   const q = G.q, s = q.g.stocks[q.i];
-  $('#lvChip').textContent = G.lv >= 0 ? `📝 연습 · ${DN[q.D]}` : `🏆 도전 · ${DN[q.D]}`;
+  $('#lvChip').textContent = G.lv >= 0 ? `📝 연습 · ${DN[q.D]} 규칙` : `🏆 도전 · 지금 ${DN[q.D]} 규칙`;
   $('#lvChip').classList.toggle('pr', G.lv >= 0);
   drawMarket(q.g, q.i);
   $('#ask').innerHTML = `${qn}번째 문제 · <b>${esc(s.name)}</b>을(를) 움직이는 블록 코드는?`;
   $('#opts').innerHTML = q.opts.map((o, n) => `<button class="copt" type="button" data-n="${n}" aria-label="${n + 1}번 코드"><kbd>${n + 1}</kbd>${o.html}</button>`).join('');
+  fit(q);
   G.lock = false;
 }
 function answer(btn) {
@@ -995,6 +1020,7 @@ function answer(btn) {
   }
 }
 $('#opts').addEventListener('click', e => answer(e.target.closest('.copt')));
+let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (G.on && G.q) { drawMarket(G.q.g, G.q.i); fit(G.q); } }, 150); });
 document.addEventListener('keydown', e => {
   if (G.on && /^[1-4]$/.test(e.key)) answer(document.querySelectorAll('.copt')[+e.key - 1]);
   if (!G.on && e.key === 'Enter' && !$('#vIntro').hidden && document.activeElement !== $('#goBtn') && !$('#goBtn').disabled) start();
@@ -1038,8 +1064,8 @@ async function finish() {
   show('#vRes');
   $('#rScore').textContent = G.score;
   const tot = G.score + G.wrong;
-  $('#rSub').textContent = `${G.lv >= 0 ? '📝 연습 · ' + DN[G.lv] : '🏆 도전'} · 맞힌 문제 ${G.score}개 · 틀린 문제 ${G.wrong}개` + (tot ? ` · 정답률 ${Math.round(G.score / tot * 100)}%` : '');
-  $('#review').innerHTML = G.log.map((l, i) => `<div>${l.ok ? '⭕' : '❌'} ${i + 1}. [${DN[l.D]}] ${esc(l.name)} — ${esc(MECH[l.k].cat)}</div>`).join('');
+  $('#rSub').textContent = `${G.lv >= 0 ? '📝 연습 · ' + DN[G.lv] + ' 규칙' : '🏆 도전'} · 맞힌 문제 ${G.score}개 · 틀린 문제 ${G.wrong}개` + (tot ? ` · 정답률 ${Math.round(G.score / tot * 100)}%` : '');
+  $('#review').innerHTML = G.log.map((l, i) => `<div>${l.ok ? '⭕' : '❌'} ${i + 1}. [${DN[l.D]} 규칙] ${esc(l.name)} — ${esc(MECH[l.k].cat)}</div>`).join('');
   if (G.lv >= 0) { $('#rRank').textContent = '연습은 순위에 올라가지 않아요. 🏆 도전으로 기록을 남겨 보세요!'; return; }
   $('#rRank').textContent = '기록을 저장하는 중…';
   const rec = await save();
@@ -1064,7 +1090,7 @@ async function save() {
   const full = ls.get('mx-mini-n');
   const rec = { n: mask(full), c: +ls.get('mx-mini-c') || 0, s: Math.min(G.score, 40), w: Math.min(G.wrong, 60), at: Math.round(at), d: k.d, wk: k.w };
   rec.k = rec.s * 100 + 60 - rec.w;
-  const ok = await RT.update('mini', { [`d/${k.d}/${id}`]: rec, [`w/${k.w}/${id}`]: rec, [`a/${id}`]: rec, [`full/${id}`]: full });
+  const ok = await RT.update('mini', { [`${SEASON}d/${k.d}/${id}`]: rec, [`${SEASON}w/${k.w}/${id}`]: rec, [`${SEASON}a/${id}`]: rec, [`full/${id}`]: full });
   if (!ok) return null;
   me = { ...rec, id };
   return me;
@@ -1074,9 +1100,10 @@ let tab = 'd', admin = false;
 const cache = {};
 async function fetchTop(t) {
   const k = keys(RT.now());
-  const path = t === 'd' ? `mini/d/${k.d}` : t === 'w' ? `mini/w/${k.w}` : 'mini/a';
-  const snap = await firebase.database().ref(path).orderByChild('k').limitToLast(80).once('value');
-  const all = []; snap.forEach(c => { all.push({ ...c.val(), id: c.key }); });
+  const path = t === 'd' ? `mini/${SEASON}d/${k.d}` : t === 'w' ? `mini/${SEASON}w/${k.w}` : `mini/${SEASON}a`;
+  // 예전 기록까지 통째로 받아서(몇백 개라 가벼워요) 날짜로 거른 뒤 점수순으로 정렬해요
+  const snap = await firebase.database().ref(path).once('value');
+  const all = []; snap.forEach(c => { const v = c.val(); if (v && v.at >= SINCE) all.push({ ...v, id: c.key }); });
   if (admin) { try { const f = (await firebase.database().ref('mini/full').once('value')).val() || {}; all.forEach(r => { if (f[r.id]) r.n = f[r.id]; }); } catch (e) {} }
   all.sort((a, b) => b.k - a.k || a.at - b.at);
   const seen = new Set(), out = [];
@@ -1128,12 +1155,12 @@ $('#rank').addEventListener('click', async e => {
   const b = e.target.closest('.del'); if (!b) return;
   if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '지우기'; return; }
   const { id, d, w } = b.dataset;
-  await RT.update('mini', { [`d/${d}/${id}`]: null, [`w/${w}/${id}`]: null, [`a/${id}`]: null, [`full/${id}`]: null });
+  await RT.update('mini', { [`${SEASON}d/${d}/${id}`]: null, [`${SEASON}w/${w}/${id}`]: null, [`${SEASON}a/${id}`]: null, [`full/${id}`]: null });
   loadBoard();
 });
 
 /* ---------- 처음 ---------- */
-const TIPS = { '-1': '처음엔 입문 규칙부터, 맞힐수록 쉬움 → 보통 → 어려움(그리고·또는) 규칙이 나와요. 순위표에 기록돼요.', 3: '연습 · 입문 규칙만 나와요 (자기 가격만 보면 풀려요)', 0: '연습 · 쉬움 규칙까지 (다른 종목 따라가기·반대로)', 1: '연습 · 보통 규칙까지 (시장 분위기·연속 상승·무작위)', 2: '연습 · 어려움 규칙까지 모두 (그리고·또는·꼴찌 반등)' };
+const TIPS = { '-1': '처음엔 입문 규칙부터, 맞힐수록 쉬움 → 보통 → 어려움 규칙이 나와요. 순위표에 기록돼요.', 3: "연습 · 미스터리 거래소 '입문' 규칙: 같은 금액, 홀짝, 몇 라운드마다, 기준 가격", 0: "연습 · '쉬움' 규칙: 입문 규칙 + 다른 종목 따라가기·반대로", 1: "연습 · '보통' 규칙: 시장 분위기·연속 상승·무작위까지", 2: "연습 · '어려움' 규칙: 그리고·또는 조건·꼴찌 반등까지" };
 function paintLv() {
   document.querySelectorAll('.lvl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lv === LV));
   $('#boxC').classList.toggle('on', LV < 0); $('#boxP').classList.toggle('on', LV >= 0);
