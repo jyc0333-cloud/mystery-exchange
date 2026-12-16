@@ -564,7 +564,7 @@ body.quake .app{animation:quake .5s}
     <div class="stat" id="tLiveBox" hidden><span>참가</span><b class="num" id="tLive">0명</b></div>
     <div class="plate" id="plate"><span id="pLabel"></span><b class="num" id="pCode"></b></div>
     <div class="stat timer" id="timer"><span>타이머</span><b class="num" id="tTime">--:--</b></div>
-    <button class="setbtn" id="setBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>설정</span></button>
+    <button class="setbtn" id="mobBtn" type="button" aria-label="모바일로 보기">📱 모바일</button><button class="setbtn" id="setBtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>설정</span></button>
     <button class="musicbtn" id="musicBtn" type="button" aria-label="배경음악 켜기·끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
   </header>
   <div class="tape" id="tape" hidden><div class="tape-in" id="tapeIn"></div></div>
@@ -1090,6 +1090,7 @@ const HERO = (() => {
 const LINKS = {
   short: 'url.kr/d3xz13',
   mini: 'https://jyc0333-cloud.github.io/mystery-exchange/mini.html',
+  mobile: 'https://jyc0333-cloud.github.io/mystery-exchange/mobile.html',
   shortUrl: 'https://url.kr/d3xz13',
   slides: 'https://docs.google.com/presentation/d/1XjwbtTO5diPdhe7iRn0H2SId48f_-Ho6q6t_vnPBnLc/present',
   student: () => !NET ? location.href : NET.gh ? NET.base : NET.api,
@@ -1097,6 +1098,8 @@ const LINKS = {
 };
 // 방 PIN 확인용 열쇠: PIN 숫자 자체는 Firebase에 올리지 않아요
 const roomKey = (rpin, code) => 'R' + MX.hash('MXR|' + String(rpin) + '|' + code);
+// 선생님 휴대폰(모바일 보기)용 열쇠: 모바일 PIN 숫자 자체는 Firebase에 올리지 않아요
+const viewKey = (mpin, code) => 'V' + MX.hash('MXV|' + String(mpin) + '|' + code);
 
 const SND = (() => {
   let ac = null, master = null, mBus = null, sBus = null, noise = null;
@@ -1351,6 +1354,7 @@ function rtStart() {
     rtHost = await RT.set(`mx/${code}/hosts/${RT.uid}`, key);
     if (!rtHost && srv && srv.hk) rtHost = await RT.set(`mx/${code}/hosts/${RT.uid}`, hostKey(code, true)); // 예전 방식으로 연 게임
     if (rtHost && S.rpin) await RT.set(`mx/${code}/rkey`, roomKey(S.rpin, code));
+    if (rtHost && ls.get('mx-t-mpin')) await RT.set(`mx/${code}/vkey`, viewKey(ls.get('mx-t-mpin'), code));
     RT.on(`mx/${code}/p`, v => { rtP = v || {}; liveSoon(); });
     RT.on(`mx/${code}/feed`, v => { rtFeed = v || {}; liveSoon(); });
     if (rtHost) push(null);
@@ -1789,6 +1793,24 @@ function renderTrades(feed) {
   });
   while (box.children.length > 3) box.lastElementChild.remove();
 }
+
+
+/* ---------- 📱 모바일 보기: 선생님 휴대폰으로 진행 상황·숨은 규칙 보기 (로그인 없이 모바일 PIN) ---------- */
+function newMpin() { const p = String(Math.floor(100000 + Math.random() * 900000)); ls.set('mx-t-mpin', p); return p; }
+async function mobileModal(reissue) {
+  let p = ls.get('mx-t-mpin');
+  if (!p || reissue) p = newMpin();
+  if (LIVE && G && rtHost) await RT.set(`mx/${G.code}/vkey`, viewKey(p, G.code));
+  modal(`<div class="qrbig"><h2>📱 휴대폰으로 진행 상황 보기</h2>
+    <p>휴대폰 카메라로 QR을 찍고 <span style="font-weight:700">모바일 PIN</span>을 넣으세요. 라운드·남은 시간·순위·거래, 그리고 <span style="font-weight:700">종목별 숨은 규칙</span>까지 볼 수 있어요.</p>
+    <div class="qr" id="qr"></div><span class="disp" style="display:block;font-size:18px">${esc(LINKS.mobile.replace('https://', ''))}</span>
+    <p style="margin-top:10px">모바일 PIN</p><b class="disp num" style="font-size:52px;letter-spacing:.12em">${p}</b>
+    <p style="font-size:14px;color:var(--mute)">한 번 넣으면 휴대폰이 기억하고, 새 게임을 만들어도 자동으로 따라가요. 학생에게 보여 주지 마세요.</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="btn ghost-d" id="mpNew">🔄 새 PIN 발급 (예전 휴대폰 끊기)</button><button class="btn dark" data-close>닫기</button></div></div>`, true);
+  drawQR(LINKS.mobile);
+  $('#mpNew').onclick = () => { closeModal(); mobileModal(true); toast('새 모바일 PIN을 발급했어요. 예전 PIN으로 연결된 휴대폰은 끊겨요'); };
+}
+$('#mobBtn').onclick = () => mobileModal(false);
 
 /* ---------- 3. 시세판 ---------- */
 function renderBoard(from) {
