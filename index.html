@@ -167,7 +167,14 @@ table{border-collapse:collapse;width:100%}
 .ok{background:#e6f1e4;color:#2d6a2f}
 
 /* 비밀 거래 */
-.giftnote{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#eaf7ef;border:1px solid #bfe6cd;font-size:14px;color:var(--ink)}
+.giftnote{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#eaf7ef;border:2px solid #3ccf7a;font-size:14px;color:var(--ink)}
+.giftnote .gn-h{display:block;font-size:15px;color:#0f6b3d;margin-bottom:8px}
+.giftnote .gn-c{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.giftnote .gn-c span{height:44px;display:grid;place-items:center;border-radius:12px;background:#fff;border:1.5px solid #bfe6cd;font-weight:700;font-size:15px}
+.giftnote .gn-c span.on{background:#0f8a4f;color:#fff;border-color:#0f8a4f}
+.giftnote .gn-c span.off{opacity:.35;text-decoration:line-through}
+.giftnote .gn-c i{font-style:normal;font-weight:700;color:#0f6b3d}
+.giftnote p{margin:8px 0 0}
 .acct{background:var(--wine);color:var(--paper);border-radius:18px;padding:18px;text-align:center}
 .acct span{font-size:13px;opacity:.8}
 .acct b{display:block;font-size:44px;letter-spacing:.2em;color:var(--gold2);margin:2px 0}
@@ -222,6 +229,14 @@ table{border-collapse:collapse;width:100%}
 .proof{margin-top:18px;text-align:center;background:var(--ivory);border-radius:14px;padding:12px}
 .proof span{font-size:13px;color:var(--mute)}
 .proof b{display:block;font-size:40px;letter-spacing:.25em;color:var(--wine)}
+.wait-box{margin:16px 0 4px;padding:14px 16px;border-radius:16px;background:#fff6db;border:2px solid #f5c04a;color:var(--ink)}
+.wait-box b{font-size:17px}.wait-box p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.mark.w{background:#eee;color:#666}
+.ans.pop,h3.pop{animation:ansPop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ansPop{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
+.bonus-pop{display:inline-block;color:#0f8a4f;animation:ansPop .6s 2.4s both}
+.total.bump{animation:bump .5s}
+@keyframes bump{50%{transform:scale(1.12)}}
 .ans{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
 .ans header{display:flex;align-items:center;gap:10px}
 .ans header b{flex:1}
@@ -1070,7 +1085,11 @@ const playing = () => S.round >= 1 && S.round <= G.R && !S.final;
 const known = () => S.round <= 0 ? 0 : Math.min(S.round - 1, G.R);
 const prices = () => G.P[S.round > G.R ? G.R : known()];
 const stockVal = () => { const p = prices(); return S.hold.reduce((a, h, i) => a + h.q * p[i], 0); };
-const asset = () => S.cash + stockVal() + (S.final ? S.final.bonus : 0);
+// 추리 정답·보너스는 추리 시간이 끝나야 다 같이 공개돼요 (먼저 낸 조가 정답을 알려 줄 수 없게)
+let liveStatus = '';
+const opened = () => !LIVE || ['settle', 'reveal', 'closed'].includes(liveStatus);
+const rulesOpen = () => !LIVE || ['reveal', 'closed'].includes(liveStatus);
+const asset = () => S.cash + stockVal() + (S.final && opened() ? S.final.bonus : 0);
 const hasHint = i => S.hints.includes(i) || liveHints.includes(i);
 
 /* ---------- 실시간 보고 ---------- */
@@ -1307,16 +1326,18 @@ function onGame(g, fromRT) {
   const h = (g.hints || []).join(',');
   if (h !== liveHints.join(',')) { const added = (g.hints || []).find(i => !liveHints.includes(i)); liveHints = g.hints || []; renderMarket(); renderNote(); if (added !== undefined) toast(`선생님이 ${G.stocks[added].name} 힌트를 공개했어요`); }
   if (g.end && G.R !== g.end) { G.R = g.end; renderAll(); if (g.round <= g.end) toast(`선생님이 ${g.end}라운드에서 게임을 끝내기로 했어요`); }
-  if (S.final) return;
+  const was = liveStatus; liveStatus = g.status || '';
+  if (S.final) { const openNow = opened(), wasOpen = ['settle', 'reveal', 'closed'].includes(was) || !was; if (was !== liveStatus) { if (!$('#vFinal').hidden) showFinal(openNow && !wasOpen); renderAll(); } return; }
   if (g.round > S.round) advance(g.round);
-  if (g.status === 'settle') { closeSheet(); settle(); toast('추리 시간이 끝나서 자동으로 정산했어요'); }
-  if (g.status === 'reveal') { closeSheet(); settle(); toast('선생님이 규칙을 공개해서 자동으로 정산했어요'); }
+  if (g.status === 'settle') { closeSheet(); settle(true); toast('추리 시간이 끝났어요! 정답을 공개해요'); }
+  if (g.status === 'reveal') { closeSheet(); settle(true); toast('선생님이 규칙을 공개해서 자동으로 정산했어요'); }
 }
 function renderLive() {
   if (!S || !LIVE) return;
   const bar = $('#liveBar'); bar.hidden = false; bar.classList.toggle('off', !online);
   $('#lTxt').innerHTML = !online ? '연결이 잠시 끊겼어요 · 다시 연결하는 중…'
-    : S.final ? '정산 완료 · 선생님 화면의 규칙 공개를 지켜보세요'
+    : S.final && !opened() ? '추리 제출 완료 · 추리 시간이 끝나면 다 같이 정답이 공개돼요'
+    : S.final ? '정답 공개! · 선생님 화면의 규칙 공개를 지켜보세요'
     : S.round === 0 ? '연결됨 · <b>1라운드</b>가 열리면 자동으로 시작돼요'
     : S.round > G.R ? '<b>게임 끝! 추리 시간</b> · 추리 노트를 마무리하세요. 시간이 끝나면 자동으로 정산돼요 (먼저 정산해도 돼요)'
     : liveBrk ? `<b>${S.round}라운드 · 작전 회의 라운드</b> · 시간이 길어요! 조끼리 규칙을 의논하고 사고팔기·비밀 거래도 할 수 있어요`
@@ -1360,13 +1381,13 @@ function showMoves(from, to, before) {
 }
 function confirmFinal() {
   const done = S.guess.filter(Boolean).length;
-  sheet(`<div class="sh-h"><div><b>최종 정산</b><small>정산하면 추리 노트의 답이 확정되고 순위가 결정돼요.</small></div><button class="x" data-close>닫기</button></div>
+  sheet(`<div class="sh-h"><div><b>최종 정산 (추리 제출)</b><small>정산하면 추리 노트의 답이 확정돼요. 정답과 추리 보너스는 추리 시간이 끝나면 모든 조에게 다 같이 공개돼요.</small></div><button class="x" data-close>닫기</button></div>
     <div class="notice">추리 노트 작성: <b>${done} / ${G.N}</b> 종목${G.BONUS ? ` · 맞히면 하나에 ${fmt(G.BONUS)}원` : ''}</div>
     <div class="two"><button class="btn ghost" id="goNote">추리 먼저 하기</button><button class="btn gold" id="doFinal">정산하기</button></div>`);
   $('#goNote').onclick = () => { closeSheet(); tab('tNote'); toast('추리를 마치면 시세 탭의 정산하기를 누르세요'); };
   $('#doFinal').onclick = () => { closeSheet(); settle(); };
 }
-function settle() {
+function settle(boom) {
   if (S.final) return;
   S.round = Math.max(S.round, G.R + 1);
   const pR = G.P[G.R];
@@ -1376,7 +1397,7 @@ function settle() {
   S.final = { stock, correct, bonus, total, proof: MX.proof(G, S.name, total) };
   addLog('최종 정산을 마쳤어요');
   ev('정산', { amount: total, text: `총자산 ${fmt(total)}원 · 추리 ${correct}/${G.N} 정답` });
-  save(); showFinal();
+  save(); showFinal(boom && opened());
 }
 
 /* ---------- 화면 그리기 ---------- */
@@ -1515,13 +1536,14 @@ function renderDeal() {
   const open = !S.final && S.round <= G.R && !done;
   const giftNote = done ? '이번 판에 줄 수 있는 만큼 다 줬어요. 받는 것은 계속 할 수 있어요.'
     : gv.c > 0 ? `현금을 주기 시작해서 이제 현금만 줄 수 있어요 · 남은 한도 <b class="num">${fmt(left * 100)}원</b>`
-    : '이번 판에 줄 수 있는 것은 <b>현금 최대 1만 원</b> 또는 <b>주식 1주</b> 중 하나예요.';
+    : gv.s > 0 ? '주식 1주를 줬어요. 이번 판에는 더 줄 수 없어요.'
+    : '한 판에 <b>현금 최대 1만 원</b> <u>또는</u> <b>주식 1주</b> — <b>둘 중 하나만</b> 줄 수 있어요. 현금을 100원이라도 보내면 그 판에는 주식을 줄 수 없어요.';
   const heldOk = gv.c > 0 ? '' : held;
   const toField = LIVE
     ? `<label>받을 조<select id="sTo" class="field">${rosterOpts()}</select></label>`
     : `<label>받는 사람 계좌번호<input id="sTo" class="field num codein" maxlength="4" autocapitalize="characters" spellcheck="false" placeholder="4글자"></label>`;
   $('#tDeal').innerHTML = `<div class="acct"><span>내 계좌번호</span><b class="num">${S.acct}</b><small>${LIVE ? '다른 조가 보낸 현금·주식은 자동으로 들어와요' : '다른 조가 우리 조에게 보낼 때 이 번호가 필요해요'}</small></div>
-    <p class="giftnote">🎁 ${giftNote}</p>
+    <div class="giftnote"><b class="gn-h">🎁 비밀 거래 한도 · 한 판에 둘 중 하나만</b><div class="gn-c"><span class="${gv.c > 0 ? 'on' : gv.s > 0 ? 'off' : ''}">💵 현금 최대 1만 원</span><i>또는</i><span class="${gv.s > 0 ? 'on' : gv.c > 0 ? 'off' : ''}">📈 주식 1주</span></div><p>${giftNote}</p></div>
     ${open ? `<h3>보내기</h3>
     <form class="form" id="sendForm" autocomplete="off">
       <div class="two">${toField}
@@ -1640,22 +1662,35 @@ function leave() {
 }
 
 /* ---------- 최종 정산 화면 ---------- */
-function showFinal() {
-  $('#vGame').hidden = true; const f = S.final, d = f.total - MX.START_CASH;
+function showFinal(boom) {
+  $('#vGame').hidden = true; const f = S.final, open = opened(), rules = rulesOpen();
+  const shown = open ? f.total : f.total - f.bonus, d = shown - MX.START_CASH;
   const v = $('#vFinal'); v.hidden = false;
+  const rows = G.stocks.map((s, i) => {
+    const ok = S.guess[i] === s.mech, mine = S.guess[i] ? esc(MX.MECH[S.guess[i]].cat) : '고르지 않음';
+    if (!open) return `<div class="ans"><header>${seal(s)}<b>${esc(s.name)}</b><span class="mark w">🔒 공개 전</span></header><p><b>내 추리</b> · ${mine}</p></div>`;
+    return `<div class="ans${boom ? ' pop' : ''}" style="animation-delay:${boom ? 0.5 + i * 0.45 : 0}s"><header>${seal(s)}<b>${esc(s.name)}</b><span class="mark ${ok ? 'y' : 'n'}">${ok ? '⭕ 정답' : '❌ 아쉬움'}</span></header>
+      <p><b>내 추리</b> · ${mine}</p>
+      ${rules ? `<p><b>진짜 규칙</b> · ${esc(MX.MECH[s.mech].cat)}</p><details><summary>규칙 코드 보기</summary>${MX.codeHTML(G, i)}</details>` : (ok ? '' : '<p style="color:var(--mute)">진짜 규칙은 선생님 화면에서 공개돼요</p>')}</div>`;
+  }).join('');
   v.innerHTML = `<div class="fin-wrap"><div class="fin-top"><span style="color:var(--gold2);font-size:14px">게임 ${esc(G.code)} · 최종 정산서</span><h1 class="disp">${esc(S.name)}</h1></div>
-    <div class="fin cert"><div style="text-align:center;color:var(--mute);font-size:14px">최종 총자산</div>
-      <div class="total num">${fmt(f.total)}원</div><span class="rate num ${cls(d)}">${arrow(d)} ${(Math.abs(d) / MX.START_CASH * 100).toFixed(1)}% (${sign(d)}원)</span>
-      <dl><dt>현금</dt><dd class="num">${fmt(S.cash)}원</dd><dt>주식 (최종 가격)</dt><dd class="num">${fmt(f.stock)}원</dd><dt>추리 보너스</dt><dd class="num">${f.correct}개 맞힘 · ${fmt(f.bonus)}원</dd></dl>
-      <div class="proof"><span>${LIVE ? '선생님 화면에 자동으로 올라갔어요 · 인증 코드' : '선생님께 보여 줄 인증 코드'}</span><b class="num">${f.proof}</b></div></div>
-    <h3>규칙 정답 맞히기 · ${f.correct} / ${G.N}</h3>
-    ${G.stocks.map((s, i) => { const ok = S.guess[i] === s.mech; return `<div class="ans"><header>${seal(s)}<b>${esc(s.name)}</b><span class="mark ${ok ? 'y' : 'n'}">${ok ? '정답' : '아쉬움'}</span></header>
-      <p><b>규칙</b> · ${esc(MX.MECH[s.mech].cat)}</p>${!ok ? `<p style="color:var(--mute)">내 추리 · ${S.guess[i] ? esc(MX.MECH[S.guess[i]].cat) : '고르지 않음'}</p>` : ''}
-      <details><summary>규칙 코드 보기</summary>${MX.codeHTML(G, i)}</details></div>`; }).join('')}
+    <div class="fin cert"><div style="text-align:center;color:var(--mute);font-size:14px">${open ? '최종 총자산' : '총자산 (추리 보너스 공개 전)'}</div>
+      <div class="total num" id="finTotal">${fmt(boom ? f.total - f.bonus : shown)}원</div><span class="rate num ${cls(d)}">${arrow(d)} ${(Math.abs(d) / MX.START_CASH * 100).toFixed(1)}% (${sign(d)}원)</span>
+      <dl><dt>현금</dt><dd class="num">${fmt(S.cash)}원</dd><dt>주식 (최종 가격)</dt><dd class="num">${fmt(f.stock)}원</dd><dt>추리 보너스</dt><dd class="num">${open ? `${f.correct}개 맞힘 · <span class="${boom ? 'bonus-pop' : ''}">+${fmt(f.bonus)}원</span>` : '🔒 추리 시간이 끝나면 공개'}</dd></dl>
+      ${open ? `<div class="proof"><span>${LIVE ? '선생님 화면에 자동으로 올라갔어요 · 인증 코드' : '선생님께 보여 줄 인증 코드'}</span><b class="num">${f.proof}</b></div>` : ''}</div>
+    ${open ? `<h3 class="${boom ? 'pop' : ''}">규칙 정답 맞히기 · ${f.correct} / ${G.N}</h3>` : `<div class="wait-box"><b>✅ 추리 제출 완료!</b><p>정답과 추리 보너스는 <b>추리 시간이 끝나면 모든 조에게 다 같이</b> 공개돼요. 이 화면을 켜 두면 자동으로 바뀌어요.</p></div><h3>우리 조가 낸 추리</h3>`}
+    ${rows}
     <div class="two" style="margin-top:20px"><button class="btn ghost" id="seeGame">시세표·기록 보기</button><button class="btn ghost" id="leave2">처음 화면</button></div></div>`;
   $('#seeGame').onclick = () => { v.hidden = true; $('#vGame').hidden = false; renderAll(); tab('tNote'); };
   $('#leave2').onclick = leave;
   window.scrollTo(0, 0);
+  if (boom) {
+    SND.sfx('reveal');
+    G.stocks.forEach((s, i) => setTimeout(() => SND.sfx(S.guess[i] === s.mech ? 'coin' : 'no'), 500 + i * 450));
+    const el = $('#finTotal'), from = f.total - f.bonus, to = f.total, t0 = performance.now() + 500 + G.N * 450, dur = 1200;
+    const step = now => { const k = Math.min(1, Math.max(0, (now - t0) / dur)); el.textContent = fmt(Math.round((from + (to - from) * (1 - Math.pow(1 - k, 3))) / 100) * 100) + '원'; if (k < 1) requestAnimationFrame(step); else { el.classList.add('bump'); if (f.bonus) SND.sfx('fanfare'); } };
+    requestAnimationFrame(step);
+  }
 }
 
 if (LIVE) { $('#codeWrap').hidden = true; $('#roomWrap').hidden = false; $('#jBtn').disabled = true; $('#jBtn').textContent = '연결하는 중…'; hello(); watchCurrent(); }
