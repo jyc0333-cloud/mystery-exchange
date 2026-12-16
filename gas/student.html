@@ -881,6 +881,7 @@ const HERO = (() => {
 const LINKS = {
   short: 'url.kr/d3xz13',
   mini: 'https://jyc0333-cloud.github.io/mystery-exchange/mini.html',
+  mobile: 'https://jyc0333-cloud.github.io/mystery-exchange/mobile.html',
   shortUrl: 'https://url.kr/d3xz13',
   slides: 'https://docs.google.com/presentation/d/1XjwbtTO5diPdhe7iRn0H2SId48f_-Ho6q6t_vnPBnLc/present',
   student: () => !NET ? location.href : NET.gh ? NET.base : NET.api,
@@ -888,6 +889,8 @@ const LINKS = {
 };
 // 방 PIN 확인용 열쇠: PIN 숫자 자체는 Firebase에 올리지 않아요
 const roomKey = (rpin, code) => 'R' + MX.hash('MXR|' + String(rpin) + '|' + code);
+// 선생님 휴대폰(모바일 보기)용 열쇠: 모바일 PIN 숫자 자체는 Firebase에 올리지 않아요
+const viewKey = (mpin, code) => 'V' + MX.hash('MXV|' + String(mpin) + '|' + code);
 
 const SND = (() => {
   let ac = null, master = null, mBus = null, sBus = null, noise = null;
