@@ -105,7 +105,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 
 /* 하단 진행줄 */
-.ctrl{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px clamp(16px,2.4vw,32px);background:rgba(5,12,28,.92);border-top:1px solid rgba(62,240,138,.25);backdrop-filter:blur(6px)}
+.ctrl{position:sticky;bottom:0;z-index:19;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px clamp(16px,2.4vw,32px);background:rgba(5,12,28,.92);border-top:1px solid rgba(62,240,138,.25);backdrop-filter:blur(6px)}
 .ctrl .sp{flex:1}
 .ctrl .btn.gold{min-height:54px;font-size:18px;padding:0 26px}
 
@@ -489,6 +489,44 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .hsteps p b.term{display:inline;white-space:nowrap;font-size:inherit;color:#ffd54a}
 .hsteps.light p b.term{color:#b45309}
 
+/* 실시간 거래 전광판 */
+.tlive{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:8px 12px 2px;min-height:60px;overflow:hidden;position:relative;z-index:19}
+.tlive .tl-idle{color:rgba(222,236,244,.55);font-size:16px;padding-top:10px}
+.tlive .tl{font-size:clamp(18px,1.6vw,24px);font-weight:700;padding:6px 20px;border-radius:999px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);animation:tlIn .5s cubic-bezier(.2,1.4,.4,1);white-space:nowrap}
+.tlive .tl:nth-child(2){opacity:.7;font-size:clamp(14px,1.1vw,18px)}
+.tlive .tl:nth-child(3){opacity:.45;font-size:clamp(13px,1vw,16px)}
+.tlive .tl.buy{border-color:rgba(255,92,92,.6)}.tlive .tl.sell{border-color:rgba(79,155,255,.6)}
+.tlive .tl.sec{border-color:rgba(190,140,255,.7);color:#e3cfff}
+.tlive .tl em{font-style:normal;margin-left:10px;font-size:.75em;padding:2px 10px;border-radius:999px;background:#ffd54a;color:#3b2a00}
+.tlive .tl.big{background:linear-gradient(90deg,rgba(255,213,74,.25),rgba(255,92,92,.25));border-color:#ffd54a;font-size:clamp(22px,2vw,30px);animation:tlIn .5s cubic-bezier(.2,1.4,.4,1),tlGlow 1.2s ease-in-out 3}
+.tlive .tl.huge{background:linear-gradient(90deg,rgba(255,213,74,.45),rgba(255,92,92,.45));border:3px solid #ffd54a;font-size:clamp(26px,2.4vw,36px);animation:tlIn .6s cubic-bezier(.2,1.6,.4,1),tlGlow .8s ease-in-out 5}
+@keyframes tlIn{from{opacity:0;transform:translateY(-18px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes tlGlow{50%{box-shadow:0 0 0 8px rgba(255,213,74,.35),0 0 40px rgba(255,213,74,.6)}}
+body.quake .app{animation:quake .5s}
+@keyframes quake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+/* 순위 팝업 */
+.rpop{position:fixed;inset:0;z-index:18;padding:185px 0 80px;display:grid;place-items:center;background:rgba(3,8,20,.72);backdrop-filter:blur(4px)}
+.rpop[hidden]{display:none}
+.rpop.in .rp-card{animation:rpIn .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rpIn{from{opacity:0;transform:scale(.85) translateY(30px)}to{opacity:1;transform:none}}
+.rp-card{width:min(980px,94vw);max-height:calc(100vh - 280px);display:flex;flex-direction:column;background:linear-gradient(180deg,#0f2148,#0a1733);border:2px solid var(--gold2);border-radius:26px;padding:clamp(14px,2.4vh,26px) clamp(18px,2.4vw,34px);box-shadow:0 30px 80px rgba(0,0,0,.5);color:#f5f9fb}
+.rp-head{text-align:center}.rp-head h2{margin:0;font-size:clamp(30px,4.4vh,48px);color:var(--gold2)}.rp-head p{margin:4px 0 10px;font-size:clamp(15px,2vh,20px);color:#cfe0ee}
+.rp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(4px,.8vh,8px);overflow:hidden}
+.rp-list li{display:grid;grid-template-columns:clamp(40px,4vw,56px) 64px minmax(0,1fr) auto minmax(150px,auto);align-items:center;gap:12px;height:clamp(30px,calc((100vh - 500px) / var(--n,8)),64px);padding:0 18px;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.08);font-size:clamp(18px,3vh,30px);will-change:transform}
+.rp-list li.top{background:linear-gradient(90deg,rgba(255,213,74,.28),rgba(255,213,74,.06));border-color:#ffd54a}
+.rp-list li.top .rk{background:#ffd54a;color:#3b2a00}
+.rp-list .rk{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:rgba(255,255,255,.12);font-weight:700}
+.rp-list .mv{font-size:.7em;font-weight:700;color:rgba(255,255,255,.4);text-align:center}
+.rp-list .mv.up{color:#ff8b8b;animation:mvPop .6s cubic-bezier(.2,1.6,.4,1)}.rp-list .mv.dn{color:#8fb6ff;animation:mvPop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes mvPop{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
+.rp-list .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-list .dv{font-size:.72em;font-weight:700}.rp-list .dv.up{color:#ff8b8b}.rp-list .dv.dn{color:#8fb6ff}
+.rp-list .vv{text-align:right;font-size:1.1em}
+.rp-list li.rise .vv{color:#ffb3b3}.rp-list li.fall .vv{color:#b3ceff}
+.rp-btns{display:flex;justify-content:center;gap:12px;margin-top:clamp(10px,2vh,18px)}
+.rp-btns .btn{min-width:200px;height:52px;font-size:18px;background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.rp-btns .btn.end{background:var(--gold2);color:#0b1a3a;border-color:var(--gold2)}
+
 .tnav{display:flex;justify-content:flex-end;gap:8px;padding:14px clamp(16px,2.4vw,32px) 0}
 .jl{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(62,240,138,.55);background:rgba(5,12,28,.55);color:var(--gold2);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
 .jl svg{width:18px;height:18px}.jl:hover{background:rgba(62,240,138,.12)}
@@ -530,6 +568,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
     <button class="musicbtn" id="musicBtn" type="button" aria-label="배경음악 켜기·끄기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
   </header>
   <div class="tape" id="tape" hidden><div class="tape-in" id="tapeIn"></div></div>
+  <div class="tlive" id="tlive" hidden aria-live="polite"></div>
 
   <!-- 0. 진행자 확인 (실시간 모드) -->
   <section class="center" id="vPin" hidden>
@@ -630,6 +669,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
   </section>
 
   <nav class="ctrl" id="ctrl" hidden></nav>
+  <div class="rpop" id="rpop" hidden><div class="rp-card"><div class="rp-head"><h2 class="disp" id="rpT"></h2><p id="rpS"></p></div><ol class="rp-list" id="rpL"></ol><div class="rp-btns" id="rpB"></div></div></div>
   <div class="bigcard" id="bigCard" hidden></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1385,6 +1425,11 @@ function afterAuth(r) {
     save(); startPoll();
   } else { G = null; S = { view: 'setup', sound: S.sound !== false }; }
   go(S.view, null, true);
+  // 지난 수업 게임이 끝난 채로 남아 있으면 바로 정리할 수 있게 물어봐요
+  if (gg && (g.status === 'reveal' || g.status === 'settle' || g.round > G.R)) setTimeout(() => {
+    modal(`<h2>지난 게임이 끝난 채로 남아 있어요</h2><p>게임 <b class="num">${esc(g.code)}</b> · ${g.status === 'reveal' ? '규칙 공개 중' : '정산 단계'}. 새 수업이라면 끝내고 새 게임을 만드세요. 기록은 구글 시트에 그대로 남아요.</p><div style="display:flex;gap:10px"><button class="btn ghost-d" data-close>이어서 보기</button><button class="btn dark" id="oldEnd">🏁 끝내고 새 게임 만들기</button></div>`);
+    $('#oldEnd').onclick = () => { closeModal(); closeGame(); };
+  }, 300);
 }
 
 /* ---------- 소리 ---------- */
@@ -1491,6 +1536,7 @@ function show(view) {
 }
 function go(view, extra, quiet) {
   S.view = view; save(); show(view);
+  if (view !== 'board') { const tl = $('#tlive'); if (tl) tl.hidden = true; }
   document.body.classList.toggle('fit', view === 'board');
   if (view === 'setup' || view === 'pin') return;
   if (!quiet) push(extra);
@@ -1526,7 +1572,7 @@ function renderCtrl() {
     if (S.round > G.R) h += `<span class="setl">${S.settleDone ? '✅ 모든 조 정산 완료' : S.settleSec > 0 ? '학생들이 추리를 마무리하는 중 · 시간이 끝나면 자동 정산' : ''}</span>`;
     h += S.round <= G.R ? `<button class="btn gold" data-a="close">${S.round < G.R ? `${S.round}라운드 마감 → ${S.round + 1}라운드 개장` : `${G.R}라운드 마감 → 최종 정산`} ▶</button>` : `<button class="btn gold" data-a="reveal">숨은 규칙 공개 ▶</button>`;
   }
-  if (S.view === 'reveal') h += `<button class="btn" data-a="rank">${ic.rank}순위표</button><button class="btn" data-a="big">⛶ 한 장씩 크게</button><span class="sp"></span><button class="btn" data-a="board">시세판으로</button><button class="btn" data-a="all">모두 공개</button><button class="btn gold" data-a="next">다음 증서 뒤집기 ▶</button>`;
+  if (S.view === 'reveal') { const allRev = S.rev.length >= G.N; h += `<button class="btn" data-a="rank">${ic.rank}순위표</button><button class="btn" data-a="big">⛶ 한 장씩 크게</button><span class="sp"></span><button class="btn" data-a="board">시세판으로</button>${allRev ? `<button class="btn" data-a="finish">🏁 게임 끝내기</button><button class="btn gold" data-a="final">🏆 최종 순위 공개 ▶</button>` : `<button class="btn" data-a="all">모두 공개</button><button class="btn gold" data-a="next">다음 증서 뒤집기 ▶</button>`}`; }
   $('#ctrl').innerHTML = h;
 }
 $('#ctrl').addEventListener('click', e => {
@@ -1543,8 +1589,10 @@ $('#ctrl').addEventListener('click', e => {
       $('#rvYes').onclick = () => { closeModal(); go('reveal'); };
     },
     board: () => go('board'),
-    next: () => { const i = G.stocks.findIndex((s, k) => !S.rev.includes(k)); if (i >= 0) { flip(i); if (!$('#bigCard').hidden) bigCard(i); } else rankModal(); },
-    all: () => { G.stocks.forEach((s, i) => { if (!S.rev.includes(i)) S.rev.push(i); }); save(); renderReveal(); renderLive(); },
+    next: () => { const i = G.stocks.findIndex((s, k) => !S.rev.includes(k)); if (i >= 0) { flip(i); if (!$('#bigCard').hidden) bigCard(i); if (S.rev.length >= G.N) renderCtrl(); } else finalRank(); },
+    all: () => { G.stocks.forEach((s, i) => { if (!S.rev.includes(i)) S.rev.push(i); }); save(); renderReveal(); renderLive(); renderCtrl(); },
+    final: () => finalRank(),
+    finish: () => askFinish(),
   })[b.dataset.a]();
 });
 
@@ -1594,7 +1642,9 @@ function drawQR(url) {
 }
 
 /* ---------- 실시간 화면 갱신 ---------- */
-const val = p => p.final ? p.final.total : (p.asset || 0);
+// 추리 보너스는 추리 시간이 끝나야(또는 규칙 공개) 반영해요. 그 전에는 보너스를 뺀 금액으로 보여요
+const bonusOpen = () => !LIVE || !!S.settleDone || S.view === 'reveal' || !!S.ranked;
+const val = p => p.final ? (bonusOpen() ? p.final.total : p.final.total - (p.final.bonus || 0)) : (p.asset || 0);
 function ago(t) { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 20 ? '방금' : s < 60 ? `${s}초 전` : `${Math.floor(s / 60)}분 전`; }
 function renderLive() {
   if (!LIVE || !G) return;
@@ -1622,6 +1672,122 @@ function renderLive() {
     el.textContent = ps.length ? `맞힌 조 ${hit} / 추리한 조 ${tried}` : '';
   });
   if ($('#lbList')) renderRank();
+  renderTrades(L.feed);
+  if (RP) rpSoon();
+}
+
+
+/* ---------- 순위 팝업: 라운드가 끝날 때마다 가운데에 크게 ---------- */
+let RP = null, rpT = 0;
+const rpNow = () => { const o = {}; (LIVE ? liveData().players : []).forEach(p => { o[p.acct] = val(p); }); return o; };
+function rankShow(mode, title, sub, base) {
+  if (!LIVE || !G) return;
+  const ps = liveData().players; if (!ps.length) return;
+  clearTimeout(rpT);
+  base = Object.assign({}, base || S.rk || {});
+  ps.forEach(p => { if (base[p.acct] == null) base[p.acct] = mode === 'settle' ? val(p) : MX.START_CASH; });
+  const names = {}; ps.forEach(p => { names[p.acct] = p.name; });
+  RP = { mode, base, shown: Object.assign({}, base), names, order: [], ready: false };
+  $('#rpT').textContent = title; $('#rpS').textContent = sub || '';
+  $('#rpB').innerHTML = mode === 'final'
+    ? `<button class="btn" data-rp="x">닫기</button><button class="btn end" data-rp="end">🏁 게임 끝내기 · 다음 수업 준비</button>`
+    : `<button class="btn" data-rp="x">닫기${mode === 'round' ? ' (잠시 뒤 자동으로 닫혀요)' : ''}</button>`;
+  rpDraw(true);
+  $('#rpop').hidden = false; $('#rpop').classList.remove('in'); void $('#rpop').offsetWidth; $('#rpop').classList.add('in');
+  SND.sfx('whoosh');
+  setTimeout(() => rpUpdate(), 1000);
+  if (mode === 'round') rpT = setTimeout(rpClose, 11000);
+}
+const rpRank = vals => { const ids = Object.keys(vals).sort((a, b) => vals[b] - vals[a] || String(a).localeCompare(String(b))); const r = {}; ids.forEach((a, i) => { r[a] = i + 1; }); return { ids, r }; };
+function rpDraw(first) {
+  const { ids, r } = rpRank(RP.shown), base = rpRank(RP.base).r;
+  const ol = $('#rpL'), old = {};
+  ol.querySelectorAll('li').forEach(li => { old[li.dataset.a] = li.getBoundingClientRect().top; });
+  ol.style.setProperty('--n', Math.max(4, ids.length));
+  ol.innerHTML = ids.map(a => {
+    const v = RP.shown[a], d = v - RP.base[a], mv = first || RP.mode === 'final' ? 0 : base[a] - r[a];
+    return `<li data-a="${esc(a)}" class="${r[a] === 1 ? 'top' : ''}"><span class="rk num">${r[a]}</span><span class="mv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}">${mv > 0 ? '▲' + mv : mv < 0 ? '▼' + -mv : '–'}</span><span class="nm">${esc(RP.names[a] || a)}</span><span class="dv num ${cls(d)}">${d ? (d > 0 ? '+' : '-') + fmt(Math.abs(d)) : ''}</span><b class="vv num">${fmt(v)}</b></li>`;
+  }).join('');
+  if (first) return;
+  ol.querySelectorAll('li').forEach(li => {
+    const o = old[li.dataset.a]; if (o == null) return;
+    const dy = o - li.getBoundingClientRect().top; if (!dy) return;
+    li.style.transition = 'none'; li.style.transform = `translateY(${dy}px)`;
+    requestAnimationFrame(() => { li.style.transition = 'transform .8s cubic-bezier(.2,.9,.3,1.15)'; li.style.transform = ''; });
+  });
+}
+function rpUpdate() {
+  if (!RP || $('#rpop').hidden) return;
+  const to = rpNow(), from = Object.assign({}, RP.shown);
+  Object.keys(to).forEach(a => { if (from[a] == null) { from[a] = RP.base[a] = to[a]; RP.names[a] = (liveData().players.find(p => p.acct === a) || {}).name; } });
+  const changed = Object.keys(to).some(a => to[a] !== from[a]);
+  if (!changed) { RP.ready = true; return; }
+  const t0 = performance.now(), dur = 1500; let lastTick = 0;
+  const ol = $('#rpL');
+  const step = now => {
+    if (!RP) return;
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    ol.querySelectorAll('li').forEach(li => {
+      const a = li.dataset.a, v = Math.round((from[a] + (to[a] - from[a]) * e) / 100) * 100, d = v - RP.base[a];
+      li.querySelector('.vv').textContent = fmt(v);
+      const dv = li.querySelector('.dv'); dv.className = 'dv num ' + cls(d); dv.textContent = d ? (d > 0 ? '+' : '-') + fmt(Math.abs(d)) : '';
+      li.classList.toggle('rise', to[a] > from[a]); li.classList.toggle('fall', to[a] < from[a]);
+    });
+    if (now - lastTick > 120 && k < 1) { SND.sfx('tick'); lastTick = now; }
+    if (k < 1) return requestAnimationFrame(step);
+    const before = rpRank(RP.shown).r;
+    RP.shown = to; rpDraw(false);
+    const after = rpRank(RP.shown).r, moved = Object.keys(after).some(a => after[a] !== before[a]);
+    setTimeout(() => SND.sfx(moved ? 'pop' : 'coin'), 150);
+    if (RP.mode !== 'round') setTimeout(() => SND.sfx('fanfare'), 700);
+    S.rk = Object.assign({}, to); save(); RP.ready = true;
+  };
+  RP.ready = false; requestAnimationFrame(step);
+}
+let rpSoonT = 0;
+const rpSoon = () => { if (!RP || !RP.ready) return; clearTimeout(rpSoonT); rpSoonT = setTimeout(rpUpdate, 500); };
+function rpClose() { clearTimeout(rpT); if (RP) { S.rk = Object.assign({}, RP.shown, rpNow()); save(); } RP = null; $('#rpop').hidden = true; }
+$('#rpop').addEventListener('click', e => {
+  const b = e.target.closest('[data-rp]');
+  if (b && b.dataset.rp === 'end') return askFinish();
+  if (b || e.target.id === 'rpop') rpClose();
+});
+function finalRank() {
+  if (!LIVE) return rankModal();
+  S.ranked = true; save();
+  const zero = {}; liveData().players.forEach(p => { zero[p.acct] = MX.START_CASH; });
+  rankShow('final', '🏆 최종 순위', `게임 ${G.code} · 시작 자금 ${fmt(MX.START_CASH)}원에서 얼마나 불렸을까?`, zero);
+}
+function askFinish() {
+  modal(`<h2>게임을 끝낼까요?</h2><p>이 게임을 닫고 새 게임 만들기 화면으로 가요. 학생 화면도 처음 화면으로 돌아가요. <b>모든 기록은 구글 시트에 그대로 남아요.</b></p><div style="display:flex;gap:10px"><button class="btn ghost-d" data-close>취소</button><button class="btn dark" id="finYes">🏁 게임 끝내기</button></div>`);
+  $('#finYes').onclick = () => { closeModal(); rpClose(); closeGame(); toast('게임을 끝냈어요. 다음 수업은 새 게임을 만들면 돼요'); };
+}
+function closeGame() { push(null, 'closed'); clearInterval(pollT); clearTimeout(pollT); RP = null; $('#rpop').hidden = true; S = { view: 'setup', sound: S.sound }; G = null; save(); go('setup'); }
+
+/* ---------- 실시간 거래 전광판: 시세 띠 바로 아래 가운데 ---------- */
+let tlLast = -1, tlSfx = 0;
+function renderTrades(feed) {
+  const box = $('#tlive');
+  const on = LIVE && S.view === 'board' && S.round >= 1 && S.round <= G.R;
+  box.hidden = !on; if (!on) return;
+  const newest = feed.length ? feed[0].t : 0;
+  if (tlLast < 0) { tlLast = newest; if (!box.children.length) box.innerHTML = '<span class="tl-idle">거래가 일어나면 여기에 떠요</span>'; return; }
+  const fresh = feed.filter(f => f.t > tlLast).slice(0, 4).reverse();
+  if (!fresh.length) return;
+  tlLast = newest;
+  const idle = box.querySelector('.tl-idle'); if (idle) idle.remove();
+  fresh.forEach(f => {
+    const q = +((String(f.text).match(/(\d+)\s*주/) || [])[1] || 0), secret = f.kind === '송금';
+    const size = q >= 20 ? 'huge' : q >= 10 ? 'big' : '';
+    const el = document.createElement('div');
+    el.className = `tl ${secret ? 'sec' : f.kind === '매도' ? 'sell' : 'buy'} ${size}`;
+    el.innerHTML = `${size === 'huge' ? '🚀 ' : size === 'big' ? '💥 ' : secret ? '🤫 ' : ''}${esc(f.text)}${size ? `<em>${size === 'huge' ? '초대형 거래!' : '대량 거래!'}</em>` : ''}`;
+    box.prepend(el);
+    const now = Date.now();
+    if (size) { SND.sfx('cash'); if (size === 'huge') { setTimeout(() => SND.sfx('cash'), 180); document.body.classList.remove('quake'); void document.body.offsetWidth; document.body.classList.add('quake'); } }
+    else if (now - tlSfx > 500) { SND.sfx(secret ? 'chime' : 'click'); tlSfx = now; }
+  });
+  while (box.children.length > 3) box.lastElementChild.remove();
 }
 
 /* ---------- 3. 시세판 ---------- */
@@ -1679,6 +1845,7 @@ function closeRound() {
   save(); bell(2);
   push({ prices: priceRows(k) });
   renderTop(); renderCtrl(); renderBoard(from); renderLive(); popPlate(); tick();
+  rankShow('round', k === G.R ? `${k}라운드 끝! 최종 가격 반영` : `${k}라운드 결과`, k === G.R ? '추리 보너스는 추리 시간이 끝나면 더해져요' : `${S.round}라운드가 열렸어요 · 거래는 계속할 수 있어요`);
 }
 function endEarly() {
   if (S.round < 1 || S.round >= G.R) return;
@@ -1702,8 +1869,9 @@ function askSettle(then) {
 function startSettle() { S.settleDone = false; if (S.settleSec > 0) { S.timerEnd = Date.now() + S.settleSec * 1000; rang = false; } }
 function finishSettle() {
   if (S.settleDone || !G || S.round <= G.R) return;
-  S.settleDone = true; S.timerEnd = 0; save(); push(null, 'settle'); renderCtrl(); renderTop(); renderLive();
-  toast('추리·정산 시간이 끝났어요. 모든 조가 자동으로 정산돼요');
+  const before = rpNow(); S.settleDone = true; S.timerEnd = 0; save(); push(null, 'settle'); renderCtrl(); renderTop(); renderLive();
+  toast('추리·정산 시간이 끝났어요. 모든 조의 정답과 추리 보너스를 공개해요');
+  rankShow('settle', '추리 정답 공개! 보너스 반영', '맞힌 종목 하나에 ' + fmt(G.BONUS) + '원씩 더해져요', before);
 }
 function popPlate() { const p = $('#plate'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
 
@@ -1824,7 +1992,7 @@ function rankModal() {
 function renderRank() {
   if (LIVE) {
     const list = liveData().players.sort((a, b) => val(b) - val(a));
-    $('#lbList').innerHTML = list.length ? list.map((p, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(p.name)} <span class="v ${p.final ? 'y' : 'n'}">${p.final ? `정산 · 추리 ${p.final.correct}/${G.N}` : p.round > G.R ? '정산 전' : p.round ? p.round + '라운드' : '대기'}</span></span><b class="num">${fmt(val(p))}원</b></li>`).join('') : '<li class="empty">아직 입장한 학생이 없어요.</li>';
+    $('#lbList').innerHTML = list.length ? list.map((p, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(p.name)} <span class="v ${p.final ? 'y' : 'n'}">${p.final ? (bonusOpen() ? `정산 · 추리 ${p.final.correct}/${G.N}` : '추리 제출 완료') : p.round > G.R ? '정산 전' : p.round ? p.round + '라운드' : '대기'}</span></span><b class="num">${fmt(val(p))}원</b></li>`).join('') : '<li class="empty">아직 입장한 학생이 없어요.</li>';
     return;
   }
   const list = S.board.slice().sort((a, b) => b.asset - a.asset);
@@ -1848,7 +2016,7 @@ function renderReveal() {
   }).join('');
 }
 function flip(i) {
-  if (!S.rev.includes(i)) { S.rev.push(i); save(); SND.sfx('whoosh'); setTimeout(() => SND.sfx('pop'), 350); }
+  if (!S.rev.includes(i)) { S.rev.push(i); save(); SND.sfx('whoosh'); setTimeout(() => SND.sfx('pop'), 350); if (S.rev.length >= G.N) renderCtrl(); }
   const el = document.querySelector(`.flip[data-i="${i}"]`); if (el) { el.classList.add('on'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 $('#rvGrid').addEventListener('click', e => { const z = e.target.closest('[data-big]'); if (z) { e.stopPropagation(); return bigCard(+z.dataset.big); } const f = e.target.closest('.flip'); if (f) { if (f.classList.contains('on')) bigCard(+f.dataset.i); else flip(+f.dataset.i); } });
@@ -1857,7 +2025,7 @@ function bigCard(i) {
   if (!G || i < 0) return;
   i = (i + G.N) % G.N;
   const s = G.stocks[i], P0 = G.P[0], PR = G.P[G.R], d = PR[i] - P0[i], ps = LIVE ? liveData().players : [];
-  if (!S.rev.includes(i)) { S.rev.push(i); save(); SND.sfx('whoosh'); setTimeout(() => SND.sfx('pop'), 350); const f = document.querySelector(`.flip[data-i="${i}"]`); if (f) f.classList.add('on'); push(); }
+  if (!S.rev.includes(i)) { S.rev.push(i); save(); SND.sfx('whoosh'); setTimeout(() => SND.sfx('pop'), 350); const f = document.querySelector(`.flip[data-i="${i}"]`); if (f) f.classList.add('on'); push(); if (S.rev.length >= G.N) renderCtrl(); }
   const hit = ps.filter(p => p.guesses && p.guesses[i] === s.mech).length, tried = ps.filter(p => p.guesses && p.guesses[i]).length;
   const el = $('#bigCard');
   el.innerHTML = `<div class="bc-in cert"><div class="bc-top">${seal(s)}<div><b>${esc(s.name)}</b><span class="num">${s.tk} · 시작 ${fmt(P0[i])}원 → 끝 ${fmt(PR[i])}원 <em class="${cls(d)}">${arrow(d)} ${(Math.abs(d) / P0[i] * 100).toFixed(1)}%</em></span></div><span class="bc-n num">${i + 1} / ${G.N}</span></div>
@@ -1952,7 +2120,7 @@ function hostMenu(tab) {
   $('#mPin').onclick = () => { closeModal(); pinModal(); };
   $('#mNew').onclick = () => {
     modal(`<h2>새 게임을 만들까요?</h2><p>지금 게임의 진행 상황이 닫혀요. ${LIVE ? '지금까지의 기록은 구글 시트에 그대로 남아 있어요.' : '학생들의 기록은 학생 기기에 남아 있어요.'}</p><div style="display:flex;gap:10px"><button class="btn ghost-d" data-close>취소</button><button class="btn dark" id="mYes">새 게임</button></div>`);
-    $('#mYes').onclick = () => { closeModal(); push(null, 'closed'); clearInterval(pollT); S = { view: 'setup', sound: S.sound }; G = null; save(); go('setup'); };
+    $('#mYes').onclick = () => { closeModal(); closeGame(); };
   };
 }
 
