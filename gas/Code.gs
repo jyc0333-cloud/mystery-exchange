@@ -88,21 +88,36 @@ function queue_(code, name, rows) { // 잠금 안에서만 부르기
   cput_(k, q);
   return q.length;
 }
+// 시트에 쓰는 동안(1~3초) 다른 조의 저장이 막히지 않게, 잠금은 '꺼낼 때'만 짧게 걸어요
 function flush_(code, force) {
-  const k = 'Q_' + code;
+  const k = 'Q_' + code, busy = 'WF_' + code;
   if (!cache_().get(k)) return;
   const last = +(cache_().get('QT_' + code) || 0);
   if (!force && Date.now() - last < 15000) return;
-  lock_(() => {
-    const q = cget_(k) || [];
-    if (!q.length) return;
-    cache_().remove(k);
-    cache_().put('QT_' + code, String(Date.now()), TTL);
-    const by = {};
-    q.forEach(([n, r]) => { r[0] = new Date(r[0]); (by[n] = by[n] || []).push(r); });
-    try { Object.keys(by).forEach(n => append_(n, by[n])); }
-    catch (e) { cput_(k, q.map(([n, r]) => [n, [r[0].getTime()].concat(r.slice(1))])); throw e; }
-  });
+  let q = null;
+  for (let n = 0; n < (force === true ? 12 : 1) && !q; n++) {
+    if (n) Utilities.sleep(700);
+    q = lock_(() => {
+      if (cache_().get(busy)) return null; // 다른 곳에서 쓰는 중
+      const v = cget_(k) || [];
+      if (!v.length) return v;
+      cache_().remove(k);
+      cache_().put(busy, '1', 60);
+      cache_().put('QT_' + code, String(Date.now()), TTL);
+      return v;
+    });
+  }
+  if (!q || !q.length) return;
+  const by = {}, done = {};
+  q.forEach(([n, r]) => { (by[n] = by[n] || []).push([new Date(r[0])].concat(r.slice(1))); });
+  try {
+    Object.keys(by).forEach(n => { append_(n, by[n]); done[n] = true; });
+    SpreadsheetApp.flush();
+  } catch (e) {
+    const rest = q.filter(([n]) => !done[n]); // 못 쓴 것만 다시 줄 세워요
+    if (rest.length) lock_(() => cput_(k, rest.concat(cget_(k) || [])));
+    throw e;
+  } finally { cache_().remove(busy); }
 }
 function game_() {
   let g = cget_('GAME');
@@ -139,8 +154,10 @@ function hk_() { let k = props_().getProperty('HK'); if (!k) { k = Utilities.get
 function tSetGame(pin, g, extra) {
   auth_(pin);
   g.ts = Date.now();
-  cput_('GAME', g);
-  props_().setProperty('GAME', JSON.stringify(g));
+  // 늦게 도착한 예전 상태가 지금 라운드를 되돌리지 않게
+  const cur = game_();
+  if (cur && cur.code !== g.code) { try { flush_(cur.code, 'now'); } catch (e) {} } // 이전 게임의 남은 기록 마저 저장
+  if (!(cur && cur.code === g.code && g.seq && cur.seq > g.seq)) { cput_('GAME', g); props_().setProperty('GAME', JSON.stringify(g)); }
   if (extra && extra.rpin) { cache_().put('RP_' + g.code, String(extra.rpin), TTL); props_().setProperty('RP_' + g.code, String(extra.rpin)); }
   if (extra) {
     lock_(() => {
@@ -149,8 +166,8 @@ function tSetGame(pin, g, extra) {
       if (extra.ended) queue_(g.code, '게임', [[now, g.code, extra.ended, '', '', '', extra.ended + '라운드에서 조기 종료']]);
       if (extra.prices) queue_(g.code, '시세', extra.prices.list.map(p => [now, g.code, extra.prices.round, p[0], p[1], p[2]]));
     });
-    flush_(g.code, true);
-  }
+    try { flush_(g.code, true); } catch (e) {}
+  } else if (g.status === 'closed') { try { flush_(g.code, true); } catch (e) {} }
   return g;
 }
 function tPoll(pin, code) {
@@ -162,7 +179,7 @@ function tPoll(pin, code) {
     const sum = v ? (JSON.parse(v).sum || {}) : {};
     return Object.assign({ acct: a, name: R[a] }, sum, { name: R[a] });
   });
-  try { flush_(code, true); } catch (e) {}
+  try { flush_(code, 'now'); } catch (e) {}
   return { players, feed: cget_('F_' + code) || [], now: Date.now() };
 }
 
@@ -248,13 +265,16 @@ function sReport(code, acct, sum, state, events) {
   if (!R0[acct] && (Object.keys(R0).length || !g0 || g0.code !== code || g0.status === 'closed')) throw new Error('이 게임에 입장한 조만 기록을 보낼 수 있어요.');
   cput_('S_' + code + '_' + acct, { sum, state });
   const lr = 'LR_' + code + '_' + acct, last = +(cache_().get(lr) || 0);
-  const newRound = sum.round > last && sum.round >= 1;
+  // 새 화면은 라운드별 자산을 '_자산' 기록으로 보내요 (늦게 도착해도 라운드가 빠지지 않게)
+  const own = (events || []).filter(e => e.kind === '_자산'); events = (events || []).filter(e => e.kind !== '_자산');
+  const newRound = !sum.v2 && sum.round > last && sum.round >= 1;
   const fin = sum.final && !cache_().get('FD_' + code + '_' + acct);
-  if (!(events && events.length) && !newRound && !fin) return true;
+  if (!events.length && !own.length && !newRound && !fin) return true;
   const size = lock_(() => {
     const R = roster_(code), name = R[acct] || sum.name, now = Date.now();
     let n = 0;
-    if (events && events.length) {
+    if (own.length) n = queue_(code, '라운드별 자산', own.map(e => [e.t || now, code, e.label || e.r, name, e.cash, e.stock, e.asset]));
+    if (events.length) {
       n = queue_(code, '거래기록', events.map(e => [e.t || now, code, e.r, name, acct, e.kind, e.stock || '', e.qty || '', e.price || '', e.amount || '', e.text || '']));
       const F = cget_('F_' + code) || [];
       events.forEach(e => { if (e.pub) F.unshift({ t: e.t, text: e.pub, kind: e.kind }); });
@@ -268,6 +288,6 @@ function sReport(code, acct, sum, state, events) {
     }
     return n;
   });
-  try { flush_(code, size > 300); } catch (e) {}
+  try { flush_(code, size > 300 ? 'now' : false); } catch (e) {}
   return true;
 }

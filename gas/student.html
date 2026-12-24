@@ -1157,7 +1157,7 @@ const hasHint = i => S.hints.includes(i) || liveHints.includes(i);
 /* ---------- 실시간 보고 ---------- */
 function ev(kind, o) { if (LIVE) outbox.push(Object.assign({ t: Date.now(), r: S.round, kind }, o)); }
 const summary = () => ({
-  name: S.name, round: S.round, label: S.round > G.R ? '정산' : S.round, cash: S.cash, stock: stockVal(), asset: asset(), guesses: S.guess, hintN: S.hints.length, tr: S.lastTrade || 0, ts: Date.now(),
+  v2: 1, name: S.name, round: S.round, label: S.round > G.R ? '정산' : S.round, cash: S.cash, stock: stockVal(), asset: asset(), guesses: S.guess, hintN: S.hints.length, tr: S.lastTrade || 0, ts: Date.now(),
   final: S.final ? Object.assign({}, S.final, { guessText: G.stocks.map((s, i) => `${s.name}: ${S.guess[i] ? MX.MECH[S.guess[i]].cat : '안 고름'} ${S.guess[i] === s.mech ? '(O)' : '(X)'}`).join(' / ') }) : null,
 });
 function report() { if (!LIVE || !S) return; clearTimeout(repT); repT = setTimeout(flush, 400); }
@@ -1439,7 +1439,9 @@ $('#codeForm').addEventListener('submit', e => {
 function advance(r) {
   const before = asset(), from = S.round;
   SND.sfx(r > G.R ? 'fanfare' : 'whoosh');
-  S.round = r; addLog(r > G.R ? '모든 라운드가 끝났어요' : `${r}라운드 장이 열렸어요`); save(); renderAll();
+  S.round = r; addLog(r > G.R ? '모든 라운드가 끝났어요' : `${r}라운드 장이 열렸어요`);
+  ev('_자산', { label: r > G.R ? '정산' : r, cash: S.cash, stock: stockVal(), asset: asset() }); // 라운드별 자산 기록
+  save(); renderAll();
   if (from < 1) { if (r > G.R) confirmFinal(); else toast(`${r}라운드 개장! 종목을 눌러 거래를 시작하세요`); return; }
   showMoves(from, r, before);
 }

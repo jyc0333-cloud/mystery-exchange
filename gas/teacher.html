@@ -1405,14 +1405,22 @@ $('#orBox').hidden = LIVE;
 const statusOf = () => S.view === 'lobby' ? 'lobby' : S.view === 'reveal' ? 'reveal' : S.round > G.R ? (S.settleDone ? 'settle' : 'final') : 'play';
 function push(extra, status) {
   if (!LIVE || !G) return;
-  const st = { code: G.code, round: S.round, end: S.end || 0, hints: S.hints, rev: S.rev, status: status || statusOf(), timerEnd: S.timerEnd || 0, brk: S.brk ? 1 : 0, mg: S.mg || 8 };
+  const st = { seq: Date.now(), code: G.code, round: S.round, end: S.end || 0, hints: S.hints, rev: S.rev, status: status || statusOf(), timerEnd: S.timerEnd || 0, brk: S.brk ? 1 : 0, mg: S.mg || 8 };
   if (rtHost) {
     // Firebase 서버 시계 기준 마감 시각을 함께 보내서 모든 조의 타이머가 같은 시각에 끝나요
     RT.set(`mx/${G.code}/live`, Object.assign({}, st, { tEnd: S.timerEnd ? S.timerEnd - Date.now() + RT.now() : 0, t: RT.now() }));
     RT.set('current', { code: G.code, status: st.status, t: RT.now() });
   }
-  NET.call('tSetGame', PIN, st, extra || null)
-    .catch(e => toast('서버에 저장하지 못했어요 · ' + (e.message || '')));
+  sendGame(st, extra || null, 0);
+}
+// 서버가 바쁘면 다시 보내요. 다시 보낼 때는 지금 상태로 보내서 라운드가 되돌아가지 않아요
+let lastSt = null;
+function sendGame(st, extra, n) {
+  lastSt = st;
+  NET.call('tSetGame', PIN, st, extra).catch(e => {
+    if (/PIN/.test(e.message || '') || n >= 6) return toast('서버에 저장하지 못했어요 · ' + (e.message || ''));
+    setTimeout(() => { if (lastSt.code === st.code && (extra || lastSt === st)) sendGame(lastSt, extra, n + 1); }, 1500 + n * 1500);
+  });
 }
 
 /* ---------- 실시간(Firebase): 진행판이 방장 ---------- */
@@ -1890,8 +1898,8 @@ function renderTrades(feed) {
   if (!fresh.length) return;
   tlLast = newest;
   tlQ.push(...fresh);
-  // 한꺼번에 몰리면 작은 거래부터 건너뛰고, 대량·초대형 거래는 하나도 빠짐없이 차례로 보여줘요
-  while (tlQ.length > 4) { let i = tlQ.findIndex(f => !tlSize(f) && f.kind !== '힌트'); if (i < 0) i = tlQ.findIndex(f => !tlSize(f)); if (i < 0) break; tlQ.splice(i, 1); }
+  // 한꺼번에 몰리면 작은 거래부터 건너뛰고, 대량·초대형 거래와 힌트 구매는 하나도 빠짐없이 차례로 보여줘요
+  while (tlQ.length > 4) { const i = tlQ.findIndex(f => !tlSize(f) && f.kind !== '힌트'); if (i < 0) break; tlQ.splice(i, 1); }
   if (!tlBusy) tlNext();
 }
 let tlQ = [], tlBusy = 0;
@@ -1904,7 +1912,7 @@ function tlNext() {
   const idle = box.querySelector('.tl-idle'); if (idle) idle.remove();
   const el = document.createElement('div');
   el.className = `tl ${hint ? 'hint' : secret ? 'sec' : f.kind === '매도' ? 'sell' : 'buy'} ${size}`;
-  const wait = tlQ.filter(tlSize).length;
+  const wait = tlQ.filter(f => tlSize(f) || f.kind === '힌트').length;
   el.innerHTML = `<span>${size === 'huge' ? '🚀 ' : size === 'big' ? '💥 ' : secret ? '🤫 ' : hint ? '💡 ' : ''}${esc(f.text)}</span>${size ? `<em>${size === 'huge' ? '초대형' : '대량'}<u> 거래!</u></em>` : ''}${wait ? `<i>+${wait}건 더!</i>` : ''}`;
   box.prepend(el);
   while (box.children.length > 3) box.lastElementChild.remove();
@@ -1983,6 +1991,7 @@ function closeRound() {
   if (S.round <= G.R && meetAfter() === k && S.meetX > 0) { S.brk = true; S.timerEnd = Date.now() + (curRoundSec() + S.meetX) * 1000; rang = false; }
   else if (S.round <= G.R) autoTimer();
   else startSettle();
+  tlQ = []; $('#tlive').innerHTML = '<span class="tl-idle">거래가 일어나면 여기에 떠요</span>'; // 지난 라운드 거래 소식은 비워요
   save(); bell(2);
   push({ prices: priceRows(k) });
   renderTop(); renderCtrl(); renderBoard(from); renderLive(); popPlate(); tick();
