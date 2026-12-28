@@ -2004,7 +2004,7 @@ function meetPop() {
   if (!S || !S.brk || mtR === S.round) return;
   mtR = S.round; $('#mtPop b').textContent = meetText();
   const sec = curRoundSec() + Math.max(0, S.meetX), t = `${Math.floor(sec / 60)}분${sec % 60 ? ` ${sec % 60}초` : ''}`;
-  $('#mtPop p').innerHTML = `이번 라운드는 <em>${t}</em>! 조끼리 규칙을 의논하세요<br>사고팔기와 비밀 거래도 할 수 있어요`; $('#mtPop').hidden = false; SND.sfx('chime');
+  $('#mtPop p').innerHTML = `이번 라운드는 <em>${t}</em>! 조끼리 규칙을 의논하고<br><em>추리 노트</em>에 적어 두세요 📝<br>사고팔기와 비밀 거래도 할 수 있어요`; $('#mtPop').hidden = false; SND.sfx('chime');
   clearTimeout(mtT); mtT = setTimeout(() => { $('#mtPop').hidden = true; }, 6000);
 }
 function rpClose() { clearTimeout(rpT); setTimeout(meetPop, 300); if (RP) { S.rk = Object.assign({}, RP.shown, rpNow()); save(); } RP = null; $('#rpop').hidden = true; }
