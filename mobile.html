@@ -75,7 +75,7 @@ button,input{font:inherit;color:inherit}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .links a{height:46px;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--line);color:var(--gold2);text-decoration:none;font-weight:700}
 .note{color:var(--mute);font-size:13px;text-align:center;margin-top:10px}
-.buy{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:14px}.buy b{background:#ffd54a;color:#3b2a00;border-radius:999px;padding:2px 10px}.buy i{font-style:normal;color:var(--mute)}
+.buy>div{display:flex;flex-wrap:wrap;gap:6px}.buy{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:6px;margin-top:8px;font-size:14px}.buy b{background:#ffd54a;color:#3b2a00;border-radius:999px;padding:2px 10px}.buy i{font-style:normal;color:var(--mute)}.buy>span{min-width:118px}.buy.ok b{background:#3ef08a;color:#04331c}.buy.try b{background:#dbe6ec;color:var(--ink,#0b1a3a)}
 </style>
 </head>
 <body>
@@ -345,7 +345,8 @@ const MX = (() => {
     const D = g.stocks.map((s, i) => dirsOf(g, i)), twins = [], unclear = [];
     for (let a = 0; a < g.N; a++) for (let b = a + 1; b < g.N; b++) {
       const diff = D[a].filter((x, t) => x !== D[b][t]).length;
-      if (diff < 2) twins.push([a, b, diff]);
+      let run = 0; while (run < g.R && g.P[run + 1][a] === g.P[run + 1][b]) run++; // 시작부터 가격이 똑같이 움직인 라운드 수 (그래프 선이 겹쳐요)
+      if (diff < 2 || run > 2) twins.push([a, b, diff]);
     }
     g.stocks.forEach((s, i) => {
       const alt = poolOf(g).filter(k => k !== s.mech && variants(k, g, i).some(p => explains(g, i, k, p, D[i])));
@@ -704,6 +705,16 @@ const SND = (() => {
     alarm: t => { for (let k = 0; k < 6; k++) note(sBus, k % 2 ? 79 : 86, t + k * 0.16, 0.15, 'square', 0.16); hiss(sBus, t, 0.2, 0.1, 3000); },
     peek: t => { [[76, 0], [81, .09]].forEach(([m, d]) => note(sBus, m, t + d, .22, 'sine', .2)); }, // 순위표 살짝 열기: 가볍게 '띠링'
     fanfare: t => { [[72, 0], [76, .12], [79, .24], [84, .36], [79, .6], [84, .72]].forEach(([m, d]) => note(sBus, m, t + d, d > .5 ? .5 : .14, 'square', 0.12)); note(sBus, 48, t + .36, .8, 'triangle', .3); },
+    // 거래 종류마다 다른 소리: 대량 '촤르륵 띵!' · 초대형 '두두둥 빠밤!' · 비밀 거래 '살금살금' · 힌트 '반짝!'
+    big: t => { hiss(sBus, t, .06, .22, 3500); hiss(sBus, t + .09, .06, .22, 3500); [[88, .16], [93, .24]].forEach(([m, d]) => { note(sBus, m, t + d, .5, 'triangle', .24); note(sBus, m + 12, t + d, .3, 'sine', .1); }); },
+    huge: t => {
+      [0, .1, .19, .27].forEach((d, k) => { note(sBus, 45, t + d, .16, 'sine', .35 + k * .05, -14); hiss(sBus, t + d, .07, .1 + k * .03, 900); });
+      [[60, 64, 67], [65, 69, 72], [67, 71, 74, 79]].forEach((c, k) => c.forEach(m => note(sBus, m, t + [.38, .54, .7][k], k === 2 ? .75 : .15, 'sawtooth', .07)));
+      hiss(sBus, t + .7, .5, .2, 5000); note(sBus, 43, t + .7, .7, 'triangle', .35);
+      for (let k = 0; k < 7; k++) note(sBus, [91, 96, 88, 98, 93, 100, 103][k], t + .85 + k * .07, .16, 'sine', .1);
+    },
+    secret: t => { [[57, 0], [60, .13], [63, .26]].forEach(([m, d]) => note(sBus, m, t + d, .11, 'triangle', .3)); hiss(sBus, t + .38, .3, .06, 6000); note(sBus, 69, t + .42, .5, 'sine', .2, -3); },
+    idea: t => { [79, 83, 86, 90].forEach((m, k) => note(sBus, m, t + k * .045, .1, 'sine', .14)); note(sBus, 95, t + .22, .7, 'sine', .22); note(sBus, 98, t + .22, .5, 'triangle', .09); },
     no: t => { note(sBus, 55, t, 0.12, 'square', 0.1); note(sBus, 50, t + 0.12, 0.2, 'square', 0.1); }
   };
   function sfx(name) { if (!st.sfx || !init() || !FX[name]) return; try { FX[name](ac.currentTime + 0.01); } catch (e) {} }
@@ -875,7 +886,8 @@ const known = () => { const r = live.round || 0; return r <= 0 ? 0 : Math.min(r 
 const players = () => Object.entries(P).map(([a, p]) => Object.assign({ acct: a }, p));
 const val = p => p.final ? p.final.total : (p.asset || 0);
 // 이 종목 힌트를 산 조 (조 번호 순서)
-const buyers = (ps, i) => ps.filter(p => Object.values(p.hints || {}).includes(i)).map(p => (String(p.name || '').match(/^\s*(\d+)\s*조/) || [])[1] || p.name).sort((a, b) => a - b).map(n => /^\d+$/.test(n) ? n + '조' : n);
+const teamsOf = list => list.map(p => (String(p.name || '').match(/^\s*(\d+)\s*조/) || [])[1] || p.name).sort((a, b) => a - b).map(n => /^\d+$/.test(n) ? n + '조' : n);
+const teamRow = (cls, label, list) => `<div class="buy ${cls}"><span>${label} <strong>${list.length}</strong></span><div>${list.length ? teamsOf(list).map(n => `<b>${esc(n)}</b>`).join('') : '<i>아직 없어요</i>'}</div></div>`;
 const left = () => live.tEnd ? Math.max(0, Math.ceil((live.tEnd - RT.now()) / 1000)) : -1;
 function renderTimer() { const el = $('#tm'); if (!el) return; const s = left(); el.textContent = s < 0 ? '—' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; el.classList.toggle('low', s >= 0 && s <= 10); }
 function render() {
@@ -897,11 +909,11 @@ function render() {
   if (tab === 'rule') {
     $('#pRule').innerHTML = G.stocks.map((s, i) => {
       const p = G.P[k][i], d = p - G.P[0][i];
-      const tried = ps.filter(x => x.guesses && x.guesses[i]).length, hit = ps.filter(x => x.guesses && x.guesses[i] === s.mech).length;
+      const tried = ps.filter(x => x.guesses && x.guesses[i]), hit = tried.filter(x => x.guesses[i] === s.mech), bought = ps.filter(x => Object.values(x.hints || {}).includes(i));
       return `<article class="stk"><header><span class="seal" style="background:${s.color}">${esc(s.mono)}</span><b>${esc(s.name)}</b><span class="px num ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${fmt(p)}원<br><small>${d ? (d > 0 ? '+' : '-') + (Math.abs(d) / G.P[0][i] * 100).toFixed(1) + '%' : '시작'}</small></span></header>
         <div class="cat">🔑 ${esc(MECH[s.mech].cat)}</div>${MX.codeHTML(G, i)}
-        <div class="meta"><span class="hit">맞힌 조 ${hit}</span><span>추리한 조 ${tried}</span>${(live.hints || []).includes(i) ? '<span>💡 힌트 공개함</span>' : ''}${(live.rev || []).includes(i) ? '<span>🃏 공개됨</span>' : ''}</div>
-        <div class="buy">💡 힌트 산 조 ${(b => b.length ? b.map(n => `<b>${esc(n)}</b>`).join('') : '<i>아직 없어요</i>')(buyers(ps, i))}</div>
+        ${teamRow('ok', '✅ 맞힌 조', hit)}${teamRow('try', '🔎 추리한 조', tried)}${teamRow('', '💡 힌트 산 조', bought)}
+        ${(live.hints || []).includes(i) || (live.rev || []).includes(i) ? `<div class="meta">${(live.hints || []).includes(i) ? '<span>💡 힌트 공개함</span>' : ''}${(live.rev || []).includes(i) ? '<span>🃏 공개됨</span>' : ''}</div>` : ''}
         <div class="hintx">힌트 문장 · ${esc(MX.hintOf(G, G.stocks.indexOf(s)))}</div></article>`;
     }).join('');
   }
