@@ -70,7 +70,7 @@ h3{font-size:17px;margin:26px 0 10px}
 .join p.lead span{display:block}
 @media (min-width:860px){
   .join{display:grid;place-items:center;padding:36px 28px}
-  .join-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title title" "board teaser" "steps form";gap:22px 32px;align-items:start}
+  .join-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title title" "board form" "steps teaser";gap:22px 32px;align-items:start}
   .j-title{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"em h" "em p";justify-content:start;align-items:center;column-gap:18px;row-gap:4px;text-align:left;padding-bottom:20px;border-bottom:1px solid rgba(62,240,138,.3)}
   .j-title .emblem{margin:0;grid-area:em;width:84px;height:84px}
   .join h1{margin:0;white-space:nowrap;grid-area:h;align-self:end}
@@ -301,7 +301,7 @@ main h3{color:var(--gold2)}
   .stk .spk{grid-area:spark;width:100%;height:42px}
   .stk::after{right:10px;bottom:-34px;font-size:120px}
   #tNote{display:grid;grid-template-columns:repeat(var(--nc,4),minmax(0,1fr));gap:14px;align-content:start}
-  #tNote>.notice,#tNote>.scroll,#tNote>.cap{grid-column:1/-1}
+  #tNote>.notice,#tNote .scroll,#tNote .cap{grid-column:1/-1}.nl,.nr{display:contents}
   #tNote .nc{margin-top:0}
   #tNote>.notice{margin-bottom:0}
   #tWallet,#tDeal{max-width:820px;margin:0 auto}
@@ -323,6 +323,36 @@ main h3{color:var(--gold2)}
   main{order:5;width:100%;padding-top:20px;padding-bottom:40px}
   .toast{bottom:28px}
 }
+/* ===== 노트북 가로: 스크롤 줄이기 ===== */
+.tabs .t2{display:none}
+@media (min-width:900px){.tabs .t2:not([hidden]){display:block;position:absolute;right:28px;top:0;bottom:0;height:fit-content;margin:auto;font-size:17px}}
+@media (min-width:1000px){
+  .join{padding:20px 28px}.join-in{gap:16px 32px}.j-title{padding-bottom:14px}
+  .j-board .tboard{display:flex;flex-direction:column}.j-board .tb-row{flex:1}
+  main{padding-top:14px;max-width:1560px;padding-left:28px;padding-right:28px}
+  .join-in{max-width:1240px}
+  .notice{font-size:16px}
+  #tNote:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:12px 18px;align-items:start}
+  .nl{display:flex;flex-direction:column;position:sticky;top:76px;max-height:calc(100vh - 90px)}
+  .nl .scroll{overflow:auto;border-radius:12px}
+  .nl .grid{font-size:15px}.nl .grid th,.nl .grid td{padding:4px 6px}.nl .grid td i{font-size:11px}.nl .cap{font-size:13px}
+  .nr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #tNote .nc{display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:8px;padding:12px 14px;align-content:start}
+  .nc header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-content:center;min-height:44px}
+  .nc header .seal{grid-row:1/span 2;align-self:center}.nc header b{font-size:15px;white-space:nowrap;align-self:center}
+  .nc header b:last-child{grid-row:1/span 2}.nc header .chip{justify-self:start;margin:0}
+  .nc .big{height:44px;margin:0}
+  .nc label{grid-column:1/-1;margin:0;font-size:13px}.nc label .field{margin-top:3px;font-size:15px;min-height:42px;padding-left:10px;padding-right:8px}.nc textarea.field{height:62px;min-height:42px;padding-top:8px;padding-bottom:8px}
+  .nc .hintbox,.nc .btn{grid-column:1/-1;margin:0!important;font-size:15px}
+  .list{grid-template-columns:repeat(var(--nc,4),minmax(0,1fr))}
+  .stk-n b{font-size:18px}.stk-n small{font-size:13px}.stk-p b{font-size:34px}.stk-p small{font-size:16px}
+  #tWallet{max-width:1180px}.wsum span{font-size:14px}.wsum b{font-size:22px}.hold{font-size:16px}.hold th{font-size:14px}.log{font-size:16px}
+  #tDeal{max-width:1320px}.giftnote,.giftnote .gn-c span,.giftnote .gn-h,.form label{font-size:16px}.warn{font-size:14px}
+  #tDeal:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"l r" "g r";grid-template-rows:auto 1fr;gap:0 24px;align-items:start}
+  #tDeal.solo{grid-template-areas:"l g"!important}
+  .dl{grid-area:l}.dr{grid-area:r}.dg{grid-area:g}.dr>h3:first-child,.solo .dg>h3:first-child{margin-top:0}
+}
+@media (min-width:1000px) and (max-height:620px){.join{padding-top:12px}.j-title{padding-bottom:8px}.j-title .emblem{width:56px;height:56px}.join h1{font-size:34px!important}.join p.lead{font-size:15px}#joinForm{padding:16px 22px}#joinForm h2{margin-bottom:6px}#joinForm .linfo{margin-bottom:8px}#joinForm .err{margin:2px 0}#joinForm label{margin-top:8px!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.stape-in{animation:stape 40s linear infinite!important}}
 /* 엔트리 블록 색: 시작(초록) · 흐름(하늘) · 자료(분홍) */
 .code{display:flex;flex-direction:column;gap:3px;font-size:15px;line-height:1.35}
@@ -454,7 +484,7 @@ main h3{color:var(--gold2)}
     <div class="tab" id="tNote" hidden></div>
     <div class="tab" id="tDeal" hidden></div>
   </main>
-  <nav class="tabs" id="tabs">
+  <nav class="tabs" id="tabs"><span class="tchip t2" id="hTimer2" hidden></span>
     <button data-t="tMarket" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 8-9"/><path d="M15 6h5v5"/></svg>시세</button>
     <button data-t="tWallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14h2"/></svg>내 계좌</button>
     <button data-t="tNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>추리 노트</button>
@@ -809,7 +839,7 @@ const MX = (() => {
       : `<div class="blk flow"><div class="blk-h">만약 <span class="cond">${esc(b.if)}</span> 이라면</div><div class="slot">${blocks(b.then)}</div><div class="blk-h">아니면</div><div class="slot">${blocks(b.else)}</div><div class="blk-f"></div></div>`).join('');
   }
   const codeHTML = (g, i) => `<div class="code"><div class="blk hat">라운드가 끝날 때마다</div>${blocks(MECH[g.stocks[i].mech].code(g.stocks[i], g))}</div>`;
-  const diffName = g => DIFFS[g.D] + (g.o.e ? ' (쉬운 그리고/또는)' : '');
+  const diffName = g => DIFFS[g.D]; // 어려움의 그리고/또는은 이제 늘 쉬운 조건으로만 나와요
   const cats = g => poolOf(g).map(k => ({ k, label: MECH[k].cat + (g.o.e && (k === 'and' || k === 'or') ? ' · 라운드 번호와 자기 가격만 봐요' : '') }));
 
   return { STOCKS, ALPH, ROUNDS, COUNTS, DIFFS, DIFF_ORDER, BONUSES, DIFF_NOTE, START_CASH, START_PRICE, HINT_COST, MECH, POOLS,
@@ -1216,7 +1246,7 @@ const hasHint = i => S.hints.includes(i) || liveHints.includes(i);
 /* ---------- 실시간 보고 ---------- */
 function ev(kind, o) { if (LIVE) outbox.push(Object.assign({ t: Date.now(), r: S.round, kind }, o)); }
 const summary = () => ({
-  v2: 1, name: S.name, round: S.round, label: S.round > G.R ? '정산' : S.round, cash: S.cash, stock: stockVal(), asset: asset(), guesses: S.guess, hintN: S.hints.length, tr: S.lastTrade || 0, ts: Date.now(),
+  v2: 1, name: S.name, round: S.round, label: S.round > G.R ? '정산' : S.round, cash: S.cash, stock: stockVal(), asset: asset(), guesses: S.guess, hintN: S.hints.length, hints: S.hints.slice(), tr: S.lastTrade || 0, ts: Date.now(),
   final: S.final ? Object.assign({}, S.final, { guessText: G.stocks.map((s, i) => `${s.name}: ${S.guess[i] ? MX.MECH[S.guess[i]].cat : '안 고름'} ${S.guess[i] === s.mech ? '(O)' : '(X)'}`).join(' / ') }) : null,
 });
 function report() { if (!LIVE || !S) return; clearTimeout(repT); repT = setTimeout(flush, 400); }
@@ -1420,20 +1450,21 @@ const sndIcon = () => { const b = $('#sndBtn'); if (b) b.innerHTML = SND.on ? '<
 $('#sndBtn').onclick = () => { SND.setSfx(!SND.on); sndIcon(); SND.sfx('pop'); };
 sndIcon();
 function tickTimer() {
-  const el = $('#hTimer'); if (!el) return;
+  const el = $('#hTimer'), el2 = $('#hTimer2'); if (!el) return;
   const fin = S && G && S.round > G.R;
   const live = LIVE && S && !S.final && S.round >= 1 && liveTimer.end;
-  if (!live) { el.hidden = true; return; }
+  if (!live) { el.hidden = el2.hidden = true; return; }
   const now = liveTimer.rt ? RT.now() : Date.now();
   const left = Math.max(0, Math.ceil((liveTimer.end - now) / 1000));
   el.hidden = false;
   el.textContent = (fin ? '추리 마감 ' : liveBrk ? '회의 ' : '⏱ ') + (left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : fin ? '곧 자동 정산' : '곧 마감');
   el.className = 'tchip' + (left === 0 ? ' over' : left <= 10 ? ' low' : left <= 30 ? ' hurry' : '');
+  el2.hidden = scrollY < 60; el2.textContent = el.textContent; el2.className = el.className + ' t2'; // 아래로 내려도 남은 시간이 보이게
   if (left !== sLast && left > 0 && left <= 10) SND.sfx(left <= 3 ? 'tock' : 'tick');
   if (left === 0 && sLast > 0) SND.sfx('alarm');
   sLast = left;
 }
-setInterval(tickTimer, 250);
+setInterval(tickTimer, 250); addEventListener('scroll', tickTimer, { passive: true });
 
 /* ---------- 실시간: 선생님 화면 따라가기 ---------- */
 let pollGen = 0;
@@ -1632,17 +1663,18 @@ function renderWallet() {
 }
 
 function renderNote() {
+  $('#tMarket').style.setProperty('--nc', G.N <= 4 ? G.N : G.N <= 6 ? 3 : 4);
   const k = S.round > G.R ? G.R : known(), opts = MX.cats(G), lock = !!S.final;
   let h = `<div class="notice slim">시세표에서 규칙을 찾아 종목마다 추리를 골라 두세요.${G.BONUS ? ` 정산할 때 맞힌 규칙 하나에 <b>${fmt(G.BONUS)}원</b> 보너스!` : ''} 다른 종목과 함께 움직이는 규칙도 있으니 표를 가로로도 살펴보세요.</div>`;
-  h += `<div class="scroll"><table class="grid num"><thead><tr><th>라운드</th>${G.stocks.map(s => `<th style="box-shadow:inset 0 -3px 0 ${s.color}">${s.mono}</th>`).join('')}</tr></thead><tbody>`;
+  h += `<div class="nl"><div class="scroll"><table class="grid num"><thead><tr><th>라운드</th>${G.stocks.map(s => `<th style="box-shadow:inset 0 -3px 0 ${s.color}">${s.mono}</th>`).join('')}</tr></thead><tbody>`;
   for (let t = 0; t <= k; t++) h += `<tr><th>${t === 0 ? '시작' : t + 'R 후'}</th>${G.stocks.map((s, i) => { const d = G.CH[t][i]; return `<td class="${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${(G.P[t][i] / 1000).toFixed(1)}<i>${d > 0 ? '▲' : d < 0 ? '▼' : ''}</i></td>`; }).join('')}</tr>`;
-  h += `</tbody></table></div><p class="cap">단위: 천 원 · ${G.stocks.map(s => `${s.mono} ${esc(s.name)}`).join(' · ')}</p>`;
+  h += `</tbody></table></div><p class="cap">단위: 천 원 · ${G.stocks.map(s => `${s.mono} ${esc(s.name)}`).join(' · ')}</p></div><div class="nr">`;
   h += G.stocks.map((s, i) => `<article class="nc"><header>${seal(s)}<b>${esc(s.name)}</b>${S.guess[i] ? '<span class="chip ok">추리 완료</span>' : ''}</header>
     ${spark(G.P.slice(0, k + 1).map(r => r[i]), s.color, true)}
     <label>내 추리<select class="field" data-g="${i}" ${lock ? 'disabled' : ''}><option value="">— 규칙을 골라 보세요 —</option>${opts.map(o => `<option value="${o.k}" ${S.guess[i] === o.k ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>
     <label>메모<textarea class="field" data-memo="${i}" rows="2" placeholder="예: 3라운드마다 크게 오르는 것 같다">${esc(S.memo[i] || '')}</textarea></label>
     ${hasHint(i) ? `<div class="hintbox"><b>힌트</b> · ${esc(MX.hintOf(G, G.stocks.indexOf(s)))}</div>` : playing() ? `<button class="btn ghost sm wide" data-hint="${i}" style="margin-top:12px">힌트 사기 · ${fmt(MX.HINT_COST)}원</button>` : ''}
-  </article>`).join('');
+  </article>`).join('') + '</div>';
   $('#tNote').innerHTML = h;
   $('#tNote').style.setProperty('--nc', G.N <= 4 ? G.N : G.N <= 6 ? 3 : 4);
 }
@@ -1685,9 +1717,10 @@ function renderDeal() {
   const toField = LIVE
     ? `<label>받을 조<select id="sTo" class="field">${rosterOpts()}</select></label>`
     : `<label>받는 사람 계좌번호<input id="sTo" class="field num codein" maxlength="4" autocapitalize="characters" spellcheck="false" placeholder="4글자"></label>`;
-  $('#tDeal').innerHTML = `<div class="acct"><span>내 계좌번호</span><b class="num">${S.acct}</b><small>${LIVE ? '다른 조가 보낸 현금·주식은 자동으로 들어와요' : '다른 조가 우리 조에게 보낼 때 이 번호가 필요해요'}</small></div>
-    <div class="giftnote"><b class="gn-h">🎁 비밀 거래 한도 · 한 판에 둘 중 하나만</b><div class="gn-c"><span class="${gv.c > 0 ? 'on' : gv.s > 0 ? 'off' : ''}">💵 현금 최대 1만 원</span><i>또는</i><span class="${gv.s > 0 ? 'on' : gv.c > 0 ? 'off' : ''}">📈 주식 1주</span></div><p>${giftNote}</p></div>
-    ${open ? `<h3>보내기</h3>
+  $('#tDeal').className = 'tab' + (open ? '' : ' solo');
+  $('#tDeal').innerHTML = `<div class="dl"><div class="acct"><span>내 계좌번호</span><b class="num">${S.acct}</b><small>${LIVE ? '다른 조가 보낸 현금·주식은 자동으로 들어와요' : '다른 조가 우리 조에게 보낼 때 이 번호가 필요해요'}</small></div>
+    <div class="giftnote"><b class="gn-h">🎁 비밀 거래 한도 · 한 판에 둘 중 하나만</b><div class="gn-c"><span class="${gv.c > 0 ? 'on' : gv.s > 0 ? 'off' : ''}">💵 현금 최대 1만 원</span><i>또는</i><span class="${gv.s > 0 ? 'on' : gv.c > 0 ? 'off' : ''}">📈 주식 1주</span></div><p>${giftNote}</p></div></div>
+    ${open ? `<div class="dr"><h3>보내기</h3>
     <form class="form" id="sendForm" autocomplete="off">
       <div class="two">${toField}
       <label>보낼 것<select id="sItem" class="field"><option value="0">현금 (최대 ${fmt(left * 100)}원)</option>${heldOk}</select></label></div>
@@ -1700,9 +1733,9 @@ function renderDeal() {
       <label>다른 조에게 받은 거래 코드 (12글자)<input id="rCode" class="field num codein" maxlength="16" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
       <button class="btn">받기</button>
     </form>`}
-    <p class="warn">보내는 순간 내 계좌에서 빠져나가고 되돌릴 수 없어요. 상대가 약속을 지킬지는 아무도 몰라요.</p>` : ''}
-    <h3>주고받은 기록</h3>
-    ${S.deals.length ? `<ol class="log">${S.deals.map(d => `<li><span class="r num">${d.r ? (d.r > G.R ? '끝' : d.r + 'R') : '대기'}</span><span>${esc(d.text)}${d.code ? `<br><span class="num" style="color:var(--mute)">${esc(d.code)}</span>` : ''}</span></li>`).join('')}</ol>` : '<p class="empty">아직 주고받은 게 없어요.</p>'}`;
+    <p class="warn">보내는 순간 내 계좌에서 빠져나가고 되돌릴 수 없어요. 상대가 약속을 지킬지는 아무도 몰라요.</p></div>` : ''}
+    <div class="dg"><h3>주고받은 기록</h3>
+    ${S.deals.length ? `<ol class="log">${S.deals.map(d => `<li><span class="r num">${d.r ? (d.r > G.R ? '끝' : d.r + 'R') : '대기'}</span><span>${esc(d.text)}${d.code ? `<br><span class="num" style="color:var(--mute)">${esc(d.code)}</span>` : ''}</span></li>`).join('')}</ol>` : '<p class="empty">아직 주고받은 게 없어요.</p>'}</div>`;
   if (!open) return;
   $('#sItem').onchange = () => { const c = $('#sItem').value === '0'; $('#sAmtL').textContent = c ? '금액 (원, 100원 단위)' : '수량 (주) · 1주만 줄 수 있어요'; $('#sAmt').value = c ? '' : 1; $('#sAmt').readOnly = !c; };
   $('#sendForm').onsubmit = e => { e.preventDefault(); prepSend(); };
