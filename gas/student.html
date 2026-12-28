@@ -323,6 +323,11 @@ main h3{color:var(--gold2)}
   main{order:5;width:100%;padding-top:20px;padding-bottom:40px}
   .toast{bottom:28px}
 }
+.sheet:has(.grace){max-width:860px}
+.gr-n{flex:none;background:#ff6b6b;color:#fff;border-radius:999px;padding:6px 16px;font-size:22px;font-weight:700}
+.gr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px 18px}
+.gr-list label{display:flex;align-items:center;gap:10px;margin:0}.gr-list label>span:last-child{flex:1;min-width:0}.gr-list .seal{flex:none}.gr-list b{display:block;font-size:15px;color:var(--ink)}
+.gr-list .field{margin-top:2px;min-height:42px;padding:6px 10px;font-size:15px}.gr-list .none{border-color:#ff9d9d;background:#fff3f3}
 /* ===== 노트북 가로: 스크롤 줄이기 ===== */
 .tabs .t2{display:none}
 @media (min-width:900px){.tabs .t2:not([hidden]){display:block;position:absolute;right:28px;top:0;bottom:0;height:fit-content;margin:auto;font-size:17px}}
@@ -736,7 +741,8 @@ const MX = (() => {
     const D = g.stocks.map((s, i) => dirsOf(g, i)), twins = [], unclear = [];
     for (let a = 0; a < g.N; a++) for (let b = a + 1; b < g.N; b++) {
       const diff = D[a].filter((x, t) => x !== D[b][t]).length;
-      if (diff < 2) twins.push([a, b, diff]);
+      let run = 0; while (run < g.R && g.P[run + 1][a] === g.P[run + 1][b]) run++; // 시작부터 가격이 똑같이 움직인 라운드 수 (그래프 선이 겹쳐요)
+      if (diff < 2 || run > 2) twins.push([a, b, diff]);
     }
     g.stocks.forEach((s, i) => {
       const alt = poolOf(g).filter(k => k !== s.mech && variants(k, g, i).some(p => explains(g, i, k, p, D[i])));
@@ -1095,6 +1101,16 @@ const SND = (() => {
     alarm: t => { for (let k = 0; k < 6; k++) note(sBus, k % 2 ? 79 : 86, t + k * 0.16, 0.15, 'square', 0.16); hiss(sBus, t, 0.2, 0.1, 3000); },
     peek: t => { [[76, 0], [81, .09]].forEach(([m, d]) => note(sBus, m, t + d, .22, 'sine', .2)); }, // 순위표 살짝 열기: 가볍게 '띠링'
     fanfare: t => { [[72, 0], [76, .12], [79, .24], [84, .36], [79, .6], [84, .72]].forEach(([m, d]) => note(sBus, m, t + d, d > .5 ? .5 : .14, 'square', 0.12)); note(sBus, 48, t + .36, .8, 'triangle', .3); },
+    // 거래 종류마다 다른 소리: 대량 '촤르륵 띵!' · 초대형 '두두둥 빠밤!' · 비밀 거래 '살금살금' · 힌트 '반짝!'
+    big: t => { hiss(sBus, t, .06, .22, 3500); hiss(sBus, t + .09, .06, .22, 3500); [[88, .16], [93, .24]].forEach(([m, d]) => { note(sBus, m, t + d, .5, 'triangle', .24); note(sBus, m + 12, t + d, .3, 'sine', .1); }); },
+    huge: t => {
+      [0, .1, .19, .27].forEach((d, k) => { note(sBus, 45, t + d, .16, 'sine', .35 + k * .05, -14); hiss(sBus, t + d, .07, .1 + k * .03, 900); });
+      [[60, 64, 67], [65, 69, 72], [67, 71, 74, 79]].forEach((c, k) => c.forEach(m => note(sBus, m, t + [.38, .54, .7][k], k === 2 ? .75 : .15, 'sawtooth', .07)));
+      hiss(sBus, t + .7, .5, .2, 5000); note(sBus, 43, t + .7, .7, 'triangle', .35);
+      for (let k = 0; k < 7; k++) note(sBus, [91, 96, 88, 98, 93, 100, 103][k], t + .85 + k * .07, .16, 'sine', .1);
+    },
+    secret: t => { [[57, 0], [60, .13], [63, .26]].forEach(([m, d]) => note(sBus, m, t + d, .11, 'triangle', .3)); hiss(sBus, t + .38, .3, .06, 6000); note(sBus, 69, t + .42, .5, 'sine', .2, -3); },
+    idea: t => { [79, 83, 86, 90].forEach((m, k) => note(sBus, m, t + k * .045, .1, 'sine', .14)); note(sBus, 95, t + .22, .7, 'sine', .22); note(sBus, 98, t + .22, .5, 'triangle', .09); },
     no: t => { note(sBus, 55, t, 0.12, 'square', 0.1); note(sBus, 50, t + 0.12, 0.2, 'square', 0.1); }
   };
   function sfx(name) { if (!st.sfx || !init() || !FX[name]) return; try { FX[name](ac.currentTime + 0.01); } catch (e) {} }
@@ -1449,6 +1465,24 @@ let sLast = -1;
 const sndIcon = () => { const b = $('#sndBtn'); if (b) b.innerHTML = SND.on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>'; };
 $('#sndBtn').onclick = () => { SND.setSfx(!SND.on); sndIcon(); SND.sfx('pop'); };
 sndIcon();
+// 추리 시간이 끝나면: 고른 답을 보여 주고 10초 동안 바꿀 기회를 줘요. 10초가 지나면 선생님 화면이 자동으로 정산해요
+let graceOn = 0, graceN = -1;
+function grace(n) {
+  if (n < 0 && !graceOn) return;
+  if (n < -5 || n === -1 && !liveTimer.end) return;
+  if (sLast > 0) { if (graceOn) { graceOn = 0; closeSheet(); } return; } // 선생님이 시간을 더 주면 닫아요
+  if (S.final || opened()) { graceOn = 0; return; }
+  if (graceOn !== liveTimer.end) {
+    if (n <= 0) return;
+    graceOn = liveTimer.end; graceN = -1;
+    const opts = MX.cats(G);
+    sheet(`<div class="grace"><div class="sh-h"><div><b>이렇게 제출합니다!</b><small>마지막으로 바꿀 수 있어요. 10초가 지나면 자동으로 제출돼요.</small></div><span class="gr-n num" id="grN"></span></div>
+      <div class="gr-list">${G.stocks.map((s, i) => `<label>${seal(s)}<span><b>${esc(s.name)}</b><select class="field${S.guess[i] ? '' : ' none'}" data-gg="${i}"><option value="">— 안 골랐어요 —</option>${opts.map(o => `<option value="${o.k}" ${S.guess[i] === o.k ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></span></label>`).join('')}</div></div>`);
+    $('#sheet').querySelectorAll('[data-gg]').forEach(x => x.onchange = () => { S.guess[+x.dataset.gg] = x.value; x.classList.toggle('none', !x.value); save(); renderNote(); });
+  }
+  const k = Math.max(0, n), el = $('#grN'); if (!el || k === graceN) return;
+  graceN = k; el.textContent = k ? k + '초' : '제출 중…'; if (k) SND.sfx(k <= 3 ? 'tock' : 'tick');
+}
 function tickTimer() {
   const el = $('#hTimer'), el2 = $('#hTimer2'); if (!el) return;
   const fin = S && G && S.round > G.R;
@@ -1463,6 +1497,7 @@ function tickTimer() {
   if (left !== sLast && left > 0 && left <= 10) SND.sfx(left <= 3 ? 'tock' : 'tick');
   if (left === 0 && sLast > 0) SND.sfx('alarm');
   sLast = left;
+  grace(fin && !left ? Math.ceil((liveTimer.end + 10000 - now) / 1000) : -1);
 }
 setInterval(tickTimer, 250); addEventListener('scroll', tickTimer, { passive: true });
 
@@ -1511,7 +1546,7 @@ function renderLive() {
     : S.final && !opened() ? '추리 제출 완료 · 추리 시간이 끝나면 다 같이 정답이 공개돼요'
     : S.final ? '정답 공개! · 선생님 화면의 규칙 공개를 지켜보세요'
     : S.round === 0 ? '연결됨 · <b>1라운드</b>가 열리면 자동으로 시작돼요'
-    : S.round > G.R ? '<b>게임 끝! 추리 시간</b> · 추리 노트를 마무리하세요. 시간이 끝나면 자동으로 정산돼요 (먼저 정산해도 돼요)'
+    : S.round > G.R ? '<b>게임 끝! 추리 시간</b> · 시간 안에는 추리를 계속 바꿀 수 있어요. 끝나면 고른 그대로 자동 제출돼요'
     : liveBrk ? `<b>${S.round}라운드 · 작전 회의 라운드</b> · 시간이 길어요! 조끼리 규칙을 의논하고 사고팔기·비밀 거래도 할 수 있어요`
     : `<b>${S.round}라운드</b> 거래 중 · 마감되면 자동으로 넘어가요`;
   if (online) $('#lTxt').innerHTML += rtLive() ? ' <span class="rtok">⚡ 실시간</span>' : '';
@@ -1550,10 +1585,11 @@ function showMoves(from, to, before) {
   sheet(`<div class="sh-h"><div><b>${end ? '게임 끝! 최종 가격이 나왔어요' : `${to}라운드 개장 · 가격이 움직였어요`}</b><small>${to - from > 1 && !end ? `${to - from}개 라운드를 한 번에 건너뛰었어요` : `${Math.min(to - 1, G.R)}라운드가 끝나고 바뀐 가격이에요`}</small></div><button class="x" data-close>닫기</button></div>
     <table class="moves"><tbody>${rows}</tbody></table>
     <div class="sum" style="margin:0"><dt>내 자산 변화</dt><dd class="num ${cls(diff)}">${sign(diff)}원</dd></div>
-    ${end ? '<button class="btn gold wide" id="toFinal" style="margin-top:14px">정산하러 가기</button>' : '<button class="btn wide" data-close style="margin-top:14px">거래하러 가기</button>'}`);
+    ${end ? `<button class="btn gold wide" id="toFinal" style="margin-top:14px">${LIVE ? '추리 노트로 가기' : '정산하러 가기'}</button>` : '<button class="btn wide" data-close style="margin-top:14px">거래하러 가기</button>'}`);
   if (end) $('#toFinal').onclick = confirmFinal;
 }
 function confirmFinal() {
+  if (LIVE) { closeSheet(); tab('tNote'); toast('시간 안에는 계속 바꿀 수 있어요. 끝나면 자동으로 제출돼요'); return; } // 제출 버튼 없이 시간이 끝나면 자동 제출
   const done = S.guess.filter(Boolean).length;
   sheet(`<div class="sh-h"><div><b>최종 정산 (추리 제출)</b><small>정산하면 추리 노트의 답이 확정돼요. 정답과 추리 보너스는 추리 시간이 끝나면 모든 조에게 다 같이 공개돼요.</small></div><button class="x" data-close>닫기</button></div>
     <div class="notice">추리 노트 작성: <b>${done} / ${G.N}</b> 종목${G.BONUS ? ` · 맞히면 하나에 ${fmt(G.BONUS)}원` : ''}</div>
@@ -1592,7 +1628,7 @@ function renderMarket() {
   if (S.round === 0) h += LIVE ? `<div class="notice">곧 장이 열려요! 선생님이 1라운드를 시작하면 이 화면이 자동으로 바뀌어요. 모든 종목은 ${fmt(MX.START_PRICE)}원에서 출발해요.</div>`
     : `<div class="notice">아직 장이 열리지 않았어요. 선생님 화면의 <b>1라운드 개장 코드</b>를 위 칸에 입력하세요. 모든 종목은 ${fmt(MX.START_PRICE)}원에서 시작해요.</div>`;
   else if (S.final) h += `<div class="notice">게임이 끝났어요. <button class="btn sm gold" id="backFin" style="margin-left:6px">정산서 다시 보기</button></div>`;
-  else if (S.round > G.R) h += `<div class="notice">모든 라운드가 끝났어요. 추리 노트를 확인하고 정산하세요. <button class="btn sm gold" id="goFin" style="margin-left:6px">정산하기</button></div>`;
+  else if (S.round > G.R) h += `<div class="notice">${LIVE ? '모든 라운드가 끝났어요. 시간 안에는 추리를 계속 바꿀 수 있어요.' : '모든 라운드가 끝났어요. 추리 노트를 확인하고 정산하세요.'} <button class="btn sm gold" id="goFin" style="margin-left:6px">${LIVE ? '추리 노트로 가기' : '정산하기'}</button></div>`;
   else if (!LIVE || !S.lastTrade) h += `<div class="notice slim">${LIVE ? '' : `${S.round}라운드 거래 중 · `}종목을 눌러 사고팔아요. 가격은 라운드가 끝날 때 한꺼번에 바뀌어요.</div>`;
   h += '<div class="list">' + G.stocks.map((s, i) => {
     const prev = k > 0 ? G.P[k - 1][i] : p[i], d = p[i] - prev;
