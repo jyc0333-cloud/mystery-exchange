@@ -326,6 +326,8 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
 .gsel{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap}
 .gsel select{height:52px;border-radius:12px;border:1.5px solid var(--line);padding:0 10px;font-size:18px;font-weight:700;background:#fff;color:var(--ink)}
 .segs input:disabled+span{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.ezbox{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 12px;border:1.5px solid #0b7a43;border-radius:10px;background:#eafaf0;font-size:14px;line-height:1.35;color:var(--ink);cursor:pointer}
+.ezbox[hidden]{display:none}.ezbox:not([hidden])+.rlist{max-height:88px;margin-top:8px}.ezbox input{flex:none;width:20px;height:20px;margin:0;accent-color:#0b7a43}.ezbox b{margin-right:4px}
 .gsel input{height:52px;width:92px;border-radius:12px;border:1.5px solid var(--line);padding:0 10px;font-size:18px;font-weight:700;background:#fff;color:var(--ink)}
 .gsel input{appearance:textfield;-moz-appearance:textfield;width:76px;text-align:center}.gsel input::-webkit-inner-spin-button{appearance:none;margin:0}
 #setupForm .gnote{margin:8px 0 0;text-align:left;font-size:14px;font-weight:700;color:#0b7a43}#setupForm .gnote.bad{color:#c62828}
@@ -616,7 +618,7 @@ body.crunch::after{opacity:1;box-shadow:inset 0 0 110px rgba(255,70,70,.55);anim
       <form class="cert setup" id="setupForm">
         <div class="mode" id="modeChip"></div>
         <div class="sh2"><h2>새 게임 만들기</h2><a class="btn ghost-d slidebtn" href="#" target="_blank" rel="noopener" id="slideBtn">📑 규칙 슬라이드</a><button class="btn ghost-d slidebtn" type="button" id="pinBtn">🔑 교사 PIN</button><button class="btn ghost-d slidebtn" type="button" id="songBtn">🎵 음악</button></div>
-        <div class="opt"><span>✅ 규칙 난이도 <em class="opt-tip">고르면 아래 설정이 추천값으로 바뀌어요</em></span><div class="segs" data-n="d"></div><small id="dNote"></small><div class="rlist" id="rList"></div></div>
+        <div class="opt"><span>✅ 규칙 난이도 <em class="opt-tip">고르면 아래 설정이 추천값으로 바뀌어요</em></span><div class="segs" data-n="d"></div><small id="dNote"></small><label class="ezbox" id="ezBox" hidden><input type="checkbox" id="ezChk" checked><span><b>그리고/또는 쉽게</b> 입문 조건 2가지만 묶어서, 한 게임에 1종목만 나와요</span></label><div class="rlist" id="rList"></div></div>
         <div class="opt2">
           <div class="opt"><span>라운드 수</span><div class="segs" data-n="r"></div></div>
           <div class="opt"><span>종목 수 <em class="opt-tip" id="cTip" hidden>입문은 6종목까지</em></span><div class="segs" data-n="c"></div></div>
@@ -736,14 +738,15 @@ const MX = (() => {
   /* ---------- 게임 코드: 시드16 + 설정8 + 검사6 = 6글자 ---------- */
   function makeCode(o) {
     const p = (o.seed & 0xffff) | (o.r << 16) | (o.c << 18) | (o.d << 20) | (o.b << 22);
-    return enc(BigInt(p) * 64n + BigInt(hash('G' + p) % 64), 6);
+    return enc(BigInt(p) * 64n + BigInt(hash((o.e ? 'E' : 'G') + p) % 64), 6);
   }
   function parseCode(s) {
     s = clean(s); if (s.length !== 6) return null;
     const v = dec(s); if (v === null) return null;
     const chk = Number(v % 64n), p = Number(v / 64n);
-    if (hash('G' + p) % 64 !== chk) return null;
-    const o = { seed: p & 0xffff, r: (p >> 16) & 3, c: (p >> 18) & 3, d: (p >> 20) & 3, b: (p >> 22) & 3 };
+    const e = hash('G' + p) % 64 === chk ? 0 : hash('E' + p) % 64 === chk ? 1 : -1; // 1 = 쉬운 그리고/또는
+    if (e < 0 || (e && ((p >> 20) & 3) !== 2)) return null;
+    const o = { seed: p & 0xffff, r: (p >> 16) & 3, c: (p >> 18) & 3, d: (p >> 20) & 3, b: (p >> 22) & 3, e };
     return o;
   }
 
@@ -755,6 +758,15 @@ const MX = (() => {
   const dn = x => ({ set: `가격 ← 가격 × ${mul(-x)}` });
   const nm = (g, j) => g.stocks[j].name;
 
+  // 쉬운 그리고/또는에 들어가는 입문 조건 3가지: P 홀짝 · C 몇 라운드마다 · T 가격 기준
+  const EC = {
+    P: { t: c => c.t % 2 === c.s.p.odd, s: p => `라운드 % 2 == ${p.odd}` },
+    C: { t: c => c.t % c.s.p.k === 0, s: p => `라운드 % ${p.k} == 0` },
+    T: { t: c => c.p < c.s.p.th, s: p => `가격 < ${fmt(p.th)}` },
+  };
+  const EZ = { PC: ['P', 'C'], PT: ['P', 'T'], CT: ['C', 'T'] };
+  // 이 종목이 쓰는 입문 조건들
+  const condsOf = s => s.p.e ? EZ[s.p.c] : ({ parity: ['P'], cycle: ['C'], ceiling: ['T'], and: ['P'], or: ['T', 'C'] })[s.mech] || [];
   const MECH = {
     steady: {
       cat: '매 라운드 같은 금액만큼 오른다', hint: '이 종목은 변덕이 없어요. 언제나 같은 보폭으로 걸어요.',
@@ -822,17 +834,28 @@ const MX = (() => {
     },
     and: {
       cat: '두 조건이 모두 맞을 때만 오른다 (그리고)', hint: '이 종목은 까다로워요. 조건 하나로는 절대 만족하지 않아요.',
-      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([25, 30]), d: pick([5, 6]) }),
-      step: c => pct(c.p, (c.t % 2 === 0 && c.ch[c.s.p.j] > 0) ? c.s.p.u : -c.s.p.d),
-      code: (s, g) => [{ if: `(라운드 % 2 == 0) 그리고 (지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+      ehint: '이 종목은 까다로워요. 라운드 번호와 자기 가격, 두 가지가 모두 맞아야 올라요.',
+      make: (pick, rand, i, N, e) => {
+        if (!e) return { j: other(rand, i, N), u: pick([25, 30]), d: pick([5, 6]) };
+        const c = e; // PT 홀짝+가격 / CT 몇 라운드마다+가격
+        return { e: 1, c, odd: pick([1, 0]), k: pick([3, 4]), th: pick([11000, 12000, 13000]), u: c === 'PT' ? pick([25, 30]) : pick([35, 40]), d: pick([5, 6]) };
+      },
+      step: c => pct(c.p, (c.s.p.e ? EZ[c.s.p.c].every(x => EC[x].t(c)) : c.t % 2 === 0 && c.ch[c.s.p.j] > 0) ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: s.p.e ? EZ[s.p.c].map(x => `(${EC[x].s(s.p)})`).join(' 그리고 ') : `(라운드 % 2 == 0) 그리고 (지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
     },
     or: {
       cat: '두 조건 중 하나만 맞아도 오른다 (또는)', hint: '이 종목은 너그러워요. 두 조건 중 하나만 맞으면 돼요.',
-      make: pick => ({ th: pick([9000, 9500]), k: pick([3, 4]), u: pick([12, 15]), d: pick([10, 12]) }),
-      step: c => pct(c.p, (c.p < c.s.p.th || c.t % c.s.p.k === 0) ? c.s.p.u : -c.s.p.d),
-      code: s => [{ if: `(가격 < ${fmt(s.p.th)}) 또는 (라운드 % ${s.p.k} == 0)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+      ehint: '이 종목은 너그러워요. 라운드 번호와 자기 가격을 잘 보세요. 두 조건 중 하나만 맞으면 올라요.',
+      make: (pick, rand, i, N, e) => {
+        if (!e) return { th: pick([9000, 9500]), k: pick([3, 4]), u: pick([12, 15]), d: pick([10, 12]) };
+        const c = e, odd = pick([1, 0]), k = pick([3, 4]); // 짝수와 4의 배수는 겹치니까 3으로
+        return { e: 1, c, odd, k: c === 'PC' && !odd ? 3 : k, th: pick([9000, 9500]), u: pick([12, 15]), d: c === 'PC' ? pick([15, 18]) : pick([10, 12]) };
+      },
+      step: c => pct(c.p, (c.s.p.e ? EZ[c.s.p.c].some(x => EC[x].t(c)) : c.p < c.s.p.th || c.t % c.s.p.k === 0) ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: s.p.e ? EZ[s.p.c].map(x => `(${EC[x].s(s.p)})`).join(' 또는 ') : `(가격 < ${fmt(s.p.th)}) 또는 (라운드 % ${s.p.k} == 0)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
     },
   };
+  const hintOf = (g, i) => { const m = MECH[g.stocks[i].mech]; return g.stocks[i].p.e && m.ehint || m.hint; };
   const POOLS = [
     ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival'],
     ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival', 'mood', 'tired', 'dice'],
@@ -848,6 +871,10 @@ const MX = (() => {
 
   const clampP = x => Math.max(100, Math.round(x / 100) * 100);
 
+  const COMBOS = [['and', 'PT'], ['and', 'CT'], ['or', 'PC'], ['or', 'PT'], ['or', 'CT']];
+  // 이 게임에 나올 수 있는 규칙 (쉬운 그리고/또는에는 '매 라운드 같은 금액'도 섞여요)
+  const poolOf = g => g.o && g.o.e ? ['steady'].concat(POOLS[2]) : POOLS[g.D];
+
   function build(code) {
     const o = parseCode(code); if (!o) return null;
     const R = ROUNDS[o.r], N = COUNTS[o.c], D = o.d, BONUS = BONUSES[o.b];
@@ -857,7 +884,14 @@ const MX = (() => {
     const stocks = shuffle(STOCKS).slice(0, N).map(s => ({ ...s }));
     let order = shuffle(POOLS[D]);
     while (order.length < N) order = order.concat(shuffle(POOLS[D]));
-    stocks.forEach((s, i) => { s.mech = order[i]; s.p = MECH[s.mech].make(pick, rand, i, N); });
+    let pair = 0;
+    if (o.e) { // 쉬운 그리고/또는: 둘 중 하나만 넣고, 거기에 쓴 조건은 다른 종목에 다시 쓰지 않아요
+      const combo = pick(COMBOS); pair = combo[1];
+      const single = { PC: 'ceiling', PT: 'cycle', CT: 'parity' }[pair], rest = shuffle(['steady', 'follow', 'rival', 'mood', 'tired', 'dice', 'underdog']);
+      const set = [combo[0]].concat(rand() < .5 ? [single] : []);
+      order = shuffle(set.concat(rest.slice(0, N - set.length)));
+    }
+    stocks.forEach((s, i) => { s.mech = order[i]; s.p = MECH[s.mech].make(pick, rand, i, N, pair); });
     const g = { code: clean(code), o, R, N, D, BONUS, stocks };
     const P = [stocks.map(() => START_PRICE)], CH = [stocks.map(() => 0)];
     for (let t = 1; t <= R; t++) {
@@ -879,6 +913,9 @@ const MX = (() => {
     if (k === 'parity') return [0, 1].map(odd => ({ ...b, odd }));
     if (k === 'cycle') return [2, 3, 4, 5].map(n => ({ ...b, k: n }));
     if (k === 'ceiling') return [11000, 12000, 13000].map(th => ({ ...b, th }));
+    if (g.o.e && k === 'and') return [0, 1].flatMap(odd => [11000, 12000, 13000].map(th => ({ ...b, e: 1, c: 'PT', odd, th }))).concat([3, 4].flatMap(n => [11000, 12000, 13000].map(th => ({ ...b, e: 1, c: 'CT', k: n, th }))));
+    if (g.o.e && k === 'or') return [[0, 3], [1, 3], [1, 4]].map(([odd, n]) => ({ ...b, e: 1, c: 'PC', odd, k: n }))
+      .concat([9000, 9500].flatMap(th => [0, 1].map(odd => ({ ...b, e: 1, c: 'PT', odd, th })).concat([3, 4].map(n => ({ ...b, e: 1, c: 'CT', k: n, th })))));
     if (k === 'follow' || k === 'rival' || k === 'and') return js.map(j => ({ ...b, j }));
     if (k === 'tired') return [2, 3].map(n => ({ ...b, n }));
     if (k === 'or') return [9000, 9500].flatMap(th => [3, 4].map(n => ({ ...b, th, k: n })));
@@ -899,30 +936,51 @@ const MX = (() => {
       if (diff < 2) twins.push([a, b, diff]);
     }
     g.stocks.forEach((s, i) => {
-      const alt = POOLS[g.D].filter(k => k !== s.mech && variants(k, g, i).some(p => explains(g, i, k, p, D[i])));
+      const alt = poolOf(g).filter(k => k !== s.mech && variants(k, g, i).some(p => explains(g, i, k, p, D[i])));
       if (alt.length) unclear.push([i, alt]);
     });
     return { twins, unclear, ok: !twins.length && !unclear.length };
   }
   // 난이도별 규칙 비율: 종목 수별 [입문 규칙 최소, 최대, 그 난이도에서 새로 나온 규칙 최소]
-  const MIX = { 1: { 4: [1, 2, 1], 5: [2, 3, 1], 6: [2, 3, 2], 8: [3, 4, 2] }, 2: { 4: [0, 1, 1], 5: [0, 1, 1], 6: [0, 2, 2], 8: [1, 2, 2] } };
+  const MIX = { 1: { 4: [1, 2, 1], 5: [2, 3, 1], 6: [2, 3, 2], 8: [3, 4, 2] }, 2: { 4: [0, 1, 1], 5: [0, 1, 1], 6: [0, 2, 2], 8: [0, 2, 2] } };
   function mixOk(g, most) {
-    const m = MIX[g.D] && MIX[g.D][g.N]; if (!m) return true;
+    // 어려움: 홀짝·몇 라운드마다·가격 기준은 한 게임에 한 번씩만 (그리고/또는 안에 든 것까지 세요)
+    if (g.D === 2) { const c = g.stocks.flatMap(condsOf); if (new Set(c).size < c.length) return false; }
+    const m = !g.o.e && MIX[g.D] && MIX[g.D][g.N]; if (!m) return true;
     const cnt = f => g.stocks.filter(s => f(s.mech)).length, prev = POOLS[g.D === 1 ? 0 : 1];
     const n = cnt(k => POOLS[3].includes(k));
     return n >= m[0] && n <= Math.min(m[1], most == null ? 9 : most) && cnt(k => !prev.includes(k)) >= m[2];
   }
+  /* 장 분위기 점검: 너무 하락장이면 투자할 맛이 안 나니까 다시 뽑아요 (그래도 떨어지는 종목은 꼭 섞여요) */
+  function market(g) {
+    const avg = t => g.P[t].reduce((a, b) => a + b, 0) / g.N / START_PRICE, ups = t => g.CH[t].filter(x => x > 0).length;
+    const T = Array.from({ length: g.R }, (_, t) => t + 1), end = avg(g.R), won = g.P[g.R].filter(x => x > START_PRICE).length / g.N;
+    const few = t => ups(t) <= g.N / 4, bad = [];
+    if (end < 1.15) bad.push('끝날 때 평균이 낮음');
+    if (won < .6) bad.push('오른 종목이 적음');
+    if (won === 1 && g.N >= 5 && (g.D === 1 || g.D === 2)) bad.push('떨어진 종목이 없음');
+    if (Math.min(...T.map(avg)) < .97) bad.push('중간에 많이 떨어짐');
+    if (avg(Math.ceil(g.R / 2)) < 1.04) bad.push('전반이 하락장');
+    if (T.reduce((a, t) => a + ups(t), 0) / g.N / g.R < .48) bad.push('떨어지는 라운드가 많음');
+    if (T.some(t => t > 1 && few(t) && few(t - 1)) || T.some(t => !ups(t))) bad.push('하락 라운드가 이어짐');
+    return { ok: !bad.length, bad, end, won };
+  }
   // 점검을 통과한 게임 코드를 찾아요. 끝까지 없으면 문제가 가장 적은 판을 골라요
   function pickCode(o, tries) {
+    tries = tries || (o.d === 2 ? 14000 : 4000);
+    const want = o.e ? COMBOS[Math.floor(Math.random() * COMBOS.length)] : null;
     let best = null, bs = 1e9;
     // 보통은 네 판 중 세 판꼴로 입문 규칙을 적은 쪽(6종목이면 2개)으로 맞춰요
     const lean = o.d === 1 && Math.random() < .75 ? MIX[1][COUNTS[o.c]][0] : null;
-    for (let n = 0; n < (tries || 4000); n++) {
+    for (let n = 0; n < tries; n++) {
       const code = makeCode({ ...o, seed: Math.floor(Math.random() * 65536) }), g = build(code);
+      if (!!g.o.e !== !!o.e) continue; // 검사값이 겹치는 드문 코드는 건너뛰어요
+      if (want && n < tries * .6 && !g.stocks.some(s => s.mech === want[0] && s.p.c === want[1])) continue; // 조합이 고르게 나오도록
       if (!mixOk(g, lean)) continue;
+      const m = market(g); if (!m.ok && n < tries * .75 && m.bad.length > 1) continue;
       const r = audit(g);
-      if (r.ok) return code;
-      const sc = r.twins.length * 100 + r.unclear.length; if (sc < bs) { bs = sc; best = code; }
+      if (r.ok && m.ok) return code;
+      const sc = r.twins.length * 100 + r.unclear.length * 20 + m.bad.length; if (sc < bs) { bs = sc; best = code; }
     }
     return best;
   }
@@ -978,10 +1036,11 @@ const MX = (() => {
       : `<div class="blk flow"><div class="blk-h">만약 <span class="cond">${esc(b.if)}</span> 이라면</div><div class="slot">${blocks(b.then)}</div><div class="blk-h">아니면</div><div class="slot">${blocks(b.else)}</div><div class="blk-f"></div></div>`).join('');
   }
   const codeHTML = (g, i) => `<div class="code"><div class="blk hat">라운드가 끝날 때마다</div>${blocks(MECH[g.stocks[i].mech].code(g.stocks[i], g))}</div>`;
-  const cats = g => POOLS[g.D].map(k => ({ k, label: MECH[k].cat }));
+  const diffName = g => DIFFS[g.D] + (g.o.e ? ' (쉬운 그리고/또는)' : '');
+  const cats = g => poolOf(g).map(k => ({ k, label: MECH[k].cat + (g.o.e && (k === 'and' || k === 'or') ? ' · 라운드 번호와 자기 가격만 봐요' : '') }));
 
   return { STOCKS, ALPH, ROUNDS, COUNTS, DIFFS, DIFF_ORDER, BONUSES, DIFF_NOTE, START_CASH, START_PRICE, HINT_COST, MECH, POOLS,
-    hash, enc, dec, clean, fmt, esc, normName, makeCode, parseCode, build, audit, mixOk, pickCode, roundCode, findRound,
+    hash, enc, dec, clean, fmt, esc, normName, makeCode, parseCode, build, audit, market, mixOk, condsOf, poolOf, hintOf, diffName, pickCode, roundCode, findRound,
     makeTransfer, readTransfer, proof, newAcct, codeHTML, cats };
 })();
 if (typeof module !== 'undefined') module.exports = MX;
@@ -1028,7 +1087,9 @@ const RT = (() => {
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   function start() {
     if (ready) return ready;
-    ready = new Promise(res => {
+    // 실패하면 다음에 다시 시도할 수 있게 비워 둬요
+    ready = new Promise(res0 => {
+      const res = v => { if (!v) ready = null; res0(v); };
       const t = setTimeout(() => res(false), 12000);
       (async () => {
         try {
@@ -1430,7 +1491,9 @@ function rtStart() {
   if (!LIVE || !G || rtFor === G.code) return;
   const code = G.code; rtFor = code; rtHost = false; rtP = {}; rtFeed = {};
   RT.start().then(async ok => {
-    if (!ok || rtFor !== code) return;
+    if (rtFor !== code) return;
+    const again = () => setTimeout(() => { if (G && G.code === code && !rtHost) { rtFor = ''; rtStart(); } }, 8000); // 연결될 때까지 다시 시도
+    if (!ok) return again();
     RT.offAll();
     const key = hostKey(code);
     await RT.set(`mx/${code}/key`, key);               // 처음 한 번만 저장돼요 (이미 있으면 무시)
@@ -1440,17 +1503,18 @@ function rtStart() {
     if (rtHost && ls.get('mx-t-mpin')) await RT.set(`mx/${code}/vkey`, viewKey(ls.get('mx-t-mpin'), code));
     RT.on(`mx/${code}/p`, v => { rtP = v || {}; liveSoon(); });
     RT.on(`mx/${code}/feed`, v => { rtFeed = v || {}; liveSoon(); });
-    if (rtHost) push(null);
-    renderTop();
+    if (rtHost) push(null); else again();
+    renderTop(); liveSoon();
   });
 }
 let liveRaf = 0;
 const gone = new Set(); // 내보낸 조 (게임 코드+계좌)
 const liveSoon = () => { if (!liveRaf) liveRaf = requestAnimationFrame(() => { liveRaf = 0; renderLive(); }); };
+// 실시간으로 온 것과 서버로 온 것 중 그 학생 기기에서 더 나중에 보낸 쪽을 써요
 function liveData() {
   const map = {};
   (LD.players || []).forEach(p => { map[p.acct] = Object.assign({}, p); });
-  Object.keys(rtP).forEach(a => { const r = rtP[a] || {}; if (!map[a] || (r.t || 0) >= (map[a].t || 0)) map[a] = Object.assign(map[a] || {}, r, { acct: a, name: (map[a] && map[a].name) || r.name }); });
+  Object.keys(rtP).forEach(a => { const r = rtP[a] || {}; if (!map[a] || (r.ts || 0) >= (map[a].ts || 0)) map[a] = Object.assign(map[a] || {}, r, { acct: a, name: (map[a] && map[a].name) || r.name }); });
   const seen = new Set(), feed = [];
   (LD.feed || []).concat(Object.values(rtFeed)).sort((a, b) => b.t - a.t).forEach(f => { const k = f.t + '|' + f.text; if (!seen.has(k)) { seen.add(k); feed.push(f); } });
   Object.keys(map).forEach(a => { if (gone.has(G.code + a)) { delete map[a]; if (rtP[a] && rtHost) RT.remove(`mx/${G.code}/p/${a}`); } });
@@ -1604,10 +1668,13 @@ function dNote() {
   $('#cTip').hidden = full; $('#cTip').textContent = `${MX.DIFFS[d]}은 ${most}종목까지`;
   $('#dNote').textContent = MX.DIFF_NOTE[d];
   const ord = MX.DIFF_ORDER, prev = ord.indexOf(d) > 0 ? MX.POOLS[ord[ord.indexOf(d) - 1]] : [];
-  $('#rList').innerHTML = `<b>이 난이도에 숨을 수 있는 규칙 ${MX.POOLS[d].length}가지</b><ul>${MX.POOLS[d].map(k => `<li>${esc(MX.MECH[k].cat)}${prev.length && !prev.includes(k) ? '<i>NEW</i>' : ''}</li>`).join('')}</ul>`;
+  $('#ezBox').hidden = d !== 2;
+  const names = MX.cats({ D: d, o: { e: d === 2 && $('#ezChk').checked } });
+  $('#rList').innerHTML = `<b>이 난이도에 숨을 수 있는 규칙 ${names.length}가지</b><ul>${names.map(({ k, label }) => `<li>${esc(label)}${prev.length && !prev.includes(k) ? '<i>NEW</i>' : ''}</li>`).join('')}</ul>`;
 }
 function applyPreset() { const p = PRESET[+document.querySelector('input[name=d]:checked').value]; ['r', 'c', 'b', 't', 'm', 's'].forEach((n, k) => pick(n, p[k])); $('#gSel').value = '7'; drawGsel(); }
 document.querySelectorAll('input[name=d]').forEach(r => r.addEventListener('change', () => { applyPreset(); dNote(); }));
+$('#ezChk').addEventListener('change', dNote);
 applyPreset(); dNote();
 $('#setupForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -1618,7 +1685,7 @@ $('#setupForm').addEventListener('submit', e => {
   ls.set('mx-t-settle', String(SETTLE[v('s')]));
   ls.set('mx-t-groups', String(groupsOk()));
   // 두 종목이 똑같이 움직이거나 정답이 두 개로 읽히는 판은 만들기 전에 걸러요
-  const code = MX.pickCode({ r: v('r'), c: v('c'), d: v('d'), b: v('b') });
+  const code = MX.pickCode({ r: v('r'), c: v('c'), d: v('d'), b: v('b'), e: v('d') === 2 && $('#ezChk').checked ? 1 : 0 });
   begin(code);
 });
 $('#resumeBtn').onclick = () => {
@@ -1631,7 +1698,7 @@ function begin(code) {
   S = { code: G.code, round: 0, view: 'lobby', hints: [], board: [], rev: [], sound: S.sound !== false, timerEnd: 0, roundSec: roundSec(), meetX: meetX(), settleSec: settleSec(), brk: false, mg: +ls.get('mx-t-groups') || 8, rpin: String(Math.floor(Math.random() * 10000)).padStart(4, '0') };
   LD = { players: [], feed: [] }; rtFor = ''; rtP = {}; rtFeed = {};
   save();
-  go('lobby', { rpin: S.rpin, meta: { rounds: G.R, n: G.N, diff: MX.DIFFS[G.D], bonus: G.BONUS, rules: G.stocks.map(s => `${s.name}: ${MX.MECH[s.mech].cat}`).join(' / ') } });
+  go('lobby', { rpin: S.rpin, meta: { rounds: G.R, n: G.N, diff: MX.diffName(G), bonus: G.BONUS, rules: G.stocks.map(s => `${s.name}: ${MX.MECH[s.mech].cat}`).join(' / ') } });
   if (LIVE) startPoll();
 }
 
@@ -1657,7 +1724,7 @@ function go(view, extra, quiet) {
   window.scrollTo(0, 0);
 }
 function renderTop() {
-  $('#subT').textContent = `${MX.DIFFS[G.D]} · ${G.N}종목 · 시작 자금 ${fmt(MX.START_CASH)}원`;
+  $('#subT').textContent = `${MX.diffName(G)} · ${G.N}종목 · 시작 자금 ${fmt(MX.START_CASH)}원`;
   $('#tRound').textContent = S.round <= 0 ? '대기' : S.round > G.R ? '정산' : `${S.round} / ${G.R}`;
   $('#tCodeL').textContent = LIVE ? '방 PIN' : '게임 코드'; $('#tCode').textContent = LIVE ? (S.rpin || '----') : G.code;
   $('#tLiveBox').hidden = !LIVE;
@@ -1711,7 +1778,7 @@ $('#ctrl').addEventListener('click', e => {
 /* ---------- 2. 입장 안내 ---------- */
 function renderLobby() {
   $('#lCode').textContent = G.code;
-  $('#lMeta').textContent = `${LIVE ? `1~${S.mg || 8}조 · ` : ''}${G.R}라운드 · ${G.N}개 종목 · 난이도 ${MX.DIFFS[G.D]} · 시작 자금 ${fmt(MX.START_CASH)}원${G.BONUS ? ` · 규칙 맞히면 종목당 ${fmt(G.BONUS)}원` : ''}`;
+  $('#lMeta').textContent = `${LIVE ? `1~${S.mg || 8}조 · ` : ''}${G.R}라운드 · ${G.N}개 종목 · 난이도 ${MX.diffName(G)} · 시작 자금 ${fmt(MX.START_CASH)}원${G.BONUS ? ` · 규칙 맞히면 종목당 ${fmt(G.BONUS)}원` : ''}`;
   $('#lSteps').innerHTML = HERO.steps(false, !!G.BONUS);
   $('#lLast').innerHTML = LIVE ? '라운드는 선생님이 넘기면 여러분 화면도 <b>자동으로</b> 넘어가요. 마지막에 총자산이 가장 큰 사람이 우승!'
     : '라운드마다 화면 위쪽 금색 명판의 <b>개장 코드</b>를 입력해 따라오세요. 마지막에 총자산이 가장 큰 사람이 우승!';
@@ -1767,6 +1834,7 @@ function ago(t) { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); re
 function renderLive() {
   if (!LIVE || !G) return;
   const L = liveData(), ps = L.players;
+  rpCount();
   $('#tLive').textContent = ps.length + '조';
   if (lastJoin >= 0 && ps.length > lastJoin) SND.sfx('join'); lastJoin = ps.length;
   if (S.view === 'lobby') {
@@ -1780,7 +1848,7 @@ function renderLive() {
   const panel = $('#livePanel'); panel.hidden = false;
   if (S.view === 'board') {
     const traded = ps.filter(p => p.tr === S.round).length, settled = ps.filter(p => p.final).length;
-    $('#lvCount').textContent = (rtHost && RT.live() ? '⚡ 실시간 · ' : '') + (S.round > G.R ? `참가 ${ps.length}조 · 정산 ${settled}조` : `참가 ${ps.length}조 · 이번 라운드 거래 ${traded}조`);
+    $('#lvCount').textContent = (rtHost && RT.live() ? '⚡ 실시간 · ' : '🐢 예비 연결(순위가 5~10초 늦어요) · ') + (S.round > G.R ? `참가 ${ps.length}조 · 정산 ${settled}조` : `참가 ${ps.length}조 · 이번 라운드 거래 ${traded}조`);
     const top = ps.slice().sort((a, b) => val(b) - val(a)).slice(0, 8);
     $('#lvRank').innerHTML = top.map((p, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(p.name)}</span><b class="num">${fmt(val(p))}</b></li>`).join('') || '<li class="empty">아직 기록이 없어요</li>';
     $('#lvFeed').innerHTML = L.feed.slice(0, 10).map(f => `<li><span class="ago">${ago(f.t)}</span>${esc(f.text)}</li>`).join('') || '<li class="empty">거래가 시작되면 여기에 떠요</li>';
@@ -1807,7 +1875,7 @@ function rankShow(mode, title, sub, base) {
   ps.forEach(p => { if (base[p.acct] == null) base[p.acct] = mode === 'settle' ? val(p) : MX.START_CASH; });
   const names = {}; ps.forEach(p => { names[p.acct] = p.name; });
   RP = { mode, base, shown: Object.assign({}, base), names, order: [], ready: false };
-  $('#rpT').textContent = title; $('#rpS').textContent = sub || '';
+  $('#rpT').textContent = title; $('#rpS').textContent = sub || ''; RP.sub = sub || ''; RP.t0 = Date.now();
   $('#rpB').innerHTML = mode === 'final'
     ? `<button class="btn" data-rp="x">닫기</button><button class="btn end" data-rp="end">🏁 게임 끝내기 · 다음 수업 준비</button>`
     : `<button class="btn" data-rp="x">닫기${mode === 'round' ? ' (잠시 뒤 자동으로 닫혀요)' : ''}</button>`;
@@ -1815,7 +1883,21 @@ function rankShow(mode, title, sub, base) {
   $('#rpop').hidden = false; $('#rpop').classList.remove('in'); void $('#rpop').offsetWidth; $('#rpop').classList.add('in');
   SND.sfx('whoosh');
   setTimeout(() => rpUpdate(), 1000);
-  if (mode === 'round') rpT = setTimeout(rpClose, 11000);
+  if (mode === 'round') { rpT = setTimeout(rpAuto, 11000); rpCount(); }
+}
+// 새 가격으로 계산한 자산이 몇 조나 들어왔는지 보여 줘요 (다 모이기 전에 순위를 읽지 않게)
+function rpWait() { const ps = liveData().players; return { all: ps.length, ok: ps.filter(p => (p.round || 0) >= S.round).length }; }
+function rpCount() {
+  if (!RP || RP.mode !== 'round') return;
+  const c = rpWait();
+  $('#rpS').textContent = c.ok < c.all ? `⏳ 집계 중 ${c.ok}/${c.all}조 · 순위가 바뀔 수 있어요` : RP.sub;
+}
+// 아직 덜 모였으면 조금 더 기다렸다가 닫아요 (최대 25초)
+function rpAuto() {
+  if (!RP) return;
+  const c = rpWait();
+  if (c.ok < c.all && Date.now() - RP.t0 < 25000) { rpT = setTimeout(rpAuto, 2000); return; }
+  rpClose();
 }
 const rpRank = vals => { const ids = Object.keys(vals).sort((a, b) => vals[b] - vals[a] || String(a).localeCompare(String(b))); const r = {}; ids.forEach((a, i) => { r[a] = i + 1; }); return { ids, r }; };
 function rpDraw(first) {
@@ -1955,7 +2037,7 @@ function renderBoard(from) {
   $('#vBoard').classList.toggle('wide-l', G.N > 6);
   $('#leftCol').classList.toggle('has-live', LIVE);
   const hl = $('#hintList'); hl.hidden = !S.hints.length;
-  hl.innerHTML = S.hints.map(i => `<div><b>힌트 · ${esc(G.stocks[i].name)}</b> ${esc(MX.MECH[G.stocks[i].mech].hint)}</div>`).join('');
+  hl.innerHTML = S.hints.map(i => `<div><b>힌트 · ${esc(G.stocks[i].name)}</b> ${esc(MX.hintOf(G, i))}</div>`).join('');
   $('#tapeIn').innerHTML = (G.stocks.map((s, i) => { const d = cur[i] - prev[i]; return `<span><span class="t num">${s.tk}</span> ${esc(s.name)} <b class="num">${fmt(cur[i])}</b> <span class="num ${cls(d)}">${arrow(d)}${k ? (Math.abs(d) / prev[i] * 100).toFixed(1) + '%' : ''}</span></span>`; }).join('')).repeat(4);
   $('#chartSub').textContent = k ? `시작부터 ${k}라운드 종료까지 · 단위 천 원` : '1라운드가 끝나면 선이 그려지기 시작해요 · 단위 천 원';
   $('#legend').innerHTML = G.stocks.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('');
@@ -2108,7 +2190,7 @@ function hintModal() {
   $('#mbox').querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
     const i = +b.dataset.h, s = G.stocks[i];
     if (!S.hints.includes(i)) { S.hints.push(i); save(); push(); renderBoard(); }
-    modal(`<div class="hint-big">${seal(s)}<h3>${esc(s.name)}</h3><p>힌트</p><blockquote>${esc(MX.MECH[s.mech].hint)}</blockquote></div>`);
+    modal(`<div class="hint-big">${seal(s)}<h3>${esc(s.name)}</h3><p>힌트</p><blockquote>${esc(MX.hintOf(G, G.stocks.indexOf(s)))}</blockquote></div>`);
   });
 }
 
@@ -2195,7 +2277,7 @@ function hostMenu(tab) {
   const seg = (name, list, cur, label) => `<div class="sseg" data-seg="${name}">${list.map(v => `<button type="button" class="${v === cur ? 'on' : ''}" data-v="${v}">${label(v)}</button>`).join('')}</div>`;
   const meetPassed = meetAfter() < 0 || S.round > meetAfter() + 1;
   const T = tab || 'play';
-  modal(`<div class="sethead"><h2>⚙ 설정</h2><p>게임 코드 <b class="num">${G.code}</b> · ${G.R}라운드 · ${G.N}종목 · ${MX.DIFFS[G.D]}${LIVE ? ` · 방 PIN <b class="num">${esc(S.rpin || '')}</b>` : ''}</p></div>
+  modal(`<div class="sethead"><h2>⚙ 설정</h2><p>게임 코드 <b class="num">${G.code}</b> · ${G.R}라운드 · ${G.N}종목 · ${MX.diffName(G)}${LIVE ? ` · 방 PIN <b class="num">${esc(S.rpin || '')}</b>` : ''}</p></div>
     <div class="stabs" role="tablist">${[['play', '🎮 진행'], ['sound', '🎵 소리'], ['link', '🔗 링크'], ['admin', '🔒 관리']].map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${k === T}">${l}</button>`).join('')}</div>
     <div class="spane" data-pane="play" ${T === 'play' ? '' : 'hidden'}>
       <div class="sgrid">

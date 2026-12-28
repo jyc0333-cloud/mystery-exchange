@@ -149,14 +149,15 @@ const MX = (() => {
   /* ---------- 게임 코드: 시드16 + 설정8 + 검사6 = 6글자 ---------- */
   function makeCode(o) {
     const p = (o.seed & 0xffff) | (o.r << 16) | (o.c << 18) | (o.d << 20) | (o.b << 22);
-    return enc(BigInt(p) * 64n + BigInt(hash('G' + p) % 64), 6);
+    return enc(BigInt(p) * 64n + BigInt(hash((o.e ? 'E' : 'G') + p) % 64), 6);
   }
   function parseCode(s) {
     s = clean(s); if (s.length !== 6) return null;
     const v = dec(s); if (v === null) return null;
     const chk = Number(v % 64n), p = Number(v / 64n);
-    if (hash('G' + p) % 64 !== chk) return null;
-    const o = { seed: p & 0xffff, r: (p >> 16) & 3, c: (p >> 18) & 3, d: (p >> 20) & 3, b: (p >> 22) & 3 };
+    const e = hash('G' + p) % 64 === chk ? 0 : hash('E' + p) % 64 === chk ? 1 : -1; // 1 = 쉬운 그리고/또는
+    if (e < 0 || (e && ((p >> 20) & 3) !== 2)) return null;
+    const o = { seed: p & 0xffff, r: (p >> 16) & 3, c: (p >> 18) & 3, d: (p >> 20) & 3, b: (p >> 22) & 3, e };
     return o;
   }
 
@@ -168,6 +169,15 @@ const MX = (() => {
   const dn = x => ({ set: `가격 ← 가격 × ${mul(-x)}` });
   const nm = (g, j) => g.stocks[j].name;
 
+  // 쉬운 그리고/또는에 들어가는 입문 조건 3가지: P 홀짝 · C 몇 라운드마다 · T 가격 기준
+  const EC = {
+    P: { t: c => c.t % 2 === c.s.p.odd, s: p => `라운드 % 2 == ${p.odd}` },
+    C: { t: c => c.t % c.s.p.k === 0, s: p => `라운드 % ${p.k} == 0` },
+    T: { t: c => c.p < c.s.p.th, s: p => `가격 < ${fmt(p.th)}` },
+  };
+  const EZ = { PC: ['P', 'C'], PT: ['P', 'T'], CT: ['C', 'T'] };
+  // 이 종목이 쓰는 입문 조건들
+  const condsOf = s => s.p.e ? EZ[s.p.c] : ({ parity: ['P'], cycle: ['C'], ceiling: ['T'], and: ['P'], or: ['T', 'C'] })[s.mech] || [];
   const MECH = {
     steady: {
       cat: '매 라운드 같은 금액만큼 오른다', hint: '이 종목은 변덕이 없어요. 언제나 같은 보폭으로 걸어요.',
@@ -235,17 +245,28 @@ const MX = (() => {
     },
     and: {
       cat: '두 조건이 모두 맞을 때만 오른다 (그리고)', hint: '이 종목은 까다로워요. 조건 하나로는 절대 만족하지 않아요.',
-      make: (pick, rand, i, N) => ({ j: other(rand, i, N), u: pick([25, 30]), d: pick([5, 6]) }),
-      step: c => pct(c.p, (c.t % 2 === 0 && c.ch[c.s.p.j] > 0) ? c.s.p.u : -c.s.p.d),
-      code: (s, g) => [{ if: `(라운드 % 2 == 0) 그리고 (지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+      ehint: '이 종목은 까다로워요. 라운드 번호와 자기 가격, 두 가지가 모두 맞아야 올라요.',
+      make: (pick, rand, i, N, e) => {
+        if (!e) return { j: other(rand, i, N), u: pick([25, 30]), d: pick([5, 6]) };
+        const c = e; // PT 홀짝+가격 / CT 몇 라운드마다+가격
+        return { e: 1, c, odd: pick([1, 0]), k: pick([3, 4]), th: pick([11000, 12000, 13000]), u: c === 'PT' ? pick([25, 30]) : pick([35, 40]), d: pick([5, 6]) };
+      },
+      step: c => pct(c.p, (c.s.p.e ? EZ[c.s.p.c].every(x => EC[x].t(c)) : c.t % 2 === 0 && c.ch[c.s.p.j] > 0) ? c.s.p.u : -c.s.p.d),
+      code: (s, g) => [{ if: s.p.e ? EZ[s.p.c].map(x => `(${EC[x].s(s.p)})`).join(' 그리고 ') : `(라운드 % 2 == 0) 그리고 (지난 라운드에 [${nm(g, s.p.j)}] 이(가) 올랐다)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
     },
     or: {
       cat: '두 조건 중 하나만 맞아도 오른다 (또는)', hint: '이 종목은 너그러워요. 두 조건 중 하나만 맞으면 돼요.',
-      make: pick => ({ th: pick([9000, 9500]), k: pick([3, 4]), u: pick([12, 15]), d: pick([10, 12]) }),
-      step: c => pct(c.p, (c.p < c.s.p.th || c.t % c.s.p.k === 0) ? c.s.p.u : -c.s.p.d),
-      code: s => [{ if: `(가격 < ${fmt(s.p.th)}) 또는 (라운드 % ${s.p.k} == 0)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
+      ehint: '이 종목은 너그러워요. 라운드 번호와 자기 가격을 잘 보세요. 두 조건 중 하나만 맞으면 올라요.',
+      make: (pick, rand, i, N, e) => {
+        if (!e) return { th: pick([9000, 9500]), k: pick([3, 4]), u: pick([12, 15]), d: pick([10, 12]) };
+        const c = e, odd = pick([1, 0]), k = pick([3, 4]); // 짝수와 4의 배수는 겹치니까 3으로
+        return { e: 1, c, odd, k: c === 'PC' && !odd ? 3 : k, th: pick([9000, 9500]), u: pick([12, 15]), d: c === 'PC' ? pick([15, 18]) : pick([10, 12]) };
+      },
+      step: c => pct(c.p, (c.s.p.e ? EZ[c.s.p.c].some(x => EC[x].t(c)) : c.p < c.s.p.th || c.t % c.s.p.k === 0) ? c.s.p.u : -c.s.p.d),
+      code: s => [{ if: s.p.e ? EZ[s.p.c].map(x => `(${EC[x].s(s.p)})`).join(' 또는 ') : `(가격 < ${fmt(s.p.th)}) 또는 (라운드 % ${s.p.k} == 0)`, then: [up(s.p.u)], else: [dn(s.p.d)] }],
     },
   };
+  const hintOf = (g, i) => { const m = MECH[g.stocks[i].mech]; return g.stocks[i].p.e && m.ehint || m.hint; };
   const POOLS = [
     ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival'],
     ['steady', 'parity', 'cycle', 'ceiling', 'follow', 'rival', 'mood', 'tired', 'dice'],
@@ -261,6 +282,10 @@ const MX = (() => {
 
   const clampP = x => Math.max(100, Math.round(x / 100) * 100);
 
+  const COMBOS = [['and', 'PT'], ['and', 'CT'], ['or', 'PC'], ['or', 'PT'], ['or', 'CT']];
+  // 이 게임에 나올 수 있는 규칙 (쉬운 그리고/또는에는 '매 라운드 같은 금액'도 섞여요)
+  const poolOf = g => g.o && g.o.e ? ['steady'].concat(POOLS[2]) : POOLS[g.D];
+
   function build(code) {
     const o = parseCode(code); if (!o) return null;
     const R = ROUNDS[o.r], N = COUNTS[o.c], D = o.d, BONUS = BONUSES[o.b];
@@ -270,7 +295,14 @@ const MX = (() => {
     const stocks = shuffle(STOCKS).slice(0, N).map(s => ({ ...s }));
     let order = shuffle(POOLS[D]);
     while (order.length < N) order = order.concat(shuffle(POOLS[D]));
-    stocks.forEach((s, i) => { s.mech = order[i]; s.p = MECH[s.mech].make(pick, rand, i, N); });
+    let pair = 0;
+    if (o.e) { // 쉬운 그리고/또는: 둘 중 하나만 넣고, 거기에 쓴 조건은 다른 종목에 다시 쓰지 않아요
+      const combo = pick(COMBOS); pair = combo[1];
+      const single = { PC: 'ceiling', PT: 'cycle', CT: 'parity' }[pair], rest = shuffle(['steady', 'follow', 'rival', 'mood', 'tired', 'dice', 'underdog']);
+      const set = [combo[0]].concat(rand() < .5 ? [single] : []);
+      order = shuffle(set.concat(rest.slice(0, N - set.length)));
+    }
+    stocks.forEach((s, i) => { s.mech = order[i]; s.p = MECH[s.mech].make(pick, rand, i, N, pair); });
     const g = { code: clean(code), o, R, N, D, BONUS, stocks };
     const P = [stocks.map(() => START_PRICE)], CH = [stocks.map(() => 0)];
     for (let t = 1; t <= R; t++) {
@@ -292,6 +324,9 @@ const MX = (() => {
     if (k === 'parity') return [0, 1].map(odd => ({ ...b, odd }));
     if (k === 'cycle') return [2, 3, 4, 5].map(n => ({ ...b, k: n }));
     if (k === 'ceiling') return [11000, 12000, 13000].map(th => ({ ...b, th }));
+    if (g.o.e && k === 'and') return [0, 1].flatMap(odd => [11000, 12000, 13000].map(th => ({ ...b, e: 1, c: 'PT', odd, th }))).concat([3, 4].flatMap(n => [11000, 12000, 13000].map(th => ({ ...b, e: 1, c: 'CT', k: n, th }))));
+    if (g.o.e && k === 'or') return [[0, 3], [1, 3], [1, 4]].map(([odd, n]) => ({ ...b, e: 1, c: 'PC', odd, k: n }))
+      .concat([9000, 9500].flatMap(th => [0, 1].map(odd => ({ ...b, e: 1, c: 'PT', odd, th })).concat([3, 4].map(n => ({ ...b, e: 1, c: 'CT', k: n, th })))));
     if (k === 'follow' || k === 'rival' || k === 'and') return js.map(j => ({ ...b, j }));
     if (k === 'tired') return [2, 3].map(n => ({ ...b, n }));
     if (k === 'or') return [9000, 9500].flatMap(th => [3, 4].map(n => ({ ...b, th, k: n })));
@@ -312,30 +347,51 @@ const MX = (() => {
       if (diff < 2) twins.push([a, b, diff]);
     }
     g.stocks.forEach((s, i) => {
-      const alt = POOLS[g.D].filter(k => k !== s.mech && variants(k, g, i).some(p => explains(g, i, k, p, D[i])));
+      const alt = poolOf(g).filter(k => k !== s.mech && variants(k, g, i).some(p => explains(g, i, k, p, D[i])));
       if (alt.length) unclear.push([i, alt]);
     });
     return { twins, unclear, ok: !twins.length && !unclear.length };
   }
   // 난이도별 규칙 비율: 종목 수별 [입문 규칙 최소, 최대, 그 난이도에서 새로 나온 규칙 최소]
-  const MIX = { 1: { 4: [1, 2, 1], 5: [2, 3, 1], 6: [2, 3, 2], 8: [3, 4, 2] }, 2: { 4: [0, 1, 1], 5: [0, 1, 1], 6: [0, 2, 2], 8: [1, 2, 2] } };
+  const MIX = { 1: { 4: [1, 2, 1], 5: [2, 3, 1], 6: [2, 3, 2], 8: [3, 4, 2] }, 2: { 4: [0, 1, 1], 5: [0, 1, 1], 6: [0, 2, 2], 8: [0, 2, 2] } };
   function mixOk(g, most) {
-    const m = MIX[g.D] && MIX[g.D][g.N]; if (!m) return true;
+    // 어려움: 홀짝·몇 라운드마다·가격 기준은 한 게임에 한 번씩만 (그리고/또는 안에 든 것까지 세요)
+    if (g.D === 2) { const c = g.stocks.flatMap(condsOf); if (new Set(c).size < c.length) return false; }
+    const m = !g.o.e && MIX[g.D] && MIX[g.D][g.N]; if (!m) return true;
     const cnt = f => g.stocks.filter(s => f(s.mech)).length, prev = POOLS[g.D === 1 ? 0 : 1];
     const n = cnt(k => POOLS[3].includes(k));
     return n >= m[0] && n <= Math.min(m[1], most == null ? 9 : most) && cnt(k => !prev.includes(k)) >= m[2];
   }
+  /* 장 분위기 점검: 너무 하락장이면 투자할 맛이 안 나니까 다시 뽑아요 (그래도 떨어지는 종목은 꼭 섞여요) */
+  function market(g) {
+    const avg = t => g.P[t].reduce((a, b) => a + b, 0) / g.N / START_PRICE, ups = t => g.CH[t].filter(x => x > 0).length;
+    const T = Array.from({ length: g.R }, (_, t) => t + 1), end = avg(g.R), won = g.P[g.R].filter(x => x > START_PRICE).length / g.N;
+    const few = t => ups(t) <= g.N / 4, bad = [];
+    if (end < 1.15) bad.push('끝날 때 평균이 낮음');
+    if (won < .6) bad.push('오른 종목이 적음');
+    if (won === 1 && g.N >= 5 && (g.D === 1 || g.D === 2)) bad.push('떨어진 종목이 없음');
+    if (Math.min(...T.map(avg)) < .97) bad.push('중간에 많이 떨어짐');
+    if (avg(Math.ceil(g.R / 2)) < 1.04) bad.push('전반이 하락장');
+    if (T.reduce((a, t) => a + ups(t), 0) / g.N / g.R < .48) bad.push('떨어지는 라운드가 많음');
+    if (T.some(t => t > 1 && few(t) && few(t - 1)) || T.some(t => !ups(t))) bad.push('하락 라운드가 이어짐');
+    return { ok: !bad.length, bad, end, won };
+  }
   // 점검을 통과한 게임 코드를 찾아요. 끝까지 없으면 문제가 가장 적은 판을 골라요
   function pickCode(o, tries) {
+    tries = tries || (o.d === 2 ? 14000 : 4000);
+    const want = o.e ? COMBOS[Math.floor(Math.random() * COMBOS.length)] : null;
     let best = null, bs = 1e9;
     // 보통은 네 판 중 세 판꼴로 입문 규칙을 적은 쪽(6종목이면 2개)으로 맞춰요
     const lean = o.d === 1 && Math.random() < .75 ? MIX[1][COUNTS[o.c]][0] : null;
-    for (let n = 0; n < (tries || 4000); n++) {
+    for (let n = 0; n < tries; n++) {
       const code = makeCode({ ...o, seed: Math.floor(Math.random() * 65536) }), g = build(code);
+      if (!!g.o.e !== !!o.e) continue; // 검사값이 겹치는 드문 코드는 건너뛰어요
+      if (want && n < tries * .6 && !g.stocks.some(s => s.mech === want[0] && s.p.c === want[1])) continue; // 조합이 고르게 나오도록
       if (!mixOk(g, lean)) continue;
+      const m = market(g); if (!m.ok && n < tries * .75 && m.bad.length > 1) continue;
       const r = audit(g);
-      if (r.ok) return code;
-      const sc = r.twins.length * 100 + r.unclear.length; if (sc < bs) { bs = sc; best = code; }
+      if (r.ok && m.ok) return code;
+      const sc = r.twins.length * 100 + r.unclear.length * 20 + m.bad.length; if (sc < bs) { bs = sc; best = code; }
     }
     return best;
   }
@@ -391,10 +447,11 @@ const MX = (() => {
       : `<div class="blk flow"><div class="blk-h">만약 <span class="cond">${esc(b.if)}</span> 이라면</div><div class="slot">${blocks(b.then)}</div><div class="blk-h">아니면</div><div class="slot">${blocks(b.else)}</div><div class="blk-f"></div></div>`).join('');
   }
   const codeHTML = (g, i) => `<div class="code"><div class="blk hat">라운드가 끝날 때마다</div>${blocks(MECH[g.stocks[i].mech].code(g.stocks[i], g))}</div>`;
-  const cats = g => POOLS[g.D].map(k => ({ k, label: MECH[k].cat }));
+  const diffName = g => DIFFS[g.D] + (g.o.e ? ' (쉬운 그리고/또는)' : '');
+  const cats = g => poolOf(g).map(k => ({ k, label: MECH[k].cat + (g.o.e && (k === 'and' || k === 'or') ? ' · 라운드 번호와 자기 가격만 봐요' : '') }));
 
   return { STOCKS, ALPH, ROUNDS, COUNTS, DIFFS, DIFF_ORDER, BONUSES, DIFF_NOTE, START_CASH, START_PRICE, HINT_COST, MECH, POOLS,
-    hash, enc, dec, clean, fmt, esc, normName, makeCode, parseCode, build, audit, mixOk, pickCode, roundCode, findRound,
+    hash, enc, dec, clean, fmt, esc, normName, makeCode, parseCode, build, audit, market, mixOk, condsOf, poolOf, hintOf, diffName, pickCode, roundCode, findRound,
     makeTransfer, readTransfer, proof, newAcct, codeHTML, cats };
 })();
 if (typeof module !== 'undefined') module.exports = MX;
@@ -441,7 +498,9 @@ const RT = (() => {
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   function start() {
     if (ready) return ready;
-    ready = new Promise(res => {
+    // 실패하면 다음에 다시 시도할 수 있게 비워 둬요
+    ready = new Promise(res0 => {
+      const res = v => { if (!v) ready = null; res0(v); };
       const t = setTimeout(() => res(false), 12000);
       (async () => {
         try {
@@ -839,7 +898,7 @@ function render() {
       return `<article class="stk"><header><span class="seal" style="background:${s.color}">${esc(s.mono)}</span><b>${esc(s.name)}</b><span class="px num ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${fmt(p)}원<br><small>${d ? (d > 0 ? '+' : '-') + (Math.abs(d) / G.P[0][i] * 100).toFixed(1) + '%' : '시작'}</small></span></header>
         <div class="cat">🔑 ${esc(MECH[s.mech].cat)}</div>${MX.codeHTML(G, i)}
         <div class="meta"><span class="hit">맞힌 조 ${hit}</span><span>추리한 조 ${tried}</span>${(live.hints || []).includes(i) ? '<span>💡 힌트 공개함</span>' : ''}${(live.rev || []).includes(i) ? '<span>🃏 공개됨</span>' : ''}</div>
-        <div class="hintx">힌트 문장 · ${esc(MECH[s.mech].hint)}</div></article>`;
+        <div class="hintx">힌트 문장 · ${esc(MX.hintOf(G, G.stocks.indexOf(s)))}</div></article>`;
     }).join('');
   }
   if (tab === 'rank') {
