@@ -622,7 +622,7 @@ const MX = (() => {
       : `<div class="blk flow"><div class="blk-h">만약 <span class="cond">${esc(b.if)}</span> 이라면</div><div class="slot">${blocks(b.then)}</div><div class="blk-h">아니면</div><div class="slot">${blocks(b.else)}</div><div class="blk-f"></div></div>`).join('');
   }
   const codeHTML = (g, i) => `<div class="code"><div class="blk hat">라운드가 끝날 때마다</div>${blocks(MECH[g.stocks[i].mech].code(g.stocks[i], g))}</div>`;
-  const diffName = g => DIFFS[g.D] + (g.o.e ? ' (쉬운 그리고/또는)' : '');
+  const diffName = g => DIFFS[g.D]; // 어려움의 그리고/또는은 이제 늘 쉬운 조건으로만 나와요
   const cats = g => poolOf(g).map(k => ({ k, label: MECH[k].cat + (g.o.e && (k === 'and' || k === 'or') ? ' · 라운드 번호와 자기 가격만 봐요' : '') }));
 
   return { STOCKS, ALPH, ROUNDS, COUNTS, DIFFS, DIFF_ORDER, BONUSES, DIFF_NOTE, START_CASH, START_PRICE, HINT_COST, MECH, POOLS,
