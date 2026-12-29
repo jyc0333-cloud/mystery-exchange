@@ -415,8 +415,8 @@ const MX = (() => {
     underdog: {
       cat: '모든 종목 중 가장 쌀 때 크게 반등한다', hint: '이 종목은 꼴찌가 되면 이를 악물어요.',
       make: pick => ({ u: pick([25, 30]), d: pick([4, 5]) }),
-      step: c => pct(c.p, c.p <= Math.min(...c.P) ? c.s.p.u : -c.s.p.d),
-      code: s => [{ if: '가격이 모든 종목 중 가장 낮다', then: [up(s.p.u)], else: [dn(s.p.d)] }],
+      step: c => pct(c.p, c.P.filter(x => x <= c.p).length === 1 ? c.s.p.u : -c.s.p.d), // 혼자 꼴찌일 때만 (공동 꼴찌는 안 올라요)
+      code: s => [{ if: '가격이 모든 종목 중 혼자 가장 낮다', then: [up(s.p.u)], else: [dn(s.p.d)] }],
     },
     and: {
       cat: '두 조건이 모두 맞을 때만 오른다 (그리고)', hint: '이 종목은 까다로워요. 조건 하나로는 절대 만족하지 않아요.',
