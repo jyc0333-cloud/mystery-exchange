@@ -1580,7 +1580,7 @@ function liveData() {
 const priceRows = k => ({ round: k, list: G.stocks.map((s, i) => [s.name, G.P[k][i], G.CH[k][i]]) });
 function startPoll() {
   clearTimeout(pollT); rtStart();
-  const loop = async () => { await poll(); pollT = setTimeout(loop, RT.live() && rtHost ? 6000 : 2500); };
+  const loop = async () => { await poll(); pollT = setTimeout(loop, RT.live() && rtHost && !liveData().players.some(p => !rtP[p.acct]) ? 6000 : 2500); };
   loop();
 }
 async function poll() {
@@ -1631,7 +1631,7 @@ function afterAuth(r) {
     const same = S.code === g.code;
     G = gg; if (g.end) G.R = g.end;
     S = { code: g.code, round: g.round, end: g.end || 0, hints: g.hints || [], rev: g.rev || [], board: same ? S.board || [] : [], sound: S.sound !== false,
-      timerEnd: same ? S.timerEnd || 0 : 0, roundSec: same && S.roundSec != null ? S.roundSec : roundSec(), meetX: same && S.meetX != null ? S.meetX : meetX(), settleSec: same && S.settleSec != null ? S.settleSec : settleSec(), settleDone: same ? !!S.settleDone : g.status === 'settle', mg: g.mg || (same && S.mg) || 8, brk: !!g.brk, rpin: (same && S.rpin) || r.rpin || '', view: { lobby: 'lobby', reveal: 'reveal' }[g.status] || 'board' };
+      timerEnd: same ? S.timerEnd || 0 : 0, roundSec: same && S.roundSec != null ? S.roundSec : roundSec(), meetX: same && S.meetX != null ? S.meetX : meetX(), settleSec: same && S.settleSec != null ? S.settleSec : settleSec(), ranked: same ? !!S.ranked : false, settleDone: same ? !!S.settleDone : g.status === 'settle', mg: g.mg || (same && S.mg) || 8, brk: !!g.brk, rpin: (same && S.rpin) || r.rpin || '', view: { lobby: 'lobby', reveal: 'reveal' }[g.status] || 'board' };
     save(); startPoll();
   } else { G = null; S = { view: 'setup', sound: S.sound !== false }; }
   go(S.view, null, true);
@@ -1827,7 +1827,7 @@ $('#ctrl').addEventListener('click', e => {
     },
     board: () => go('board'),
     next: () => { const i = G.stocks.findIndex((s, k) => !S.rev.includes(k)); if (i >= 0) { flip(i); if (!$('#bigCard').hidden) bigCard(i); if (S.rev.length >= G.N) renderCtrl(); } else finalRank(); },
-    all: () => { G.stocks.forEach((s, i) => { if (!S.rev.includes(i)) S.rev.push(i); }); save(); renderReveal(); renderLive(); renderCtrl(); },
+    all: () => { G.stocks.forEach((s, i) => { if (!S.rev.includes(i)) S.rev.push(i); }); save(); push(); renderReveal(); renderLive(); renderCtrl(); },
     final: () => finalRank(),
     finish: () => askFinish(),
   })[b.dataset.a]();
@@ -1885,9 +1885,13 @@ function drawQR(url) {
 }
 
 /* ---------- 실시간 화면 갱신 ---------- */
-// 추리 보너스는 추리 시간이 끝나야(또는 규칙 공개) 반영해요. 그 전에는 보너스를 뺀 금액으로 보여요
-const bonusOpen = () => !LIVE || !!S.settleDone || S.view === 'reveal' || !!S.ranked;
-const val = p => p.final ? (bonusOpen() ? p.final.total : p.final.total - (p.final.bonus || 0)) : (p.asset || 0);
+// 추리 보너스는 '최종 순위 공개'에서 더해요. 그 전에는 보너스를 뺀 금액으로 보여요
+const bonusOpen = () => !LIVE || !!S.ranked;
+const noBonus = p => p.final.total - (p.final.bonus || 0);
+// 라운드가 바뀌면 학생 화면의 답을 기다리지 않고, 가진 주식 수로 새 가격 자산을 바로 계산해요
+const behind = p => !p.final && Array.isArray(p.q) && (p.round || 0) >= 1 && p.round < S.round;
+const quick = p => (p.cash || 0) + p.q.reduce((a, q, i) => a + (q || 0) * (G.P[shown()][i] || 0), 0);
+const val = p => p.final ? (bonusOpen() ? p.final.total : noBonus(p)) : behind(p) ? quick(p) : (p.asset || 0);
 function ago(t) { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 20 ? '방금' : s < 60 ? `${s}초 전` : `${Math.floor(s / 60)}분 전`; }
 let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (S && G && S.view === 'board') renderLive(); }, 200); });
 function renderLive() {
@@ -1943,34 +1947,38 @@ function rankShow(mode, title, sub, base) {
   rpDraw(true);
   $('#rpop').hidden = false; $('#rpop').classList.remove('in'); void $('#rpop').offsetWidth; $('#rpop').classList.add('in');
   SND.sfx('whoosh');
-  setTimeout(() => rpUpdate(), 1000);
-  if (mode === 'round') { rpT = setTimeout(rpAuto, 11000); rpCount(); }
+  if (mode !== 'final') setTimeout(() => rpUpdate(), 1000);
+  if (mode === 'round') { rpT = setTimeout(rpAuto, 500); rpCount(); }
 }
 // 새 가격으로 계산한 자산이 몇 조나 들어왔는지 보여 줘요 (다 모이기 전에 순위를 읽지 않게)
-function rpWait() { const ps = liveData().players; return { all: ps.length, ok: ps.filter(p => (p.round || 0) >= S.round).length }; }
+function rpWait() {
+  const ps = liveData().players, on = rtHost && RT.live(); // 실시간으로 이어진 조는 마지막 거래까지 이미 와 있어서 바로 계산한 값이 맞아요
+  return { all: ps.length, ok: ps.filter(p => (p.round || 0) >= S.round || (on && behind(p) && rtP[p.acct] && (rtP[p.acct].ts || 0) >= (p.ts || 0))).length };
+}
 function rpCount() {
   if (!RP || RP.mode !== 'round') return;
   const c = rpWait();
   $('#rpS').textContent = c.ok < c.all ? `⏳ 집계 중 ${c.ok}/${c.all}조 · 순위가 바뀔 수 있어요` : RP.sub;
 }
-// 아직 덜 모였으면 조금 더 기다렸다가 닫아요 (최대 25초)
+// 적어도 11초, 그리고 집계가 끝난 뒤 7초는 보여 주고 닫아요. 끝내 안 오는 조가 있으면 25초에 닫아요
 function rpAuto() {
   if (!RP) return;
   const c = rpWait();
-  if (c.ok < c.all && Date.now() - RP.t0 < 25000) { rpT = setTimeout(rpAuto, 2000); return; }
-  rpClose();
+  const now = Date.now();
+  if (c.ok < c.all) RP.okAt = 0; else if (!RP.okAt) RP.okAt = now;
+  if (now - RP.t0 >= 25000 || (RP.okAt && now - RP.t0 >= 11000 && now - RP.okAt >= 7000)) return rpClose();
+  rpT = setTimeout(rpAuto, 500);
 }
 const rpRank = vals => { const ids = Object.keys(vals).sort((a, b) => vals[b] - vals[a] || String(a).localeCompare(String(b))); const r = {}; ids.forEach((a, i) => { r[a] = i + 1; }); return { ids, r }; };
 function rpDraw(first) {
-  // 최종 순위는 1~10위 자리를 처음부터 정해 두고 금액만 올라가요
-  const { ids, r } = rpRank(RP.mode === 'final' ? Object.assign({}, RP.shown, rpNow()) : RP.shown), base = rpRank(RP.base).r;
+  const { ids, r } = rpRank(RP.shown), base = rpRank(RP.base).r;
   const ol = $('#rpL'), old = {};
   ol.querySelectorAll('li').forEach(li => { old[li.dataset.a] = li.getBoundingClientRect(); });
   const total = ids.length; ids.splice(10); const rows = ids.length; // 10조가 넘으면 상위 10조만 보여 줘요 (전체는 시트와 휴대폰 화면에 있어요)
   $('#rpMore').hidden = total <= 10; $('#rpMore').textContent = `상위 10조 · 전체 ${total}조`;
   ol.style.setProperty('--n', Math.max(4, rows)); ol.style.setProperty('--rows', rows);
   ol.innerHTML = ids.map(a => {
-    const v = RP.shown[a], d = v - RP.base[a], mv = first || RP.mode === 'final' ? 0 : base[a] - r[a];
+    const v = RP.shown[a], d = v - RP.base[a], mv = first ? 0 : base[a] - r[a];
     return `<li data-a="${esc(a)}" class="${r[a] === 1 ? 'first1' : ''}"><span class="rk num">${r[a]}</span><span class="mv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}">${mv > 0 ? '▲' + mv : mv < 0 ? '▼' + -mv : '–'}</span><span class="nm">${esc(RP.names[a] || a)}</span><span class="dv num ${cls(d)}">${d ? (d > 0 ? '+' : '-') + fmt(Math.abs(d)) : ''}</span><b class="vv num">${fmt(v)}</b></li>`;
   }).join('');
   if (first) return;
@@ -1981,17 +1989,18 @@ function rpDraw(first) {
     requestAnimationFrame(() => { li.style.transition = 'transform .8s cubic-bezier(.2,.9,.3,1)'; li.style.transform = ''; });
   });
 }
-function rpUpdate() {
+// goal: 정해 둔 금액으로 움직일 때(최종 순위), done: 다 움직인 뒤 할 일
+function rpUpdate(goal, done) {
   if (!RP || $('#rpop').hidden) return;
-  const to = rpNow(), from = Object.assign({}, RP.shown);
+  const me = RP, to = goal || rpNow(), from = Object.assign({}, RP.shown);
   Object.keys(to).forEach(a => { if (from[a] == null) { from[a] = RP.base[a] = to[a]; RP.names[a] = (liveData().players.find(p => p.acct === a) || {}).name; } });
   const changed = Object.keys(to).some(a => to[a] !== from[a]);
   if (!changed) { RP.ready = true; return; }
   const t0 = performance.now(), dur = 1500; let lastTick = 0;
   const ol = $('#rpL');
   const step = now => {
-    if (!RP) return;
-    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    if (RP !== me) return;
+    const k = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 3);
     ol.querySelectorAll('li').forEach(li => {
       const a = li.dataset.a, v = Math.round((from[a] + (to[a] - from[a]) * e) / 100) * 100, d = v - RP.base[a];
       li.querySelector('.vv').textContent = fmt(v);
@@ -2002,15 +2011,15 @@ function rpUpdate() {
     if (k < 1) return requestAnimationFrame(step);
     const before = rpRank(RP.shown).r;
     RP.shown = to; rpDraw(false);
-    const after = rpRank(RP.shown).r, moved = RP.mode !== 'final' && Object.keys(after).some(a => after[a] !== before[a]);
+    const after = rpRank(RP.shown).r, moved = Object.keys(after).some(a => after[a] !== before[a]);
     setTimeout(() => SND.sfx(moved ? 'pop' : 'coin'), 150);
-    if (RP.mode !== 'round') setTimeout(() => SND.sfx('fanfare'), 700);
     S.rk = Object.assign({}, to); save(); RP.ready = true;
+    if (done) done(); else rpSoon(); // 움직이는 동안 도착한 조도 바로 반영해요
   };
   RP.ready = false; requestAnimationFrame(step);
 }
 let rpSoonT = 0;
-const rpSoon = () => { if (!RP || !RP.ready) return; clearTimeout(rpSoonT); rpSoonT = setTimeout(rpUpdate, 500); };
+const rpSoon = () => { if (!RP || !RP.ready || RP.mode === 'final') return; clearTimeout(rpSoonT); rpSoonT = setTimeout(() => rpUpdate(), 500); };
 let mtT = 0, mtR = 0;
 const meetText = () => `${S.round}라운드 · 작전 회의`;
 const meetHide = () => { clearTimeout(mtT); $('#mtPop').hidden = true; };
@@ -2025,7 +2034,7 @@ function meetPop(stay) {
   clearTimeout(mtT); if (!stay) mtT = setTimeout(meetHide, 6000);
 }
 $('#mtX').onclick = meetHide;
-function rpClose() { clearTimeout(rpT); setTimeout(meetPop, 300); if (RP) { S.rk = Object.assign({}, RP.shown, rpNow()); save(); } RP = null; $('#rpop').hidden = true; }
+function rpClose() { clearTimeout(rpT); setTimeout(meetPop, 300); if (RP) { if (RP.mode === 'final') S.ranked = true; S.rk = Object.assign({}, RP.shown, rpNow()); save(); } RP = null; $('#rpop').hidden = true; }
 $('#rpop').addEventListener('click', e => {
   const b = e.target.closest('[data-rp]');
   if (b && b.dataset.rp === 'end') return askFinish();
@@ -2033,9 +2042,26 @@ $('#rpop').addEventListener('click', e => {
 });
 function finalRank() {
   if (!LIVE) return rankModal();
-  S.ranked = true; save();
-  const zero = {}; liveData().players.forEach(p => { zero[p.acct] = MX.START_CASH; });
-  rankShow('final', '🏆 최종 순위', `게임 ${G.code} · 시작 자금 ${fmt(MX.START_CASH)}원에서 얼마나 불렸을까?`, zero);
+  // 최종 자산(보너스 전)을 먼저 보여 주고, 종목마다 규칙 보너스를 더하면서 순위가 오르내려요
+  const ps = liveData().players, base = {}; ps.forEach(p => { base[p.acct] = p.final ? noBonus(p) : val(p); });
+  rankShow('final', '💰 최종 자산', G.BONUS ? '여기에 규칙 보너스를 더할게요' : `게임 ${G.code}`, base);
+  if (!RP) return;
+  const me = RP; me.ps = ps;
+  setTimeout(() => rpBonus(me, 0), 2600);
+}
+function rpBonus(me, i) {
+  if (RP !== me) return;
+  const hit = k => me.ps.filter(p => p.final && p.guesses && p.guesses[k] === G.stocks[k].mech);
+  while (i < G.N && G.BONUS && !hit(i).length) i++; // 아무도 못 맞힌 종목은 건너뛰어요
+  if (i >= G.N || !G.BONUS) {
+    const end = {}; me.ps.forEach(p => { end[p.acct] = p.final ? p.final.total : me.shown[p.acct]; });
+    me.shown = end; rpDraw(false); S.ranked = true; S.rk = Object.assign({}, end); save();
+    $('#rpT').textContent = '🏆 최종 순위'; $('#rpS').textContent = me.sub = `게임 ${G.code}${G.BONUS ? ' · 규칙 보너스까지 모두 더했어요' : ''}`;
+    SND.sfx('fanfare'); return;
+  }
+  const who = hit(i), to = Object.assign({}, me.shown); who.forEach(p => { to[p.acct] += G.BONUS; });
+  $('#rpT').textContent = '규칙 보너스 더하는 중'; $('#rpS').textContent = `${G.stocks[i].name} 규칙 · 맞힌 조 ${who.length}곳에 +${fmt(G.BONUS)}원`;
+  rpUpdate(to, () => setTimeout(() => rpBonus(me, i + 1), 400));
 }
 function askFinish() {
   modal(`<h2>게임을 끝낼까요?</h2><p>이 게임을 닫고 새 게임 만들기 화면으로 가요. 학생 화면도 처음 화면으로 돌아가요. <b>모든 기록은 구글 시트에 그대로 남아요.</b></p><div style="display:flex;gap:10px"><button class="btn ghost-d" data-close>취소</button><button class="btn dark" id="finYes">🏁 게임 끝내기</button></div>`);
@@ -2158,7 +2184,7 @@ function closeRound() {
   save(); bell(2);
   push({ prices: priceRows(k) });
   renderTop(); renderCtrl(); renderBoard(from); renderLive(); popPlate(); tick();
-  rankShow('round', k === G.R ? `${k}라운드 끝! 최종 가격 반영` : `${k}라운드 결과`, k === G.R ? '추리 보너스는 추리 시간이 끝나면 더해져요' : `${S.round}라운드가 열렸어요 · 거래는 계속할 수 있어요`);
+  rankShow('round', k === G.R ? '💰 최종 자산 공개' : `${k}라운드 결과`, k === G.R ? '규칙 보너스는 규칙 공개 뒤 최종 순위에서 더해요' : `${S.round}라운드가 열렸어요 · 거래는 계속할 수 있어요`);
   if ($('#rpop').hidden) meetPop(); // 순위 창이 뜨면 그 창이 닫힌 뒤에
 }
 function endEarly() {
@@ -2184,9 +2210,8 @@ const GRACE = 10000;
 function startSettle() { S.settleDone = false; if (S.settleSec > 0) { S.timerEnd = Date.now() + S.settleSec * 1000; rang = false; } }
 function finishSettle() {
   if (S.settleDone || !G || S.round <= G.R) return;
-  const before = rpNow(); meetHide(); S.settleDone = true; S.timerEnd = 0; save(); push(null, 'settle'); renderCtrl(); renderTop(); renderLive();
-  toast('추리·정산 시간이 끝났어요. 모든 조의 정답과 추리 보너스를 공개해요');
-  rankShow('settle', '추리 정답 공개! 보너스 반영', '맞힌 종목 하나에 ' + fmt(G.BONUS) + '원씩 더해져요', before);
+  meetHide(); S.settleDone = true; S.timerEnd = 0; save(); push(null, 'settle'); renderCtrl(); renderTop(); renderLive();
+  toast('추리가 모두 제출됐어요. 이제 숨은 규칙을 공개하세요');
 }
 function popPlate() { const p = $('#plate'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
 
@@ -2264,7 +2289,7 @@ function tick() {
   lastSec = left;
   if (left === 0 && !rang) { rang = true; bell(3); if (settling) renderCtrl(); }
   if (!$('#tlive').hidden) tlEnd();
-  // 추리 시간이 끝나면 10초 더 줘요 (학생 화면에 '이렇게 제출합니다!'). 그다음 모두 자동 제출하고 정답을 공개해요
+  // 추리 시간이 끝나면 10초 더 줘요 (학생 화면에 '이렇게 제출합니다!'). 그다음 모두 자동 제출해요 (정답은 규칙 공개 때)
   if (left === 0 && settling) {
     const gone = Date.now() - S.timerEnd, wait = LIVE && liveData().players.some(p => !p.final);
     if (!wait || gone >= GRACE + 1500) finishSettle();
@@ -2342,7 +2367,7 @@ function renderReveal() {
   }).join('');
 }
 function flip(i) {
-  if (!S.rev.includes(i)) { S.rev.push(i); save(); SND.sfx('whoosh'); setTimeout(() => SND.sfx('pop'), 350); if (S.rev.length >= G.N) renderCtrl(); }
+  if (!S.rev.includes(i)) { S.rev.push(i); save(); push(); SND.sfx('whoosh'); setTimeout(() => SND.sfx('pop'), 350); if (S.rev.length >= G.N) renderCtrl(); }
   const el = document.querySelector(`.flip[data-i="${i}"]`); if (el) { el.classList.add('on'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 $('#rvGrid').addEventListener('click', e => { const z = e.target.closest('[data-big]'); if (z) { e.stopPropagation(); return bigCard(+z.dataset.big); } const f = e.target.closest('.flip'); if (f) { if (f.classList.contains('on')) bigCard(+f.dataset.i); else flip(+f.dataset.i); } });
